@@ -14,7 +14,7 @@ function clean(s,max=64){
  const x=s.trim();requireTrue(x&&Array.from(x).length<=max&&!/^[=+@-]|[\p{C}\p{Zl}\p{Zp}]/u.test(x)&&!['constructor','__proto__','prototype'].includes(x),'Empty, reserved or unsafe label');return x
 }
 function csv(input){
- requireTrue(input.length<1000001,'CSV exceeds 1 MB');
+ requireTrue(new TextEncoder().encode(input).length<1000001,'CSV exceeds 1 MB');
  const res=[];let row=[],value='',quoted=false,closed=false;
  for(let i=0;i<=input.length;i++){
   const a=input[i]??'\n';
@@ -52,10 +52,11 @@ function point(r,basis){
  const rw=['holding','coil'].includes(area),str=(r.writable||String(rw)).toLowerCase(),writable=['1','yes','true'].includes(str);
  requireTrue((writable&&rw)||['false','0','no'].includes(str),'Invalid writable setting');
  let value=initial/scale;
- if(type!=='float32'){requireTrue(Math.abs(Math.round(value)-value)<=1e-6,'Initial value is not a multiple of scale');value=Math.round(value)}
+ if(bit)requireTrue(value===0||value===1,'Bits must be zero or one');
+ if(type!=='float32'){requireTrue((initial===0||Math.round(value)!==0)&&Math.abs(Math.round(value)-value)<=2*2**(Math.floor(Math.log2(Math.abs(value)))-52),'Initial value is not a multiple of scale');value=Math.round(value)}
  const [low,high]=limits[type];requireTrue(value>=low&&value<=high,'Initial value exceeds '+type);
  let v=new DataView(new ArrayBuffer(4));
- if(type==='float32'){v.setFloat32(0,value);requireTrue(Math.fround(value)!==0||initial===0,'Float underflow')}
+ if(type==='float32'){v.setFloat32(0,value);requireTrue(Math.abs(Math.fround(value)*scale)<=1e36,'Float outside supported engineering range');requireTrue(Math.fround(value)!==0||initial===0,'Float underflow')}
  else if(wide)v.setUint32(0,value);else v.setUint16(0,value);
  const hex=Array.from(order,c=>v.getUint8(c.charCodeAt(0)-65).toString(16).padStart(2,'0')).join(' ').toUpperCase();
  const access={coil:'01 / 05 / 15',discrete:'02',input:'04',holding:'03 / 06 / 16'}[area];

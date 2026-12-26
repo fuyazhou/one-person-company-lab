@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 const all = selector => Array.from(document.querySelectorAll(selector));
 const labels = all('[data-z]').map(el => [el, el.textContent, el.dataset.z]);
-let language = navigator.language.startsWith('zh') ? 'zh' : 'en';
+let language = 'en';
 try { language = localStorage.getItem('opc-language') || language; } catch {}
 const t = (en, zh) => language === 'zh' ? zh : en;
 const channels = [

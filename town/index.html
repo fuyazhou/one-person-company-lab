@@ -1,44 +1,64 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
-<title>Genesis · 青禾镇</title>
-<link rel="stylesheet" href="town.css">
-<header><a href="../index.html" aria-label="返回首页">← 首页</a><div class="brand"><i>✳</i> GENESIS</div><span>青禾镇</span><small id="clock"></small><span class="grow"></span><button id="world">世界与存档</button></header>
+<title data-zh="Genesis · 青禾镇">Genesis · Qinghe Town</title>
+<link rel="stylesheet" href="town.css?v=4">
+<header>
+  <a href="../index.html" data-zh="← 首页">← Home</a><div class="brand"><i>✳</i> GENESIS</div>
+  <span data-zh="青禾镇">Qinghe Town</span><small id="clock"></small><span class="grow"></span>
+  <button id="language" lang="zh-Hans">中文</button><button id="world" data-zh="世界与存档">World &amp; saves</button>
+</header>
 <main>
 <section>
 <div id="tools">
-  <button id="play" class="dark">▶ 运行</button>
-  <select id="speed" aria-label="模拟速度"><option value="1">1 日 / 秒</option><option selected value="30">1 月 / 秒</option><option value="360">1 年 / 秒</option></select>
-  <button data-days="1">＋日</button><button data-days="30">＋月</button><button data-days="360">＋年</button><span class="grow"></span>
-  <button id="minus" aria-label="缩小">−</button><button id="fit">适配</button><button id="plus" aria-label="放大">＋</button>
+  <button id="play" class="dark">▶ Run</button>
+  <select id="speed" aria-label="Simulation speed" data-aria-zh="模拟速度">
+    <option value="1" data-zh="1 日 / 秒">1 day / sec</option>
+    <option selected value="30" data-zh="1 月 / 秒">1 month / sec</option>
+    <option value="360" data-zh="1 年 / 秒">1 year / sec</option>
+  </select>
+  <button data-days="1" data-zh="＋日">+ Day</button><button data-days="30" data-zh="＋月">+ Month</button><button data-days="360" data-zh="＋年">+ Year</button>
+  <span class="grow" data-zh="地图缩放">Map zoom</span>
+  <button id="minus" aria-label="Zoom out" data-aria-zh="缩小">−</button><button id="fit" data-zh="适配">Fit</button><button id="plus" aria-label="Zoom in" data-aria-zh="放大">＋</button>
 </div>
-<div id="map"><canvas id="town" aria-label="青禾镇互动地图"></canvas><span id="tag"></span><span id="tip" hidden></span><div id="hint">选居民或商铺查看详情 · 拖动平移 · 滚轮缩放</div></div>
+<div id="map">
+  <canvas id="town" aria-label="Interactive map of Qinghe Town" data-aria-zh="青禾镇互动地图"></canvas>
+  <span id="tag"></span><span id="tip" hidden></span>
+  <div id="hint" data-zh="选居民或商铺查看详情 · 拖动平移 · 滚轮缩放">Select a resident or shop · Drag to pan · Scroll to zoom</div>
+</div>
 <div id="status"></div><div id="notice" role="status" hidden></div>
 </section>
 <aside>
-<nav><button data-tab="overview">镇务</button><button data-tab="resident">居民</button><button data-tab="firm">企业</button><button data-tab="study">实验</button></nav>
+<nav>
+  <button data-tab="overview" data-zh="镇务">Town</button>
+  <button data-tab="resident" data-zh="居民">Residents</button>
+  <button data-tab="firm" data-zh="企业">Firms</button>
+  <button data-tab="study" data-zh="实验">Study</button>
+</nav>
 <article></article>
 </aside>
 </main>
-<dialog>
-<form method="dialog"><button>关闭</button></form>
-<h2>世界与存档</h2>
-<label>情景<select id="policy"></select></label>
+<dialog aria-labelledby="worldTitle">
+<form method="dialog"><button data-zh="关闭">Close</button></form>
+<h2 id="worldTitle" data-zh="世界与存档">World &amp; saves</h2>
+<label><span data-zh="情景">Scenario</span><select id="policy"></select></label>
 <p id="rule"></p>
-<label>随机种子<input id="seed" type="number" min="0" max="2147483647" value="101" required></label>
-<button id="reset" class="dark">新建世界</button>
-<p>每月 30 日，月末结算。进度自动保存在当前浏览器。新建、读取和分支会替换当前进度，重要节点请先另存。清除网站数据会丢失全部存档。</p>
+<label><span data-zh="随机种子">Random seed</span><input id="seed" type="number" min="0" max="2147483647" value="101" required></label>
+<button id="reset" class="dark" data-zh="新建世界">New world</button>
+<p data-zh="每月 30 日，月末结算。进度自动保存在当前浏览器。新建、读取和分支会替换当前进度，重要节点请先另存。清除网站数据会丢失全部存档。">Accounts settle every 30 days. This browser saves progress automatically. Starting, loading or branching a world replaces current progress. Save a copy first. Clearing site data erases all saves.</p>
 <hr>
-<label>存档名<input id="name" maxlength="40" value="青禾镇"></label>
-<button id="save">保存当前世界</button> <small id="saved" role="status"></small>
-<label>浏览器存档<select id="slot"></select></label>
-<button id="load">读取</button> <button id="branch" class="dark">按上方情景创建分支</button>
-<p>从所选存档分支，保留原种子、资产、技能和历史。干预按绝对月份生效。起点不均须新建。</p>
-<button id="remove">删除所选存档</button>
+<label><span data-zh="存档名">Save name</span><input id="name" maxlength="40" value="Qinghe Town"></label>
+<button id="save" data-zh="保存当前世界">Save current world</button> <small id="saved" role="status"></small>
+<label><span data-zh="浏览器存档">Saved worlds in this browser</span><select id="slot" aria-describedby="slotDetails"></select></label>
+<p id="slotDetails" hidden></p>
+<button id="load" data-zh="读取">Load</button> <button id="branch" class="dark" data-zh="按上方情景创建分支">Branch with this scenario</button>
+<p data-zh="从所选存档分支，保留原种子、资产、技能和历史。干预按绝对月份生效。起点不均须新建。">Branches keep the saved seed, assets, skills and history. Policy changes follow the original timeline. Unequal starting cash requires a new world.</p>
+<button id="remove" data-zh="删除所选存档">Delete selected save</button>
 </dialog>
 <script src="model.js"></script>
 <script src="baseline.js"></script>
-<script src="town.js"></script>
+<script src="locale.js?v=4"></script>
+<script src="town.js?v=4"></script>
 </html>

@@ -22,7 +22,7 @@ body{background:#fbfcfa}header{background:#102e33;border:0}header a.mark,header 
 <a class=tool href="registers/index.html"><small>01</small><b data-zh="Modbus 寄存器点表">Modbus register map</b><p data-zh="直接修改表格中的信号，预览液位和字节编码，定位地址冲突。">Edit signals in a table, spot address conflicts and preview the bytes for each value.</p><i>↗</i></a>
 <a class=tool href="circuits/index.html"><small>02</small><b data-zh="带负载 RC 设计">Loaded RC designer</b><p data-zh="在标准阻容系列中选型，核对供电、负载和容差条件下的 16 个角点。">Search 552,960 component combinations and check all 16 tolerance and load corners.</p><i>↗</i></a>
 <a class=tool href="yield/index.html"><small>03</small><b data-zh="产测良率分析">Production yield analyzer</b><p data-zh="用生产测试日志区分首测和复测，核查有冲突的结果及统计分母。">Compare first and final outcomes by serial number. Investigate retests and ambiguous records.</p><i>↗</i></a>
-<a class=tool href="town/index.html"><small>04</small><b data-zh="Genesis · 青禾镇">Genesis · 青禾镇</b><p data-zh="从 100 名居民开始，改变分红、自动化和教育规则，保存并比较分支。">Run a town of 100 residents. Branch a saved world to study ownership and automation. Chinese interface.</p><i>↗</i></a>
+<a class=tool href="town/index.html"><small>04</small><b data-zh="Genesis · 青禾镇">Genesis · Qinghe Town</b><p data-zh="从 100 名居民开始，改变分红、自动化和教育规则，保存并比较分支。">Run a town of 100 residents. Branch a saved world to study ownership and automation.</p><i>↗</i></a>
 </div>
 <section class=note><h2 data-zh="边界与复现">Scope and reproducibility</h2><p data-zh="所有计算在你的浏览器里完成。点表和日志不会传回服务器。电路工具使用解析公式，不能代替实物验证。小镇是规则模型，实验现象不能当作现实政策结论。">The tools process inputs in your browser. No map or log is submitted to a server. The filter uses ideal equations, and the town uses an explicit rule set. Neither substitutes for measurements or real-world policy evidence.</p></section></main>
 <footer>One-Person Company Lab　 ·　 <span data-zh="独立研究项目">Independent research project</span></footer>
@@ -30,7 +30,7 @@ body{background:#fbfcfa}header{background:#102e33;border:0}header a.mark,header 
 const el=id=>document.getElementById(id);
 function render(){let r=10**(4+Number(el('load').value)*.035),G=1/5100+1/10000+1/r;el('v').textContent=(5/(5100*G)).toFixed(3)+' V';el('rr').textContent=el('loadout').textContent=r<1e6?Number((r/1000).toPrecision(3))+' kΩ':Number((r/1e6).toPrecision(3))+' MΩ';el('corner').textContent='fc '+(G/2/Math.PI/47e-9).toFixed(1)+' Hz'}
 el('load').oninput=render;render()
-let cn=navigator.language.startsWith('zh');try{cn=(localStorage.getItem('opc-language')||(cn?'zh':'en'))==='zh'}catch{};const nodes=[...document.querySelectorAll('[data-zh]')],en=nodes.map(n=>n.innerHTML);
+let cn=false;try{cn=localStorage.getItem('opc-language')==='zh'}catch{};const nodes=[...document.querySelectorAll('[data-zh]')],en=nodes.map(n=>n.innerHTML);
 function showLang(){document.documentElement.lang=cn?'zh-Hans':'en';nodes.forEach((n,i)=>{if(cn){n.textContent=n.dataset.zh;n.style.whiteSpace='pre-line'}else{n.innerHTML=en[i];n.style.whiteSpace=''}});el('language').textContent=cn?'English':'中文'}
 showLang();
 el('language').onclick=()=>{cn=!cn;showLang();try{localStorage.setItem('opc-language',cn?'zh':'en')}catch{}};

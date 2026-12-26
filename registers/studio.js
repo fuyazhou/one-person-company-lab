@@ -20,7 +20,7 @@ function icon(name){
 }
 document.querySelectorAll('[data-i]').forEach(i=>i.replaceWith(icon(i.dataset.i)));
 function node(tag,txt){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;return e}
-let lang=navigator.language.startsWith('zh')?'zh':'en';
+let lang='en';
 try{lang=localStorage.getItem('opc-language')||lang}catch{}
 const t=(en,zh)=>lang==='zh'?zh:en;
 const en=['Signal','Area','Address','Type','Initial','Unit'],zh=['信号名称','寄存器区','地址','类型','初始值','单位'];

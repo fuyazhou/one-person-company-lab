@@ -1,25 +1,73 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Register map checker · One-Person Company Lab</title>
-<link rel=stylesheet href="../lab.css">
-<style>
-.surface{padding:24px}.field{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.field label{display:flex;gap:10px;align-items:center}.field select{width:auto;margin:0}textarea{width:100%;font:14px/1.65 ui-monospace,monospace;min-height:220px;white-space:pre;overflow-wrap:normal;background:#142d34;color:#def3eb;border:0;padding:18px}.file{cursor:pointer;padding:8px 13px;border:1px solid #cbd8d9;border-radius:5px;font-size:14px;background:white}.file:focus-within{outline:2px solid teal}.file input{position:absolute;width:1px;height:1px;opacity:0}td:last-child{font-family:monospace}details{margin:22px 0}summary{cursor:pointer;color:var(--green);font-weight:650}.warning{padding:14px;border-left:3px solid #b44116;background:#fff7ed;white-space:pre-wrap;color:#973313;overflow-wrap:anywhere}button:disabled{opacity:.45;cursor:not-allowed}#result{margin:18px 0}code{color:#1d5f53}h2{margin:6px 0}li{margin:7px 0}#units{width:75px}#project{max-width:185px}@media(max-width:800px){.surface{padding:12px}textarea{min-height:180px}.field label{align-items:start;flex-direction:column;gap:4px}}
-</style>
-<header><div class=mast><a class=mark href="../index.html">One-Person Company Lab</a><nav><a href="../circuits/index.html">RC designer</a><a href="../town/index.html">Genesis</a><button onclick="print()">Print</button></nav></div></header>
-<main><div class=heading><small>01　/　INTEROPERABILITY</small><h1>Register map checker</h1><p>Catch address collisions, byte-order errors and impossible initial values before integration. Paste a Modbus CSV or work through the example. Files stay in this browser.</p></div>
-<div class=surface>
-<div class=row><h2>Source map</h2><div class=toolbar><button id=sample>Load sample</button><button id=broken>Try broken map</button><label class=file>Open CSV<input type=file id=upload accept=".csv,text/csv"></label></div></div>
-<div class=field><label>Address basis<select id=basis><option value=zero>Zero-based offsets</option><option value=one>One-based offsets</option><option value=reference>5-digit reference</option></select></label>
-<label>Map name<input id=project value="Tank station" maxlength=64></label><label>Unit ID<input type=number id=units value=1 min=1 max=247></label></div>
-<div class=toolbar><small>UTF-8　/　COMMA-SEPARATED　/　512 POINTS MAX</small></div>
-<textarea id=source aria-label="Source CSV" spellcheck=false autocorrect=off></textarea>
-<div class=toolbar><button id=check class=primary>Validate map</button><button id=download disabled>Zero-based CSV ↓</button><button id=json disabled>Project JSON ↓</button></div>
-<div id=result role=status></div>
-<div class=table><table><thead><tr><th>Tag</th><th>Area</th><th>Offset</th><th>Address span</th><th>FC</th><th>Access</th><th>Initial</th><th>Read data (hex)</th></tr></thead><tbody id=rows></tbody></table></div>
-<details open><summary>CSV format and conventions</summary>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Register Studio · One-Person Company Lab</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header><div class="wrap top">
+<a class="brand" href="../index.html" aria-label="One-Person Company Lab"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="9" fill="#102e3a"/><path d="M5 17H10L13 9L18 23L21 15H27" stroke="#6cf2d7" stroke-width="2.3" stroke-linejoin="round"/></svg>OPC Lab</a>
+<nav><a class="active" href="index.html" data-z="寄存器点表">Registers</a><a href="../circuits/index.html" data-z="电路设计">Circuits</a><a href="../yield/index.html" data-z="产测分析">Yield</a><a href="../town/index.html" data-z="青禾镇">Genesis</a></nav>
+<div class="push inline"><span class="local"><i data-i="shield"></i><span data-z="仅在此浏览器处理">Local processing</span></span><button class="plain" id="language">中文</button></div>
+</div></header>
+<main class="wrap">
+<section class="title">
+<div><h1 data-z="Modbus 寄存器点表">Modbus register map</h1><p data-z="直接编辑单元格，检查地址冲突和数值范围。选择信号查看编码。">Edit cells to check addresses and values. Select a signal to inspect its encoding.</p></div>
+<div class="inline actions">
+<label class="button"><i data-i="upload"></i><span data-z="导入 CSV">Import CSV</span><input id="upload" type="file" accept=".csv,text/csv"></label>
+<div class="anchor"><button class="primary" id="exportBtn" aria-controls="exports" aria-expanded="false"><i data-i="download"></i><span data-z="导出">Export</span><i data-i="down"></i></button>
+<div id="exports" class="menu" hidden><button id="download" disabled data-z="零基地址 CSV">Zero-based CSV</button><button id="json" disabled data-z="项目 JSON">Project JSON</button><button id="print" data-z="打印报告">Print report</button></div></div>
+</div>
+</section>
+<section class="layout">
+<div class="sheet">
+<div class="settings">
+<label><span data-z="点表名称">Map name</span><input id="project" maxlength="64" value="Tank station"></label>
+<label><span data-z="地址规则">Address basis</span><select id="basis"><option value="zero" data-z="从 0 开始">Zero-based offsets</option><option value="one" data-z="从 1 开始">One-based offsets</option><option value="reference" data-z="五位引用地址">5-digit reference</option></select></label>
+<label><span data-z="站号">Unit ID</span><input type="number" min="1" max="247" id="units" value="1"></label>
+<div class="examples"><button id="sample" class="plain"><i data-i="rotate"></i><span data-z="载入示例">Load sample</span></button><button id="broken" class="plain"><i data-i="alert"></i><span data-z="试试错误点表">Try broken map</span></button></div>
+</div>
+<div class="tools">
+<div class="modes"><button id="tableMode" aria-pressed="true"><i data-i="table"></i><span data-z="表格">Table</span></button><button id="textMode" aria-pressed="false"><i data-i="code"></i><span data-z="CSV 原文">Raw CSV</span></button></div>
+<div class="inline push"><label class="search"><i data-i="search"></i><input type="search" id="find" aria-label="Find signals" placeholder="Find signal"></label>
+<button id="add"><i data-i="plus"></i><span data-z="添加信号">Add signal</span></button></div>
+</div>
+<div id="gridView"><div class="scroller"><table id="points"><colgroup><col style="width:5%"><col style="width:23%"><col style="width:18%"><col style="width:12%"><col style="width:14%"><col style="width:13%"><col style="width:10%"><col style="width:5%"></colgroup>
+<thead><tr><th>#</th><th data-z="信号名称">Signal</th><th data-z="寄存器区">Area</th><th data-z="地址">Address</th><th data-z="数据类型">Type</th><th data-z="初始值">Initial</th><th data-z="单位">Unit</th><th></th></tr></thead>
+<tbody id="grid"></tbody></table></div>
+<p id="empty" hidden data-z="没有匹配信号，请更换关键词。">No signals match your search.</p></div>
+<div id="rawView" hidden><label for="source" data-z="粘贴逗号分隔的点表，或直接导入 UTF-8 文件。">Paste comma-separated rows or import a UTF-8 file.</label>
+<textarea id="source" spellcheck="false" autocorrect="off" aria-label="Source CSV"></textarea>
+<div class="inline"><a href="template.csv" download data-z="下载 CSV 模板">CSV template</a><button class="primary push" id="check" data-z="检查点表">Validate map</button></div></div>
+<div class="summary"><div id="result" role="status"></div><button id="undo" class="plain" disabled><i data-i="undo"></i><span data-z="撤销">Undo</span></button></div>
+</div>
+<aside id="info"><div class="panelTop"><div><div class="minor" data-z="信号预览">Signal preview</div><h2 id="selected"></h2></div><span id="position"></span></div>
+<div id="gauge"></div>
+<div class="inspect">
+<div class="titleSm"><h3 data-z="寄存器编码">Register encoding</h3><span id="readLabel"></span></div>
+<div id="bytes"></div><p id="calc"></p>
+<div class="extras"><label><span data-z="比例系数">Scale</span><input id="scale" inputmode="decimal"></label><label><span data-z="字节序">Byte order</span><select id="order"></select></label></div>
+<label class="access"><input id="writable" type="checkbox"><span data-z="允许客户端写入">Allow client writes</span></label>
+<div class="facts"><div><span data-z="零基地址">Offset</span><b id="offset"></b></div><div><span data-z="功能码">Function codes</span><b id="fc"></b></div></div>
+</div>
+</aside>
+</section>
+<details id="preview"><summary data-z="查看标准化点表">Normalized register data</summary>
+<div class="scroller"><table><thead><tr><th data-z="信号">Signal</th><th data-z="区域">Area</th><th data-z="零基地址">Offset</th><th data-z="地址跨度">Span</th><th data-z="功能码">FC</th><th data-z="权限">Access</th><th data-z="初始值">Initial</th><th data-z="读取数据 (十六进制)">Read data (hex)</th></tr></thead><tbody id="rows"></tbody></table></div></details>
+<details><summary data-z="地址规则与 CSV 格式">Address rules and CSV format</summary><div class="guide">
+<div class="en">
+
 <p>Use <code>name,area,address</code> at minimum. Optional fields are <code>type,order,scale,unit,initial,writable</code>. Choose one addressing convention per file. Do not include confidential material.</p>
 <ul><li>Areas are coil, discrete, input and holding. Traditional references start at 00001, 10001, 30001 and 40001 respectively. Each becomes offset 0 in its own area. This checker does not infer six-digit conventions.</li>
 <li>Bits use bool. Registers default to uint16 and may also use int16, int32, uint32 or float32. Byte order is AB or BA for 16 bits. ABCD, BADC, CDAB and DCBA refer to bytes of the big-endian representation.</li>
 <li>Read data shows the payload for this point alone. A single bit reads as 01 or 00. Multi-bit reads pack bits from least to most significant. FC05 writes use FF 00 for on and 00 00 for off. In Register Bench, write both registers of a 32-bit point together with FC16.</li>
 <li>Engineering value = raw × scale. Raw values of integer types must be whole numbers. Sensor inputs cannot be writable by the client. Read-only holding registers are supported.</li></ul>
-<p>This tool checks a map against explicit rules. It cannot validate vendor documentation, prove a live device response or communicate with a controller. The output project is portable between browser sessions and the local Register Bench.</p></details></div>
-</main><footer><a href="../index.html">← All experiments</a>　 ·　Local file reading only　 ·　No accounts</footer>
-<script src="map.js"></script></html>
+<p>This tool checks a map against explicit rules. It cannot validate vendor documentation, prove a live device response or communicate with a controller. The output project is portable between browser sessions and the local Register Bench.</p></div>
+<div class="zh"><p>至少提供 name、area、address。可选 type、order、scale、unit、initial、writable。单文件不超过 1 MB 和 512 个点。切换地址规则会重新解读当前地址，导出统一从 0 开始。</p><p>线圈、离散输入、输入寄存器、保持寄存器分别从 00001、10001、30001、40001 开始。布尔量用 bool，16 位顺序为 AB 或 BA，32 位可用 ABCD、BADC、CDAB、DCBA。工程值等于原始值乘以比例系数。FC05 单线圈写入使用 FF 00 或 00 00。32 位写入必须同时写两个字。</p><p>仅检查点表规则，不连接控制器，也无法判断厂商定义是否正确。请勿导入未授权数据。</p></div>
+<a href="template.csv" download data-z="下载示例模板">Download sample CSV</a></div></details>
+<footer><a href="../index.html" data-z="← 全部实验">← All experiments</a><span data-z="本机校验 · 不连接设备">Local validation · No device connection</span></footer>
+</main>
+<script src="map.js?v=2"></script><script src="gauge.js"></script><script src="studio.js"></script></body></html>

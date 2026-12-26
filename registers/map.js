@@ -86,51 +86,6 @@ function point(r,basis){
  return {p:{name,area,address,type,order,scale,unit,initial,writable},cells:[name,area,address,width,writable?access:access.slice(0,2),writable?'R/W':'R',initial+' '+unit,hex]}
 }
 let checked=null;
-function invalidate(){
- $('download').disabled=$('json').disabled=true;checked=null;$('rows').replaceChildren();$('result').className='';$('result').textContent='Check this revision before exporting.'
-}
-function validate(){
- invalidate();
- try{
-  const name=clean($('project').value),unit=integer($('units').value,1,247);
-  const [head,...data]=csv($('source').value),h=head.row.map(x=>x.toLowerCase());
-  requireTrue(new Set(h).size===h.length&&h.every(x=>fields.includes(x))&&fields.slice(0,3).every(x=>h.includes(x)),'Verify header. Required: name,area,address. No duplicate or unknown columns.');
-  const occupied=new Map(),names=new Set(),points=[],errs=[];
-  data.forEach(({row:r,line})=>{
-   try{
-    requireTrue(r.length===h.length,'Field count does not match header');
-    const {p,cells}=point(Object.fromEntries(h.map((key,j)=>[key,r[j]])),$('basis').value);
-    const key=nameKey(p.name);requireTrue(!names.has(key),'Duplicate point name');
-    const slots=Array.from({length:cells[3]},(_,j)=>p.area+' '+(p.address+j));
-    for(const a of slots)requireTrue(!occupied.has(a),'Overlap at '+a+' with '+occupied.get(a));
-    slots.forEach(a=>occupied.set(a,p.name));names.add(key);points.push(p);
-    const tr=document.createElement('tr');for(const c of cells){let td=document.createElement('td');td.textContent=c;tr.append(td)}$('rows').append(tr)
-   }catch(e){errs.push('Row '+line+' · '+e.message)}
-  });
-  if(errs.length)throw Error(errs.length+' row(s) need correction. Export disabled.\n'+errs.slice(0,25).join('\n'));
-  checked={name,unit,points,presets:[],scenarios:[]};
-  $('result').textContent=points.length+' points valid · '+occupied.size+' addresses mapped · display uses zero-based offsets';
-  $('download').disabled=$('json').disabled=false
- }catch(e){$('result').className='warning';$('result').textContent=e.message}
-}
 function file(name,content){
  const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(new Blob([content]));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
-function reset(error=false){$('basis').value='zero';$('source').value=sample+(error?'\nSpare,input,3,uint16,AB,1,,52,false\nOffset,holding,5,uint16,AB,1,,-5,true':'');validate()}
-$('sample').onclick=()=>reset();$('broken').onclick=()=>reset(true);
-$('check').onclick=validate;
-for(const id of ['source','units','project','basis'])$(id).oninput=invalidate;
-$('upload').onchange=async e=>{
- const f=e.target.files[0];if(!f)return;invalidate();
- try{
-  requireTrue(f.size<=1000000,'Limit 1 MB');
-  $('source').value=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());
-  validate()
- }catch(error){
-  $('result').className='warning';
-  $('result').textContent=error instanceof TypeError?'Invalid UTF-8. File not imported.':error.message
- }finally{e.target.value=''}
-};
-$('json').onclick=()=>file('project.json',JSON.stringify(checked,null,2));
-$('download').onclick=()=>file('zero-based.csv',[fields.join(','),...checked.points.map(p=>fields.map(k=>'"'+String(p[k]).replaceAll('"','""')+'"').join(','))].join('\r\n'));
-reset()

@@ -82,6 +82,30 @@ const yieldLog = (() => {
     return new Date(ms).toISOString();
   }
 
+  // Compare each attempt to representatives of its entire tied group.
+  // Adjacent pairs alone miss duplicates separated by a conflicting result.
+  function checkTies(runs, issues) {
+    for (let start = 0; start < runs.length;) {
+      let end = start + 1;
+      while (end < runs.length && runs[end].timestamp === runs[start].timestamp) end++;
+      if (end > start + 1) {
+        const seen = {PASS:new Map(), FAIL:new Map()};
+        for (let i = start; i < end; i++) {
+          const {result, station, line} = runs[i];
+          const same = seen[result];
+          if (same.has(station)) {
+            issues.push('Duplicate on lines ' + same.get(station) + ' and ' + line);
+          } else {
+            if (same.size) issues.push('Time tie on lines ' + same.values().next().value + ' and ' + line);
+            else if (i > start) issues.push('Conflict on lines ' + runs[start].line + ' and ' + line);
+            same.set(station, line);
+          }
+        }
+      }
+      start = end;
+    }
+  }
+
   function analyze(text) {
     if (text.length > maxBytes || new TextEncoder().encode(text).length > maxBytes) throw Error('Use a CSV up to 4 MiB.');
     const groups = new Map(), steps = new Map(), stations = new Map();
@@ -96,6 +120,8 @@ const yieldLog = (() => {
         if (header.includes('') || new Set(header).size !== header.length) throw Error('Use unique, nonempty column names.');
         const missing = columns.filter(name => !header.includes(name));
         if (missing.length) throw Error('Missing columns — ' + missing.join(', ') + '.');
+        if (header.length !== columns.length)
+          throw Error('Extra columns found. Separate batches and routes first, then export only station, serial, step, timestamp and result.');
         indexes = columns.map(name => header.indexOf(name));
         continue;
       }
@@ -106,8 +132,8 @@ const yieldLog = (() => {
         if (!field || field.length > 96 || /[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/.test(field))
           throw Error('Line ' + line + ' needs station, serial and step labels of 1–96 characters without controls.');
       }
+      if (!/^(PASS|FAIL)$/i.test(status)) throw Error('Line ' + line + ' must have PASS or FAIL in result.');
       const result = status.toUpperCase();
-      if (result !== 'PASS' && result !== 'FAIL') throw Error('Line ' + line + ' must have PASS or FAIL in result.');
       const timestamp = instant(time, line);
       if (!groups.has(serial)) groups.set(serial, new Map());
       const byStep = groups.get(serial);
@@ -129,12 +155,7 @@ const yieldLog = (() => {
       for (const step of sorted(group)) {
         const runs = group.get(step);
         runs.sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp) || a.line - b.line);
-        for (let i = 1; i < runs.length; i++) {
-          const prev = runs[i - 1], next = runs[i];
-          if (prev.timestamp !== next.timestamp) continue;
-          const kind = prev.result !== next.result ? 'Conflict' : prev.station !== next.station ? 'Time tie' : 'Duplicate';
-          issues.push(kind + ' on lines ' + prev.line + ' and ' + next.line);
-        }
+        checkTies(runs, issues);
         checks.push({step, runs});
       }
       if (issues.length) {
@@ -169,7 +190,7 @@ const yieldLog = (() => {
     }
     return {
       method: [
-        'One route with all observed steps required. First and latest are within this export, grouped by trimmed serial and step across stations.',
+        'One batch and route assumed, with all observed steps required. First and latest are within this export, grouped by trimmed serial and step across stations.',
         'Any missing step or tied time within a step holds the whole serial. All rates and breakdowns exclude held serials.',
         'First and final passes require PASS on the earliest or latest attempt respectively at every step. Retests count all subsequent attempts per step.',
         'Station failures count failed attempts. Step failures count distinct serials. Times in UTC. Educational use only.'

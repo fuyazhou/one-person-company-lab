@@ -13,11 +13,12 @@
 <textarea id=source aria-label="Source CSV" spellcheck=false autocorrect=off></textarea>
 <div class=toolbar><button id=check class=primary>Validate map</button><button id=download disabled>Zero-based CSV ↓</button><button id=json disabled>Project JSON ↓</button></div>
 <div id=result role=status></div>
-<div class=table><table><thead><tr><th>Tag</th><th>Area</th><th>Offset</th><th>Word span</th><th>FC</th><th>Access</th><th>Initial</th><th>Wire hex</th></tr></thead><tbody id=rows></tbody></table></div>
+<div class=table><table><thead><tr><th>Tag</th><th>Area</th><th>Offset</th><th>Address span</th><th>FC</th><th>Access</th><th>Initial</th><th>Read data (hex)</th></tr></thead><tbody id=rows></tbody></table></div>
 <details open><summary>CSV format and conventions</summary>
 <p>Use <code>name,area,address</code> at minimum. Optional fields are <code>type,order,scale,unit,initial,writable</code>. Choose one addressing convention per file. Do not include confidential material.</p>
 <ul><li>Areas are coil, discrete, input and holding. Traditional references start at 00001, 10001, 30001 and 40001 respectively. Each becomes offset 0 in its own area. This checker does not infer six-digit conventions.</li>
 <li>Bits use bool. Registers default to uint16 and may also use int16, int32, uint32 or float32. Byte order is AB or BA for 16 bits. ABCD, BADC, CDAB and DCBA refer to bytes of the big-endian representation.</li>
+<li>Read data shows the payload for this point alone. A single bit reads as 01 or 00. Multi-bit reads pack bits from least to most significant. FC05 writes use FF 00 for on and 00 00 for off. In Register Bench, write both registers of a 32-bit point together with FC16.</li>
 <li>Engineering value = raw × scale. Raw values of integer types must be whole numbers. Sensor inputs cannot be writable by the client. Read-only holding registers are supported.</li></ul>
 <p>This tool checks a map against explicit rules. It cannot validate vendor documentation, prove a live device response or communicate with a controller. The output project is portable between browser sessions and the local Register Bench.</p></details></div>
 </main><footer><a href="../">← All experiments</a>　 ·　Local file reading only　 ·　No accounts</footer>

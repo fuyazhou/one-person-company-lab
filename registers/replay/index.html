@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Modbus TCP replay · OPC Lab</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../studio.css">
+<link rel="stylesheet" href="replay.css">
+</head>
+<body class="replay">
+<header><div class="wrap top">
+<a href="../index.html?example=cooler" class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#102e3a"/><path d="M5 17H10L13 9L18 23L21 15H27" stroke="#6cf2d7" stroke-width="2.3" stroke-linejoin="round"/></svg>OPC Lab</a>
+<a href="../index.html?example=cooler" class="back"><span aria-hidden="true">←</span> <span data-z="冷却器点表">Cooler map</span></a>
+<button id="language" class="plain push">中文</button>
+</div></header>
+<main class="wrap">
+<section class="title">
+<div><h1 data-z="Modbus TCP 测试回放">Modbus TCP replay</h1>
+<p data-z="虚拟冷却器 · 在 3.5 秒内写入 23.5 °C，读回三个寄存器，并核对最终设定值。">Virtual cooler · Write 23.5 °C, read all three registers and check the final setpoint within 3.5 seconds.</p></div>
+<div class="modes runs" role="group" aria-labelledby="run-label">
+<button id="control" aria-pressed="false"><span data-z="无连接">No client</span><b></b></button>
+<button id="retest" aria-pressed="true"><span data-z="复测">Retest</span><b></b></button>
+</div>
+</section>
+<div class="workbench">
+<section class="record">
+<div class="line"><h2 id="run-label" data-z="本地模拟记录">Local simulation</h2><strong id="outcome" role="status"></strong></div>
+<p id="context"></p>
+<div class="scope">
+<div class="line"><span data-z="设定值 · SP01">Setpoint · SP01</span><span id="traffic"></span></div>
+<div class="setpoint"><span>21.5 °C</span><svg viewBox="0 0 140 18" aria-hidden="true" preserveAspectRatio="none"><path d="M0 9H138m-8-7 8 7-8 7" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><b id="end"></b></div>
+</div>
+<table>
+<thead><tr><th data-z="检查项">Check</th><th data-z="观测值">Observed</th><th data-z="依据">Evidence</th></tr></thead>
+<tbody id="checks"></tbody>
+</table>
+<p class="note" data-z="一次批量读取可覆盖三个信号。终值来自模拟器在测试结束时的采样。">One read covers three signals. The simulator samples the final value at the end of the test.</p>
+</section>
+<section class="decode">
+<div class="line"><h2 data-z="报文解读">Packet decoder</h2><span class="minor" data-z="仅显示数值字节">Value bytes only</span></div>
+<div id="packet">
+<div class="console">
+<div class="line"><span data-z="FC06 · 写入及回显">FC06 · Write and echo</span><code id="write"></code></div>
+<div class="line"><span data-z="FC03 · 读回">FC03 · Read reply</span><small data-z="选择信号 ↓">Select a signal ↓</small></div>
+<div class="words" role="group" aria-label="FC03">
+<button data-channel="0"><span>T01</span><code></code></button>
+<button data-channel="1"><span>SP01</span><code></code></button>
+<button data-channel="2"><span>M01</span><code></code></button>
+</div>
+</div>
+<div class="line order"><h3 id="byte-label" data-z="试算字节序">Try a byte order</h3>
+<div class="modes" role="group" aria-labelledby="byte-label">
+<button data-order="AB">AB</button><button data-order="BA">BA</button>
+</div></div>
+<div role="status" id="decoded">
+<div class="line"><span id="signal"></span><code id="type"></code></div>
+<div class="line math"><code id="formula"></code><b id="value"></b></div>
+<p id="comparison"></p>
+</div>
+<p class="note" data-z="切换字节序只影响当前试算，原始报文和五项检查保持不变。">Changing the byte order only affects this calculation. The recorded bytes and checks stay unchanged.</p>
+</div>
+<div hidden id="empty-run"><svg width="66" height="36" viewBox="0 0 66 36" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-width="2" d="M1 18H16M50 18H65M22 18H44" stroke-dasharray="4 3"/><circle cx="3" cy="18" r="3" fill="currentColor"/><circle cx="63" cy="18" r="3" fill="currentColor"/></svg>
+<h3 data-z="没有可解读的报文">No packets to decode</h3>
+<p data-z="这个窗口内没有客户端读写。21.5 °C 是模拟器终值，没有读回字节。">No client read or wrote during this run. The simulator ended at 21.5 °C without any readback bytes.</p>
+<button id="inspect" data-z="查看复测报文">Inspect retest packets</button>
+</div>
+</section>
+</div>
+<footer><p data-z="回放使用本机合成记录。复测时，同一脚本通过两个连接先写后读。这里不发送 Modbus 请求，未涉及客户数据、客户软件或真实设备。">This replay uses synthetic local records. One script wrote and then read over two connections in the retest. This page sends no Modbus requests. No customer data, customer software or physical hardware was involved.</p></footer>
+</main>
+<script src="trace.js"></script>
+<script src="replay.js"></script>
+</body>
+</html>

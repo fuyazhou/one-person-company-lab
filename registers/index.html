@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Register Studio · One-Person Company Lab</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="studio.css?v=3">
 </head>
 <body>
 <header><div class="wrap top">
@@ -17,6 +17,7 @@
 <section class="title">
 <div><h1 data-z="Modbus 寄存器点表">Modbus register map</h1><p data-z="直接编辑单元格，检查地址冲突和数值范围。选择信号查看编码。">Edit cells to check addresses and values. Select a signal to inspect its encoding.</p></div>
 <div class="inline actions">
+<a href="replay/index.html" target="_blank" rel="noopener" class="replayLink" data-z="查看联调回放 ↗">Test replay ↗</a>
 <label class="button"><i data-i="upload"></i><span data-z="导入 CSV">Import CSV</span><input id="upload" type="file" accept=".csv,text/csv"></label>
 <div class="anchor"><button class="primary" id="exportBtn" aria-controls="exports" aria-expanded="false"><i data-i="download"></i><span data-z="导出">Export</span><i data-i="down"></i></button>
 <div id="exports" class="menu" hidden><button id="download" disabled data-z="零基地址 CSV">Zero-based CSV</button><button id="json" disabled data-z="项目 JSON">Project JSON</button><button id="print" data-z="打印报告">Print report</button></div></div>

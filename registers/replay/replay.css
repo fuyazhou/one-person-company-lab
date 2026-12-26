@@ -1,0 +1,80 @@
+.replay .wrap{max-width:1136px}
+.replay .top{gap:24px}
+.replay .back{font-weight:550}
+.replay .title{padding:34px 0 24px}
+.replay .runs{flex:none}
+.replay button[aria-pressed]{transition:border-color .12s}
+.replay .runs button{min-height:40px;padding:7px 14px}
+.replay #control b{color:var(--red)}
+.replay #retest b,.replay .pass,.replay #outcome:not(.warning){color:var(--teal)}
+.replay .workbench{display:grid;grid-template-columns:1fr 1fr;background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 7px #172e4505}
+.replay .workbench section{padding:26px 30px;min-width:0}
+.replay .decode{border-left:1px solid var(--line)}
+.replay .line{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.replay .line span,.replay .line strong,.replay .record>p,.replay .note,.replay #comparison{font-size:13px}
+.replay .note,.replay #context,.replay #empty-run p{color:#536b78}
+.replay #context{margin:9px 0 17px}
+.replay .scope{background:#edf5f7;padding:14px 18px;border-radius:9px;margin-bottom:18px}
+.replay .scope .line{color:#466473}
+.replay .setpoint{display:flex;gap:18px;align-items:center;font-size:24px;letter-spacing:-.7px;margin-top:4px}
+.replay .setpoint svg{flex:1;min-width:20px;color:#7b9da7;height:18px}
+.replay table{min-width:0}
+.replay table td:nth-child(3)::before{content:none}
+.replay table td:nth-child(2){box-shadow:none;background:transparent}
+.replay table :is(td,th){text-align:left;height:43px;padding:7px 5px;color:var(--ink);font:inherit}
+.replay table th{font-size:12px;color:var(--muted);height:34px;background:white;border-top:0}
+.replay table :is(td,th):last-child{text-align:right;color:var(--muted)}
+.replay td b{font-size:16px;display:inline-block;width:24px;vertical-align:middle}
+.replay .note{margin-top:17px}
+.replay .console{border-radius:10px;background:#102e3a;margin-top:18px;padding:19px 21px;color:#c4d9df}
+.replay .console .line:first-child{border-bottom:1px solid #33505a;padding-bottom:14px;margin-bottom:15px}
+.replay .console code{color:white;font:600 15px ui-monospace,monospace}
+.replay .console small{font-size:12px;color:#8be7d6}
+.replay .words{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.replay .words button{background:#1c404d;border-color:#3a5d68;color:#c4d9df;display:grid;gap:3px;padding:10px 4px;font-size:12px}
+.replay .words button code{font-size:20px;color:inherit}
+.replay .words button:hover{border-color:#6cf2d7}
+.replay .words [aria-pressed=true]{background:#8be8d3;border-color:#8be8d3;color:#102e3a}
+.replay button:focus-visible{outline:3px solid #31afd6;outline-offset:2px}
+.replay .order{margin:18px 0 12px}
+.replay .order button{min-width:54px}
+.replay #decoded{background:var(--soft);padding:15px 18px;border-radius:8px}
+.replay #decoded.manual{background:#fff2e9}
+.replay #type{font:12px ui-monospace,monospace}
+.replay .math{margin:6px 0}
+.replay #value{font-size:24px;letter-spacing:-.6px}
+.replay #comparison{color:#046655}
+.replay .manual #comparison{color:#994318}
+.replay #empty-run{text-align:center;display:grid;justify-items:center;align-content:center;gap:12px;padding:52px 10px;min-height:80%}
+.replay #empty-run p{max-width:310px;font-size:13px}
+.replay #empty-run button{margin-top:8px}
+.replay footer p{max-width:840px}
+@media(max-width:1030px){
+ .replay .workbench section{padding:20px}
+ .replay .wrap{width:94%}
+}
+@media(max-width:830px){
+ .replay .wrap{max-width:630px}
+ .replay .title{flex-direction:column;align-items:start;padding:22px 0 16px}
+ .replay .runs{width:100%}
+ .replay .runs button{flex:1}
+ .replay .workbench{grid-template-columns:1fr}
+ .replay .decode{border-top:1px solid var(--line);border-left:none}
+ .replay .top{gap:15px;padding:10px 0}
+ .replay .back{font-size:13px}
+ .replay .order button{min-height:37px}
+ .replay #empty-run{padding:25px 0}
+}
+@media(max-width:460px){
+ .replay .workbench section{padding:18px 14px}
+ .replay .scope,.replay #decoded,.replay .console{padding:13px}
+ .replay .console code,.replay #formula{font-size:13px}
+ .replay .words{gap:6px}
+ .replay .words button code{font-size:17px}
+ .replay .setpoint,.replay #value{font-size:21px}
+ .replay .setpoint{gap:10px}
+ .replay h2{font-size:17px}
+ .replay table td{padding:5px 3px;height:38px}
+ .replay td b{width:18px}
+ .replay .brand{font-size:16px;gap:6px}
+}

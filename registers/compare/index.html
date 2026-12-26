@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Modbus map comparison · OPC Lab</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../studio.css?v=3">
+<link rel="stylesheet" href="compare.css">
+</head>
+<body>
+<header><div class="wrap top">
+<a class="brand" href="../../index.html"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#102e3a"/><path d="M5 17H10L13 9L18 23L21 15H27" stroke="#6cf2d7" stroke-width="2.3" stroke-linejoin="round"/></svg>OPC Lab</a>
+<nav><a href="../index.html" data-z="寄存器点表">Register Studio</a><a href="index.html" class="active" aria-current="page" data-z="版本比较">Compare maps</a><a href="../replay/index.html" data-z="联调回放">Test replay</a></nav>
+<div class="push inline"><span class="local"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 4 9 8 11 4-2 8-6 8-11V5Z M8 12l3 3 5-6"/></svg><span data-z="仅在此浏览器处理">Local processing</span></span><button id="language" class="plain">中文</button></div>
+</div></header>
+<main class="wrap">
+<section class="title">
+<div><h1 data-z="Modbus 点表版本比较">Compare Modbus maps</h1>
+<p data-z="按信号名称匹配两份 CSV，检查地址复用和需要复测的变更。">Match two CSVs by signal name to find reused addresses and plan retests.</p></div>
+<div class="actions inline">
+<button id="example" class="plain"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/></svg><span data-z="载入示例">Load sample</span></button>
+<button id="download" class="primary" disabled><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v5h16v-5M12 3v13m-6-6 6 6 6-6"/></svg><span data-z="导出复测清单">Export checklist</span></button>
+</div>
+</section>
+<section class="sheet">
+<div class="sources">
+<div class="source" id="beforeSource">
+<div class="identity"><div class="inline"><h2 data-z="旧版">Before</h2><span id="beforeMeta"></span></div><strong id="beforeName" dir="auto"></strong></div>
+<label class="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v5h16v-5M12 16V3M6 9l6-6 6 6"/></svg><span data-z="导入 CSV">Import CSV</span><input type="file" accept=".csv,text/csv" id="beforeFile"></label>
+<label class="basis"><span data-z="地址规则">Address basis</span><select id="beforeBasis"><option value="zero" data-z="从 0 开始">Zero-based</option><option value="one" data-z="从 1 开始">One-based</option><option value="reference" data-z="五位引用地址">5-digit reference</option></select></label>
+</div>
+<div class="direction"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></div>
+<div class="source" id="afterSource">
+<div class="identity"><div class="inline"><h2 data-z="新版">After</h2><span id="afterMeta"></span></div><strong id="afterName" dir="auto"></strong></div>
+<label class="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v5h16v-5M12 16V3M6 9l6-6 6 6"/></svg><span data-z="导入 CSV">Import CSV</span><input type="file" accept=".csv,text/csv" id="afterFile"></label>
+<label class="basis"><span data-z="地址规则">Address basis</span><select id="afterBasis"><option value="zero" data-z="从 0 开始">Zero-based</option><option value="one" data-z="从 1 开始">One-based</option><option value="reference" data-z="五位引用地址">5-digit reference</option></select></label>
+</div>
+</div>
+<div class="notice"><p id="status" role="status"></p><a href="../template.csv" download data-z="下载 CSV 模板 ↓">CSV template ↓</a></div>
+</section>
+<section id="results" hidden>
+<div class="tools">
+<div id="filters" role="group">
+<button data-filter="diff"></button><button data-filter="changed"></button><button data-filter="added"></button><button data-filter="removed"></button><button data-filter="reused"></button><button data-filter="same"></button><button data-filter="all"></button>
+</div>
+<label class="search push"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 5 5"/></svg><input type="search" id="find"></label>
+</div>
+<div class="sheet">
+<table>
+<thead><tr><th data-z="信号名称">Signal</th><th data-z="旧版">Before</th><th data-z="新版">After</th><th data-z="变更详情">What changed</th><th data-z="复测建议">Suggested retest</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<p id="empty" hidden></p>
+<div class="tail"><span id="count" role="status"></span><span data-z="筛选仅影响显示，清单包含全部变更。">Exports include all changes, regardless of filters.</span></div>
+</div>
+</section>
+<details>
+<summary data-z="CSV 格式和比较规则">CSV format and comparison rules</summary>
+<div class="guide">
+<p data-z="每份 UTF-8 CSV 最多 1 MB、512 个信号。必须包含 name、area、address，其余列见模板。两份表必须分别通过点表校验。">Use UTF-8 CSVs up to 1 MB and 512 signals each. Include name, area and address. See the template for optional columns. Both maps must pass validation.</p>
+<p data-z="分别选择地址规则。例如保持寄存器的 0、1 和 40001 在三种规则下分别表示同一个零基地址 0。32 位信号占两个连续地址。只有在同一区域内，旧地址被其他信号占用才会标记为复用。">Choose a basis per file. For holding registers, zero-based 0, one-based 1 and reference 40001 all mean offset 0. A 32-bit signal spans two addresses. Reuse means another signal occupies an old address in the same area.</p>
+<p data-z="匹配名称时忽略大小写，但记录大小写变更。改名会显示为删除和新增。复测清单是 UTF-8 文本，包含所有变更。">Names match without regard to case. Case changes are reported. Other renames appear as a removal and an addition. The UTF-8 text checklist covers every change.</p>
+</div>
+</details>
+<footer><p data-z="文件只在本页内存中处理。此工具不会连接设备或执行复测。">Files stay in this page’s memory. This tool does not connect to devices or run tests.</p></footer>
+</main>
+<script src="../map.js"></script>
+<script src="diff.js"></script>
+<script src="compare.js"></script>
+</body>
+</html>

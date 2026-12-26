@@ -1,0 +1,39 @@
+<!doctype html><html lang=en><meta charset=utf-8><title>Loaded RC designer · One-Person Company Lab</title>
+<meta name=viewport content="width=device-width,initial-scale=1"><link rel="stylesheet" href="../lab.css">
+<style>
+.surface{display:grid;grid-template-columns:330px minmax(0,1fr)}aside,article{padding:24px}aside{border-right:1px solid var(--line)}article{min-width:0}.grid{margin:15px 0}.stack button{display:block;width:100%;margin:8px 0}
+#circuit{width:100%;max-height:170px;background:#15313a;border-radius:7px}h3{margin-top:16px}.note{font-size:14px}#plot{width:100%;display:block}.key{color:#3979ab}
+@media(max-width:880px){.surface{display:block}aside{border:none;border-bottom:1px solid var(--line)}article,aside{padding:14px}}
+@media print{.surface{grid-template-columns:230px 1fr}article,aside{padding:10px}#circuit{print-color-adjust:exact}}
+</style>
+<header><div class=mast><a href="../" class=mark>One-Person Company Lab</a><nav><a href="../registers/">Register map</a><a href="../town/">Genesis</a><button onclick="print()">Print report</button></nav></div></header>
+<main><div class=heading><small>02　/　ANALOG DESIGN</small><h1>Loaded RC designer</h1><p>Check a divider and filter at both load extremes. Search standard values for the lowest worst-case DC current that meets the voltage and cutoff limits at every corner.</p></div>
+<div class=surface><aside><h2>Specification</h2><form id=spec>
+<div class=grid>
+<label>Source (V)<input id=vin type=number min=".01" max=24 step=any required value=5></label>
+<label>Target (V)<input id=vo type=number min=".001" max=24 step=any required value=3.3></label>
+<label>Cutoff (Hz)<input id=fc type=number min=1 max=1000000 step=any required value=1000></label>
+<label>Allowed error (%)<input id=lim type=number min=.001 max=50 step=any required value=5></label>
+<label>Min. load (Ω)<input id=load type=number min=1 max=100000000 step=any required value=10000></label>
+<label>Max. load<input readonly value="Open circuit"></label>
+<label>Resistor ± %<input id=rt type=number min=0 max=20 step=any required value=1></label>
+<label>Capacitor ± %<input id=ct type=number min=0 max=40 step=any required value=1></label>
+</div>
+<h3>Selected values</h3><div class=grid>
+<label>R1 (Ω)<input id=r1 type=number min=1 max=100000000 step=any required value=5100></label>
+<label>R2 (Ω)<input id=r2 type=number min=1 max=100000000 step=any required value=10000></label>
+<label>C (nF)<input id=c type=number min=.0001 max=1000000 step=any required value=47></label>
+</div><div class=stack><button type=submit class=primary>Check 16 corners</button><button type=button id=opt>Find standard values</button><button type=reset>Reset example</button></div></form>
+<p class=note>E24 • 100 Ω to 910 kΩ<br>E12 • 100 pF to 8.2 μF</p></aside>
+<article>
+<svg id=circuit viewBox="0 0 610 150" font-family="monospace" font-size="14" fill="#ecfbf9">
+<g stroke="#5ce0c3" stroke-width="2.5" fill="none"><path d="M30 54H100l6-10 12 20 12-20 12 20 12-20 12 20 7-10H565M250 54v10l-10 6 20 11-20 11 20 11-10 6v18M377 54v30m-19 0h38m-38 9h38m-19 0v34M496 54v10l-10 6 20 11-20 11 20 11-10 6v18H211M229 127v7m-13 0h26m-21 6h16"/><circle cx="250" cy="54" r="3"/><circle cx="377" cy="54" r="3"/><circle cx="496" cy="54" r="3"/></g><text x="23" y="31" id=srcV>Vin</text><text x="102" y="30" id=Rone>R1</text><text x="275" y="92" id=Rtwo>R2</text><text x="405" y="92" id=cap>C</text><text x="523" y="92">Load</text><text x="536" y="30">Vout</text></svg>
+<div id=verdict role=status></div><p id=search class=note></p>
+<div class=table><table><thead><tr><th>Corner bounds</th><th>Minimum</th><th>Maximum</th><th>Target</th></tr></thead><tbody id=envelope></tbody></table></div>
+<h3>Gain (dB) · nominal components</h3><p class=note><strong>Open circuit</strong>　<span class=key>Minimum load</span></p><svg id=plot viewBox="0 0 640 206"></svg>
+<div class=row><h2>Corner evidence</h2><button id=export>Download CSV</button></div>
+<div class=table><table><thead><tr><th>R1 Ω</th><th>R2 Ω</th><th>C nF</th><th>Load Ω</th><th>Vout V</th><th>Cutoff Hz</th><th>DC mA</th><th>Result</th></tr></thead><tbody id=rows></tbody></table></div>
+</article></div>
+<h3>What this checks</h3><p>For conductance G = 1/R1 + 1/R2 + 1/Rload, output is Vin / (R1 × G) and cutoff is G / (2πC). Each is monotonic in each variable. Checking the two endpoints of all four variables bounds the continuous box. The search uses the same extrema directly.</p>
+<p>Calculated in this browser using an ideal, exact low-voltage source and a resistive load. No SPICE process or physical measurement runs here. Effective capacitance, supply variation, settling, ADC switching and component ratings require separate review.</p>
+</main><footer><a href="../">← All experiments</a>　 ·　Browser-only calculation　 ·　No uploads</footer><script src="designer.js"></script></html>

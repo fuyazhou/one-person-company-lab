@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Production yield analyzer · One-Person Company Lab</title>
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="yield.css">
+<script defer src="analysis.js"></script>
+<script defer src="view.js"></script>
+</head>
+<body>
+<header><div class="mast">
+  <a class="mark" href="../">One-Person Company Lab</a>
+  <nav><a href="../registers/">Register map</a><a href="../circuits/">RC designer</a><a href="../town/">Genesis</a></nav>
+</div></header>
+<main>
+  <div class="heading">
+    <small>03　/　PRODUCTION TEST</small>
+    <h1>Production yield analyzer</h1>
+    <p>See which devices passed on the first try, recovered on retest or failed later. Drop a CSV or paste a test log. Analysis runs in this tab and sends no data to a server.</p>
+  </div>
+  <noscript>Enable JavaScript to analyze files locally.</noscript>
+  <section class="surface" id="input">
+    <div class="row">
+      <h2><label for="source">Test log</label></h2>
+      <div class="toolbar"><button id="load">Load sample</button><button id="sample">Sample CSV ↓</button><button id="open">Open CSV</button><input type="file" id="file" accept=".csv,text/csv" hidden></div>
+    </div>
+    <textarea id="source" rows="5" wrap="off" autocomplete="off" autocapitalize="off" spellcheck="false" autocorrect="off" placeholder="Drop a CSV here or paste your test log" aria-describedby="format"></textarea>
+    <div class="row">
+      <p id="format">Required columns <code>station,serial,step,timestamp,result</code></p>
+      <div class="toolbar"><button id="clear">Clear</button><button class="primary" id="analyze">Analyze log</button></div>
+    </div>
+    <details>
+      <summary>CSV rules and an example row</summary>
+      <p>Use UTF-8, commas, a header and one attempt per line. The limit is 4 MiB, 25,000 rows, 100 steps and 64 columns. Additional columns are ignored. Quote fields containing commas and double any quotes inside them.</p>
+      <p>Use one test route. Give every device a unique serial and reuse it across stations. Labels are trimmed, case-sensitive and limited to 96 characters. Header names and PASS or FAIL are case-insensitive.</p>
+      <p>Timestamps need a date, time to seconds and zone (Z or ±HH:MM). Use at most three fractional digits. A malformed row stops the entire analysis.</p>
+      <code>ICT-1,PCB-101,Power,2026-01-15T08:00:00Z,PASS</code>
+    </details>
+    <div id="status" role="status"></div>
+  </section>
+
+  <div id="report" hidden>
+    <section class="surface" id="summary">
+      <div class="row"><h2>Device yield</h2><button id="download">Report JSON ↓</button></div>
+      <p id="basis"></p>
+      <div class="metrics">
+        <div>First-pass yield<strong id="first"></strong><span id="firstN"></span></div>
+        <div>Rolled final yield<strong id="final"></strong><span id="finalN"></span></div>
+        <div>Devices retested<strong id="retested"></strong><span id="retestedN"></span></div>
+        <div>On hold<strong id="held"></strong><span id="heldN"></span></div>
+      </div>
+      <div id="warning" class="warning"><span id="issues"></span> <a href="#audit" id="inspect">Inspect held devices ↓</a></div>
+      <details>
+        <summary>How the analyzer counts passes and retests</summary>
+        <ul>
+          <li>Each distinct serial counts once. Every step found anywhere in the log is required. Missing steps, duplicate attempts or conflicting records at the same instant for one serial and step put that device on hold. Holds count only toward input and hold totals.</li>
+          <li>Attempts are ordered by timestamp within each serial and step, even when the station changes. First-pass yield requires a PASS on the earliest attempt at every step. Rolled final yield requires a PASS on the latest attempt at every step. A later failure can lower final yield.</li>
+          <li>Every additional attempt at the same step counts as a retest, even after a pass. The retested rate counts each affected device once. All three rates divide by devices off hold. A dash means the denominator is zero.</li>
+          <li>“First” and “latest” refer only to the supplied log. Entirely absent steps or earlier attempts cannot be detected. Check the test route and history before interpreting these rates.</li>
+        </ul>
+        <p>The JSON report includes the method, totals, serials and attempt records with source line numbers. Store the file locally and handle it as test data.</p>
+      </details>
+    </section>
+
+    <div class="grid">
+      <section class="surface">
+        <h2>First to final</h2>
+        <p>Distinct devices by outcome</p>
+        <div id="outcomes"></div>
+      </section>
+      <section class="surface">
+        <h2>Failures by step</h2>
+        <p>Devices failing on the first or latest attempt</p>
+        <div class="table"><table aria-label="Failures by step"><thead><tr><th>Step</th><th>First</th><th>Latest</th><th>Retests</th></tr></thead><tbody id="steps"></tbody></table></div>
+      </section>
+    </div>
+    <section class="surface">
+      <h2>Station workload</h2>
+      <p>All attempts from eligible devices, including retests. One device can visit several stations.</p>
+      <div class="table"><table aria-label="Station workload"><thead><tr><th>Station</th><th>Devices</th><th>Attempts</th><th>Fails</th><th>Fail rate</th></tr></thead><tbody id="stations"></tbody></table></div>
+      <p id="noStations" hidden>No eligible attempts.</p>
+    </section>
+
+    <section class="surface" id="audit">
+      <div class="row">
+        <h2>Device history</h2>
+        <div class="toolbar">
+          <input id="find" type="search" placeholder="Find serial" aria-label="Find serial" autocomplete="off">
+          <select id="filter" aria-label="Filter by outcome">
+            <option value="">All devices</option><option value="HOLD">On hold</option>
+            <option value="retested">Retested</option><option value="recovered">Recovered</option>
+            <option value="regressed">Regressed</option><option value="failedBoth">Failed both</option>
+            <option value="passedBoth">Passed both</option>
+          </select>
+        </div>
+      </div>
+      <p>Expand a serial to inspect each attempt in UTC. Filters apply only to this list.</p>
+      <div class="table"><table aria-label="Device history"><thead><tr><th>Serial</th><th>First</th><th>Latest</th><th>Retests</th><th>Outcome</th></tr></thead><tbody id="devices"></tbody></table></div>
+      <div class="toolbar"><button id="prev">Previous</button><button id="next">Next</button><span id="page" aria-live="polite"></span></div>
+    </section>
+  </div>
+</main>
+<footer><a href="../">← All experiments</a>　 ·　Educational use only　 ·　No production release decisions</footer>
+</body>
+</html>

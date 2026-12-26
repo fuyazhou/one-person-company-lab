@@ -1,0 +1,24 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Register map checker · One-Person Company Lab</title>
+<link rel=stylesheet href="../lab.css">
+<style>
+.surface{padding:24px}.field{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.field label{display:flex;gap:10px;align-items:center}.field select{width:auto;margin:0}textarea{width:100%;font:14px/1.65 ui-monospace,monospace;min-height:220px;white-space:pre;overflow-wrap:normal;background:#142d34;color:#def3eb;border:0;padding:18px}.file{cursor:pointer;padding:8px 13px;border:1px solid #cbd8d9;border-radius:5px;font-size:14px;background:white}.file:focus-within{outline:2px solid teal}.file input{position:absolute;width:1px;height:1px;opacity:0}td:last-child{font-family:monospace}details{margin:22px 0}summary{cursor:pointer;color:var(--green);font-weight:650}.warning{padding:14px;border-left:3px solid #b44116;background:#fff7ed;white-space:pre-wrap;color:#973313;overflow-wrap:anywhere}button:disabled{opacity:.45;cursor:not-allowed}#result{margin:18px 0}code{color:#1d5f53}h2{margin:6px 0}li{margin:7px 0}#units{width:75px}#project{max-width:185px}@media(max-width:800px){.surface{padding:12px}textarea{min-height:180px}.field label{align-items:start;flex-direction:column;gap:4px}}
+</style>
+<header><div class=mast><a class=mark href="../">One-Person Company Lab</a><nav><a href="../circuits/">RC designer</a><a href="../town/">Genesis</a><button onclick="print()">Print</button></nav></div></header>
+<main><div class=heading><small>01　/　INTEROPERABILITY</small><h1>Register map checker</h1><p>Catch address collisions, byte-order errors and impossible initial values before integration. Paste a Modbus CSV or work through the example. Files stay in this browser.</p></div>
+<div class=surface>
+<div class=row><h2>Source map</h2><div class=toolbar><button id=sample>Load sample</button><button id=broken>Try broken map</button><label class=file>Open CSV<input type=file id=upload accept=".csv,text/csv"></label></div></div>
+<div class=field><label>Address basis<select id=basis><option value=zero>Zero-based offsets</option><option value=one>One-based offsets</option><option value=reference>5-digit reference</option></select></label>
+<label>Map name<input id=project value="Tank station" maxlength=64></label><label>Unit ID<input type=number id=units value=1 min=1 max=247></label></div>
+<div class=toolbar><small>UTF-8　/　COMMA-SEPARATED　/　512 POINTS MAX</small></div>
+<textarea id=source aria-label="Source CSV" spellcheck=false autocorrect=off></textarea>
+<div class=toolbar><button id=check class=primary>Validate map</button><button id=download disabled>Zero-based CSV ↓</button><button id=json disabled>Project JSON ↓</button></div>
+<div id=result role=status></div>
+<div class=table><table><thead><tr><th>Tag</th><th>Area</th><th>Offset</th><th>Word span</th><th>FC</th><th>Access</th><th>Initial</th><th>Wire hex</th></tr></thead><tbody id=rows></tbody></table></div>
+<details open><summary>CSV format and conventions</summary>
+<p>Use <code>name,area,address</code> at minimum. Optional fields are <code>type,order,scale,unit,initial,writable</code>. Choose one addressing convention per file. Do not include confidential material.</p>
+<ul><li>Areas are coil, discrete, input and holding. Traditional references start at 00001, 10001, 30001 and 40001 respectively. Each becomes offset 0 in its own area. This checker does not infer six-digit conventions.</li>
+<li>Bits use bool. Registers default to uint16 and may also use int16, int32, uint32 or float32. Byte order is AB or BA for 16 bits. ABCD, BADC, CDAB and DCBA refer to bytes of the big-endian representation.</li>
+<li>Engineering value = raw × scale. Raw values of integer types must be whole numbers. Sensor inputs cannot be writable by the client. Read-only holding registers are supported.</li></ul>
+<p>This tool checks a map against explicit rules. It cannot validate vendor documentation, prove a live device response or communicate with a controller. The output project is portable between browser sessions and the local Register Bench.</p></details></div>
+</main><footer><a href="../">← All experiments</a>　 ·　Local file reading only　 ·　No accounts</footer>
+<script src="map.js"></script></html>

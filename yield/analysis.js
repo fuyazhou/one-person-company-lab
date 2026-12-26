@@ -1,0 +1,188 @@
+'use strict';
+
+const yieldLog = (() => {
+  const columns = ['station', 'serial', 'step', 'timestamp', 'result'];
+  const maxBytes = 4 * 1024 * 1024;
+  const maxRows = 25000;
+  const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+  const sorted = map => [...map.keys()].sort(compare);
+  const rate = (count, total) => total ? (100 * count / total).toFixed(1) + '%' : '—';
+
+  function sample() {
+    const rows = [columns.join(',')];
+    // Three steps per board. Each subsequent character represents one retest.
+    const plan = [
+      ['P','P','P'], ['P','FP','P'], ['P','P','PF'], ['P','P','P'],
+      ['P','FFP','P'], ['P','P','P'], ['P','F','P'], ['P','P','P'],
+      ['P','P','P'], ['P','P','P'], ['FP','P','P'], ['P','P','P']
+    ];
+    plan.forEach((board, index) => {
+      board.forEach((runs, step) => {
+        [...runs].forEach((result, attempt) => {
+          const time = new Date(Date.UTC(2026, 0, 15, 8, index, step * 15 + attempt * 5));
+          rows.push([
+            ['ICT-1', index % 2 ? 'RF-2' : 'RF-1', 'FT-1'][step],
+            'PCB-' + (101 + index), ['Power', 'Radio', 'Function'][step],
+            time.toISOString(), result === 'P' ? 'PASS' : 'FAIL'
+          ].join(','));
+        });
+      });
+    });
+    // Include one exact duplicate, one conflicting tie and one incomplete board.
+    for (const id of [113,114,115]) {
+      const device = rows.slice(1,4).map(row => row.replace('PCB-101','PCB-' + id));
+      if (id === 113) device.push(device[0]);
+      if (id === 114) device.push(device[1].replace('PASS','FAIL'));
+      if (id === 115) device.pop();
+      rows.push(...device);
+    }
+    return rows.join('\r\n') + '\r\n';
+  }
+
+  // One physical line per record. Support escaped quotes and quoted commas.
+  function fields(line, number) {
+    const invalid = () => { throw Error('Line ' + number + ' has invalid CSV quotes. Keep each record on one line.'); };
+    const values = [];
+    let pos = 0;
+    while (true) {
+      if (values.length === 64) throw Error('Use no more than 64 columns.');
+      if (line[pos] === '"') {
+        let value = '';
+        pos++;
+        while (true) {
+          const end = line.indexOf('"', pos);
+          if (end < 0) invalid();
+          value += line.slice(pos, end);
+          pos = end + 1;
+          if (line[pos] !== '"') break;
+          value += '"';
+          pos++;
+        }
+        if (pos < line.length && line[pos] !== ',') invalid();
+        values.push(value.trim());
+      } else {
+        let end = line.indexOf(',', pos);
+        if (end < 0) end = line.length;
+        const value = line.slice(pos, end);
+        if (value.includes('"')) invalid();
+        values.push(value.trim());
+        pos = end;
+      }
+      if (pos === line.length) return values;
+      pos++;
+    }
+  }
+
+  function instant(value, line) {
+    const parts = /^(\d{4}-\d\d-\d\d)T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,3})?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.exec(value);
+    const ms = parts ? Date.parse(value) : NaN;
+    if (!Number.isFinite(ms) || new Date(parts[1]).toISOString().slice(0, 10) !== parts[1]) {
+      throw Error('Line ' + line + ' needs a valid timestamp with seconds and a zone, such as 2026-01-15T08:10:00Z.');
+    }
+    return new Date(ms).toISOString();
+  }
+
+  function analyze(text) {
+    if (text.length > maxBytes || new TextEncoder().encode(text).length > maxBytes) throw Error('Use a CSV up to 4 MiB.');
+    const groups = new Map(), steps = new Map(), stations = new Map();
+    let header, indexes, records = 0, line = 0;
+    for (const match of text.matchAll(/[^\r\n]*(?:\r\n?|\n|$)/g)) {
+      line++;
+      const row = match[0].replace(/[\r\n]+$/, '');
+      if (!row.trim()) continue;
+      const values = fields(header ? row : row.replace(/^\uFEFF/, ''), line);
+      if (!header) {
+        header = values.map(v => v.toLowerCase());
+        if (header.includes('') || new Set(header).size !== header.length) throw Error('Use unique, nonempty column names.');
+        const missing = columns.filter(name => !header.includes(name));
+        if (missing.length) throw Error('Missing columns — ' + missing.join(', ') + '.');
+        indexes = columns.map(name => header.indexOf(name));
+        continue;
+      }
+      if (++records > maxRows) throw Error('Use up to 25,000 data rows.');
+      if (values.length !== header.length) throw Error('Line ' + line + ' must have ' + header.length + ' columns.');
+      const [station, serial, step, time, status] = indexes.map(i => values[i]);
+      for (const field of [station, serial, step]) {
+        if (!field || field.length > 96 || /[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/.test(field))
+          throw Error('Line ' + line + ' needs station, serial and step labels of 1–96 characters without controls.');
+      }
+      const result = status.toUpperCase();
+      if (result !== 'PASS' && result !== 'FAIL') throw Error('Line ' + line + ' must have PASS or FAIL in result.');
+      const timestamp = instant(time, line);
+      if (!groups.has(serial)) groups.set(serial, new Map());
+      const byStep = groups.get(serial);
+      if (!byStep.has(step)) byStep.set(step, []);
+      byStep.get(step).push({line, station, timestamp, result});
+      if (!steps.has(step)) steps.set(step, {step, firstFails: 0, finalFails: 0, retests: 0});
+    }
+    if (!records) throw Error('Enter a header and at least one test record.');
+    if (steps.size > 100) throw Error('More than 100 steps found. Check the step column and use one test route.');
+    const route = sorted(steps);
+    const counts = {records, devices: groups.size, eligible: 0, held: 0, firstPassed: 0, finalPassed: 0,
+      retested: 0, retests: 0, recovered: 0, regressed: 0, passedBoth: 0, failedBoth: 0};
+    const devices = [];
+    for (const serial of sorted(groups)) {
+      const group = groups.get(serial);
+      const issues = [];
+      if (group.size < route.length) issues.push('Missing required steps');
+      const checks = [];
+      for (const step of sorted(group)) {
+        const runs = group.get(step);
+        runs.sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp) || a.line - b.line);
+        for (let i = 1; i < runs.length; i++) {
+          const prev = runs[i - 1], next = runs[i];
+          if (prev.timestamp !== next.timestamp) continue;
+          const kind = prev.result !== next.result ? 'Conflict' : prev.station !== next.station ? 'Time tie' : 'Duplicate';
+          issues.push(kind + ' on lines ' + prev.line + ' and ' + next.line);
+        }
+        checks.push({step, runs});
+      }
+      if (issues.length) {
+        counts.held++;
+        devices.push({serial, outcome:'HOLD', issues, checks});
+        continue;
+      }
+      counts.eligible++;
+      let first = 'PASS', final = 'PASS', retests = 0;
+      for (const {step, runs} of checks) {
+        const summary = steps.get(step);
+        if (runs[0].result === 'FAIL') { first = 'FAIL'; summary.firstFails++; }
+        if (runs[runs.length - 1].result === 'FAIL') { final = 'FAIL'; summary.finalFails++; }
+        retests += runs.length - 1;
+        summary.retests += runs.length - 1;
+        for (const run of runs) {
+          if (!stations.has(run.station)) stations.set(run.station, {station:run.station, attempts:0, fails:0, serials:new Set()});
+          const s = stations.get(run.station);
+          s.serials.add(serial);
+          s.attempts++;
+          if (run.result === 'FAIL') s.fails++;
+        }
+      }
+      counts.retests += retests;
+      if (retests) counts.retested++;
+      if (first === 'PASS') counts.firstPassed++;
+      if (final === 'PASS') counts.finalPassed++;
+      const outcome = first === final ? (first === 'PASS' ? 'passedBoth' : 'failedBoth') :
+        final === 'PASS' ? 'recovered' : 'regressed';
+      counts[outcome]++;
+      devices.push({serial, first, final, retests, outcome, checks});
+    }
+    return {
+      method: [
+        'One route with all observed steps required. First and latest are within this export, grouped by trimmed serial and step across stations.',
+        'Any missing step or tied time within a step holds the whole serial. All rates and breakdowns exclude held serials.',
+        'First and final passes require PASS on the earliest or latest attempt respectively at every step. Retests count all subsequent attempts per step.',
+        'Station failures count failed attempts. Step failures count distinct serials. Times in UTC. Educational use only.'
+      ],
+      counts,
+      rates: {first:rate(counts.firstPassed, counts.eligible), final:rate(counts.finalPassed, counts.eligible), retested:rate(counts.retested, counts.eligible)},
+      steps: route.map(step => steps.get(step)),
+      stations: sorted(stations).map(station => {
+        const {attempts, fails, serials} = stations.get(station);
+        return {station, attempts, fails, devices:serials.size};
+      }),
+      devices
+    };
+  }
+  return {analyze, sample, rate, maxBytes};
+})();

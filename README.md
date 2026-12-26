@@ -1,0 +1,10 @@
+# One-Person Company Lab
+
+A collection of independent, free, browser-based educational experiments. No account, external scripts, cookies or analytics are required by the tools. GitHub hosts the pages and may log requests. Do not put private data in URLs.
+
+- **Register map checker** validates a local CSV, shows scaled raw words and exports zero-based offsets. It cannot connect to a controller.
+- **Loaded RC designer** computes corner extrema for a passive divider and a first-order filter using ideal equations. Component values do not guarantee physical performance.
+- **Production yield analyzer** explores first tests, retests and unresolved records using local data.
+- **Genesis** runs a seeded fictional economy on the client. Chinese interface. Saves remain in this browser. Results depend on the specific programmed rules.
+
+Serve this folder locally with a static HTTP server or open the GitHub Pages project. No bundler, server runtime or secrets are needed.

@@ -30,6 +30,11 @@
 <div class="identity"><div class="inline"><h2 data-z="旧版">Before</h2><span id="beforeMeta"></span></div><strong id="beforeName" dir="auto"></strong></div>
 <label class="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v5h16v-5M12 16V3M6 9l6-6 6 6"/></svg><span data-z="导入 CSV">Import CSV</span><input type="file" accept=".csv,text/csv" id="beforeFile"></label>
 <label class="basis"><span data-z="地址规则">Address basis</span><select id="beforeBasis"><option value="" disabled data-z="请选择基准">Choose basis</option><option value="zero" selected data-z="从 0 开始">Zero-based</option><option value="one" data-z="从 1 开始">One-based</option><option value="reference" data-z="五位引用地址">5-digit reference</option></select></label>
+<details class="mapping paste" id="beforePastePanel">
+<summary data-z="粘贴 Excel 单元格或 CSV">Paste Excel cells or CSV</summary>
+<label><span data-z="含表头一起粘贴。粘贴后请重新选择地址规则，核对站号。">Include headers. After pasting, select the address basis and check the Unit ID.</span>
+<textarea id="beforePaste" rows="4" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea></label>
+</details>
 <details class="mapping" id="beforeOptions">
 <summary data-z="格式、列映射与来源预览">Format, column mapping &amp; preview</summary>
 <div class="settingsRow">
@@ -46,6 +51,11 @@
 <div class="identity"><div class="inline"><h2 data-z="新版">After</h2><span id="afterMeta"></span></div><strong id="afterName" dir="auto"></strong></div>
 <label class="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v5h16v-5M12 16V3M6 9l6-6 6 6"/></svg><span data-z="导入 CSV">Import CSV</span><input type="file" accept=".csv,text/csv" id="afterFile"></label>
 <label class="basis"><span data-z="地址规则">Address basis</span><select id="afterBasis"><option value="" disabled data-z="请选择基准">Choose basis</option><option value="zero" selected data-z="从 0 开始">Zero-based</option><option value="one" data-z="从 1 开始">One-based</option><option value="reference" data-z="五位引用地址">5-digit reference</option></select></label>
+<details class="mapping paste" id="afterPastePanel">
+<summary data-z="粘贴 Excel 单元格或 CSV">Paste Excel cells or CSV</summary>
+<label><span data-z="含表头一起粘贴。粘贴后请重新选择地址规则，核对站号。">Include headers. After pasting, select the address basis and check the Unit ID.</span>
+<textarea id="afterPaste" rows="4" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea></label>
+</details>
 <details class="mapping" id="afterOptions">
 <summary data-z="格式、列映射与来源预览">Format, column mapping &amp; preview</summary>
 <div class="settingsRow">
@@ -100,7 +110,7 @@
 </div>
 <section class="request">
 <div><h2 data-z="验收前需要独立复核？">Need a second check before FAT?</h2>
-<p data-z="两版点表、一个错读案例与一次离线修正复测。">Two revisions, one misread and one corrected offline retest.</p></div>
+<p data-z="查看流量、液位与设定值的离线复测记录及待核清单。">Review three simulated readings and download the handover checklist.</p></div>
 <a href="../../sample/index.html" target="_blank" rel="noopener" data-z="查看复测报告样张 ↗">View a sample retest report ↗</a>
 <a class="button" href="../../review/index.html?service=modbus" target="_blank" rel="noopener" data-z="申请点表复核 ↗">Request a map review ↗</a>
 </section>

@@ -21,19 +21,36 @@
     byId('pairStatus').classList.toggle('bad', error);
   }
 
+  const roster = byId('roster');
+  let demoRoster = false;
+
+  function setRoster(text, synthetic = false) {
+    roster.value = text;
+    demoRoster = synthetic;
+    byId('rosterPanel').open = !!text;
+    put('rosterState',text ? '· List supplied' : '');
+  }
+
+  roster.oninput = () => {
+    demoRoster = false;
+    put('rosterState',roster.value.trim() ? '· List supplied' : '');
+    invalidate('Expected list changed. Confirm both statements again.');
+  };
+
   function configure(id) {
     const csv = byId(id + 'CSV'), file = byId(id + 'File'), fields = byId(id + 'Fields');
     const box = byId(id + 'Box'), map = byId(id + 'Map');
     let version = 0, pending = false, synthetic = false, replacing = false;
 
     function change(name, edited = false) {
+      if (demoRoster) setRoster('');
       if (demoRoute) {
         demoRoute = false;
         byId('required').value = '';
       }
       version++;
       pending = false;
-      invalidate('Input changed. Verify the route and confirm both statements before comparing.');
+      invalidate('Input changed. Verify the route, any expected list and confirm both statements before comparing.');
       put(id + 'Name',name);
       byId(id + 'Save').disabled = !csv.value;
       const prior = getMapping();
@@ -135,8 +152,9 @@
     if (!current) return;
     const query = byId('pairFind').value.trim().toLowerCase();
     const filter = byId('pairFilter').value;
+    const subset = filter === 'missingBoth' || filter === 'unexpected' ? new Set(current.roster?.[filter]) : null;
     const records = current.devices.filter(d => d.serial.toLowerCase().includes(query) &&
-      (filter === 'issues' ? d.status !== 'SAME' : !filter || d.status === filter));
+      (subset ? subset.has(d.serial) : filter === 'issues' ? d.status !== 'SAME' : !filter || d.status === filter));
     pageNumber = number;
     const start = number * perPage;
     const list = byId('pairRows');
@@ -180,12 +198,14 @@
     invalidate('',false);
     try {
       current = reconciliation.compare(...sides.map(side => side.read()),{
-        routeText:byId('required').value, sameBatch:byId('sameBatch').checked, aligned:byId('aligned').checked
+        routeText:byId('required').value, rosterText:roster.value, sameBatch:byId('sameBatch').checked, aligned:byId('aligned').checked
       });
       const {counts,blockers,pairedRates,before,after} = current;
       indexes = [before,after].map(log => new Map(log.devices.map(d => [d.serial,d])));
       put('pairTitle',counts.held ? 'Review on hold' : counts.changed ? 'Result changes found' : 'Recorded results agree');
       const origin = reconciliation.sourceLabel(current);
+      put('pairCoverage',reconciliation.coverage(current));
+      for (const key of ['missingBoth','unexpected']) byId('pairFilter').querySelector('[value="' + key + '"]').hidden = !current.roster;
       put('pairBasis',origin + ' · ' + counts.compared + ' of ' + counts.serials + ' serials compared · ' + counts.changedAttempts +
         ' changed attempts · Paired rates exclude holds');
       for (const key of ['first','final']) {
@@ -210,8 +230,9 @@
 
   function example() {
     const key = byId('examplePair').value;
-    const {files,routeText} = reconciliation.demo(key);
+    const {files,routeText,rosterText} = reconciliation.demo(key);
     sides.forEach((side,i) => side.set(files[i], 'Demo · ' + key + (i ? '-after.csv' : '-before.csv'),true));
+    setRoster(rosterText || '', !!rosterText);
     byId('required').value = routeText;
     demoRoute = true;
     byId('sameBatch').checked = byId('aligned').checked = true;
@@ -226,6 +247,7 @@
   byId('sameBatch').onchange = byId('aligned').onchange = () => invalidate('Evidence changed. Compare again.',false);
   byId('loadPair').onclick = example;
   byId('clearPair').onclick = () => {
+    setRoster('');
     sides.forEach(side => side.set('','No file'));
     byId('required').value = '';
     invalidate('Open two CSV files and enter the required steps from your test plan.');

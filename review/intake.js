@@ -26,19 +26,45 @@ const details={
  analog:{
   name:'Circuit design check',price:180,
   volume:['Number of sensing paths','信号通道数',['One','一个'],['More than one','多个']],
-  basis:['Circuit','电路类型',['Resistive divider','电阻分压器'],['First-order RC low-pass filter','一阶 RC 低通滤波器']],
+  basis:['Circuit','电路类型',['Resistive divider','电阻分压器'],['First-order RC low-pass filter','一阶 RC 低通滤波器'],['Divider with RC low-pass','分压加 RC 低通']],
   priority:[['Estimate input loading error','评估输入负载误差'],['Check component tolerances','核对元件容差'],['Compare two candidate values','比较两组候选值']],
   scope:['One low-voltage passive path. A reproducible SPICE model and load and tolerance checks under agreed assumptions.','一条低压无源通道。按约定假设交付可复算 SPICE 模型和负载、容差核对结果。']
  }
 };
+const guides={
+ modbus:{
+  material:['Available evidence','可提供的依据',['Two maps and known readings','两版点表和已知读数'],['Two maps only','只有两版点表'],['Only one map','只有一版点表']],
+  example:['../sample/index.html','See the three checks and CSV ↗','查看三项核对与 CSV ↗'],
+  need:['Provide two CSV revisions, the unit ID and three reference readings from a separate source. Write access needs a separate test.','准备两版 CSV、站号和三个有独立依据的参考读数。写入权限需另行测试。'],
+  accept:'Trace three read checks to source rows, expected values and raw words. Flag unverified permissions.'
+ },
+ bench:{
+  material:['Bench inputs','台架输入',['Map and known test values','点表与已知测试值'],['Map without test values','只有点表'],['Live access required','必须连接现场设备']],
+  example:['../registers/replay/index.html','Replay a simulated readback ↗','查看写后读回回放 ↗'],
+  need:['Prepare a holding-register CSV, client version and expected response for each scenario.','准备保持寄存器 CSV、客户端版本和各场景的预期响应。'],
+  accept:'Record write acknowledgement and readback separately, with a trace and outcome for each agreed simulation.'
+ },
+ yield:{
+  material:['Attempt history','试次记录',['Complete, aligned attempts','完整且可对齐'],['Incomplete or interrupted tests','缺失或中止的测试'],['Attempt order unknown','试次顺序未知']],
+  example:['../yield/index.html#compare','Try the batch comparison ↗','试用批次对账 ↗'],
+  need:['Use the same serials and steps in both CSVs. Include an expected serial list to detect units absent from both.','两份 CSV 需有可对应的序列号和步骤。另备预期名单，才能发现两边都缺的整机。'],
+  accept:'Trace changed results to attempts and source rows. Separate held records from paired yield denominators.'
+ },
+ analog:{
+  material:['Design inputs','设计依据',['Loads, tolerances and limits','负载、容差与限值'],['Nominal values only','仅有标称值'],['Physical measurements required','必须实物量测']],
+  example:['../circuits/index.html','Try the loaded circuit model ↗','试用带载电路模型 ↗'],
+  need:['Prepare the source voltage, load range, component tolerances and acceptable output limits.','准备源电压、负载范围、元件容差和输出限值。'],
+  accept:'Reproduce the worst corners and compare against agreed limits in an ideal passive model.'
+ }
+};
 const fromURL=new URLSearchParams(location.search).get('service');
 el('service').value=Object.hasOwn(details,fromURL)?fromURL:'modbus';
-const fields=['volume','basis','priority'];
+const fields=['volume','basis','priority','material'];
 function configure(keep){
  const spec=details[el('service').value];
  for(const key of fields){
   const prev=el(key).value;
-  const opts=spec[key];
+  const opts=key==='material'?guides[el('service').value].material:spec[key];
   if(key!=='priority')el(key+'Title').textContent=choice(opts[0],opts[1]);
   const rows=key==='priority'?opts:opts.slice(2).concat([['To be confirmed','待确认']]);
   el(key).replaceChildren(...rows.map(pair=>new Option(choice(...pair),pair[0])));
@@ -49,17 +75,38 @@ function configure(keep){
 }
 function update(){
  const kind=el('service').value,s=details[kind],scope=choice(...s.scope);
- const uncertain=el('volume').selectedIndex!==0||el('basis').value==='To be confirmed'||(kind==='yield'&&el('basis').selectedIndex!==0);
+ const guide=guides[kind],material=el('material').selectedIndex;
+ const single=kind==='modbus'&&material===2;
+ const physical=(kind==='analog'||kind==='bench')&&material===2;
+ const incompatible=kind==='yield'&&[1,2].includes(el('basis').selectedIndex);
+ const oversized=el('volume').selectedIndex!==0&&el('volume').value!=='To be confirmed';
+ const blocked=single||physical||incompatible;
+ const uncertain=blocked||oversized||el('volume').value==='To be confirmed'||el('basis').value==='To be confirmed'||
+  material!==0;
  const price=choice('From USD '+s.price,'参考价 '+s.price+' 美元起');
- el('summary').replaceChildren();
+ const reason=single?['Two revisions are required. For one holding-register map, consider an offline bench.','双版本核对需要两版点表。只有一版保持寄存器点表时，可改看离线台架。']:
+  physical?['Physical testing and live connections are outside this offline service.','离线服务不含实物量测和现场连接。']:
+  incompatible?['Both exports must cover the same units and route. Totals alone cannot establish equivalence.','两份导出需对应相同样件和路线。仅凭汇总数无法证明一致。']:
+  oversized?['The selected volume exceeds this pilot. Choose a smaller subset or request a separate estimate.','所选规模超出试单上限。可先选取一个子集，或单独询价。']:null;
  const title=document.createElement('h3');
- title.textContent=uncertain?choice('Scope check needed','需确认范围'):price;
- const text=document.createElement('p');
- text.textContent=(uncertain?price+choice(' for this standard scope. ','，适用于以下标准范围。'):'')+scope;
- el('summary').append(title,text);
- el('brief').textContent=['Hello OPC Lab,','','I would like to discuss '+(kind==='bench'?'an ':'a ')+s.name.toLowerCase()+'.','',
-  s.volume[0]+': '+el('volume').value,s.basis[0]+': '+el('basis').value,'Goal: '+el('priority').value,'',
-  'Could you confirm the scope, evidence required, fee and delivery options before we share any files?'].join('\n');
+ title.textContent=blocked?choice('Outside standard scope','超出标准范围'):uncertain?choice('Scope check needed','需确认范围'):price;
+ el('summary').replaceChildren(title);
+ el('summary').classList.toggle('attention',Boolean(reason));
+ for(const line of [reason&&choice(...reason),!blocked&&((uncertain&&!oversized?price+' · ':'')+scope),!blocked&&choice(...guide.need)]){
+  if(!line)continue;
+  const p=document.createElement('p');p.textContent=line;el('summary').append(p);
+ }
+ const example=el('example');
+ example.href=single?'?service=bench':guide.example[0];
+ example.textContent=single?choice('See offline bench scope ↗','查看离线台架范围 ↗'):choice(...guide.example.slice(1));
+ const brief=['Hello OPC Lab,','',blocked?'Could you suggest a feasible offline alternative to the '+s.name.toLowerCase()+'?':'I would like to discuss '+(kind==='bench'?'an ':'a ')+s.name.toLowerCase()+'.','',
+  s.volume[0]+': '+el('volume').value,s.basis[0]+': '+el('basis').value,guide.material[0]+': '+el('material').value,
+  'Goal: '+el('priority').value,'Timing: '+el('window').value,'Purchasing: '+el('terms').value,'',
+  reason?'Scope question: '+(single?'Can one map support a bench test?':physical?'Which parts could be checked offline?':incompatible?'What would make the two exports comparable?':'Could we start with a subset or get a separate estimate?'):'Standard pilot reference: from USD '+s.price+' (subject to scope).',
+  !blocked?'Proposed acceptance: '+guide.accept:'Please identify any requirements that cannot be checked offline.','',
+  'Could you confirm required inputs, fee, timing and revision terms before we exchange files?'].join('\n');
+ el('brief').textContent=brief;
+ el('email').href='mailto:'+el('address').textContent+'?subject='+encodeURIComponent('Scope enquiry - '+s.name)+'&body='+encodeURIComponent(brief.replaceAll('\n','\r\n'));
  el('copyMessage').textContent='';
  el('public').checked=false;
  setIssue();
@@ -73,7 +120,11 @@ function setIssue(){
   '. Could you explain the next steps and how to arrange a private conversation?\n\nPlease keep project details and contact information out of this public thread.'});
  button.href='https://github.com/fuyazhou/one-person-company-lab/issues/new?'+params;
 }
-el('service').onchange=()=>configure(false);
+el('service').onchange=()=>{
+ el('terms').selectedIndex=el('window').selectedIndex=0;
+ configure(false);
+};
+el('window').onchange=el('terms').onchange=update;
 for(const key of fields)el(key).onchange=update;
 el('public').onchange=setIssue;
 el('copy').onclick=async()=>{

@@ -59,3 +59,35 @@ td:last-child{width:30%;min-width:132px}
  td:last-child,th:last-child{display:none}
  td,th{padding:8px 3px;font-size:13px}
 }
+
+.lesson-link,.classroom main a,summary{font-weight:600;color:var(--green)}
+.lesson-link{display:inline-block;padding:6px 0}
+.classroom .lesson-link,.classroom .intro,.classroom #experiment label,.classroom #rules,.classroom .toolbar label{display:none}
+.lesson-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:16px 0}
+#lesson,#discussion{max-width:76ch;line-height:1.55}
+#lesson p,#discussion p{font-size:15px}
+#forecast{min-width:0;margin:20px 0 0;padding:10px 16px;border:1px solid #bacaba;background:#fffef8}
+#forecast legend{font-weight:650;padding:0 6px;max-width:100%}
+#forecast label{display:inline-flex;align-items:center;gap:7px;min-height:44px;margin-right:16px;font-size:15px;cursor:pointer}
+#forecast input{accent-color:var(--green);margin:0;width:18px;height:18px;min-height:0}
+#discussion{margin-bottom:20px}
+#discussion li{margin-bottom:10px}
+#discussion ol{padding-left:22px}
+#finding{color:var(--green);font-weight:600}
+summary{cursor:pointer}
+details{margin:12px 0;padding:12px 0;border-block:1px solid var(--line)}
+.classroom form{margin:12px 0}
+@media print{
+ .classroom{background:white}
+ .classroom header,.classroom h1,.classroom .lesson-actions,.classroom form,.classroom #progress,.classroom details,.classroom #discussion a,.classroom #results .toolbar,.classroom figure,.classroom #audit,.classroom #results~*{display:none}
+ .classroom main{width:100%;margin:0}
+ .classroom #discussion[hidden]{display:block}
+ .classroom #lesson,.classroom #discussion{max-width:none}
+ .classroom #results{padding:0;margin:0;break-inside:avoid}
+ .classroom #forecast p,.classroom #lesson>p:last-child,.classroom li{padding-bottom:1.5em;border-bottom:1px dotted #888}
+ .classroom #forecast input:checked+span{text-decoration:underline}
+ .classroom h2,.classroom h3{margin:8px 0;padding-top:4px}
+ .classroom #lesson p,.classroom #discussion p,.classroom li,.classroom td,.classroom th{font-size:10pt;margin:4px 0}
+ .classroom td,.classroom th{padding:3px}
+ .classroom .stats{display:none}
+}

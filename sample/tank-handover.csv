@@ -1,0 +1,12 @@
+﻿synthetic_read_id,signal,scenario,map,target_row,read_signal,read_row,unit_id,function,offset_zero_based,decode,raw_words_hex,reading,unit,target,value_check,layout_check,field_check,owner,open_action,待验责任人,待验工作
+3-baseline,Inlet flow,baseline,R1,4,Inlet flow,4,7,FC04,2,CDAB,0000 4148,12.5,L/min,12.5,Match,Match,Unverified,HMI engineer,Confirm inlet and outlet labels and units on the HMI.,人机界面工程师,在画面上核对进出口标签与单位。
+3-legacy,Inlet flow,legacy,R2,4,Outlet flow,5,7,FC04,2,CDAB,0000 4100,8.0,L/min,12.5,Mismatch,Mismatch,Unverified,HMI engineer,Confirm inlet and outlet labels and units on the HMI.,人机界面工程师,在画面上核对进出口标签与单位。
+3-addressOnly,Inlet flow,addressOnly,R2,4,Inlet flow,4,7,FC04,4,CDAB,4148 0000,2.3418499935796343e-41,L/min,12.5,Mismatch,Mismatch,Unverified,HMI engineer,Confirm inlet and outlet labels and units on the HMI.,人机界面工程师,在画面上核对进出口标签与单位。
+3-corrected,Inlet flow,corrected,R2,4,Inlet flow,4,7,FC04,4,ABCD,4148 0000,12.5,L/min,12.5,Match,Match,Unverified,HMI engineer,Confirm inlet and outlet labels and units on the HMI.,人机界面工程师,在画面上核对进出口标签与单位。
+1-baseline,Tank level,baseline,R1,2,Tank level,2,7,FC04,0,× 0.1,02BC,70.0,%,70,Match,Match,Unverified,Controls engineer,Check the displayed percentage and alarm thresholds.,控制工程师,复核显示百分比和报警阈值。
+1-legacy,Tank level,legacy,R2,2,Tank level,2,7,FC04,0,× 0.1,1B58,700.0,%,70,Mismatch,Mismatch,Unverified,Controls engineer,Check the displayed percentage and alarm thresholds.,控制工程师,复核显示百分比和报警阈值。
+1-corrected,Tank level,corrected,R2,2,Tank level,2,7,FC04,0,× 0.01,1B58,70.0,%,70,Match,Match,Unverified,Controls engineer,Check the displayed percentage and alarm thresholds.,控制工程师,复核显示百分比和报警阈值。
+4-baseline,Target level,baseline,R1,5,Target level,5,7,FC03,0,× 0.1,02EE,75.0,%,75,Match,Match,Unverified,PLC engineer,Review write restrictions and HMI controls in an approved test environment.,PLC 工程师,在获准的测试环境核对写入限制和画面控件。
+4-legacy,Target level,legacy,R2,6,Target level,6,7,FC03,0,× 0.1,0320,80.0,%,80,Match,Match,Unverified,PLC engineer,Review write restrictions and HMI controls in an approved test environment.,PLC 工程师,在获准的测试环境核对写入限制和画面控件。
+4-corrected,Target level,corrected,R2,6,Target level,6,7,FC03,0,× 0.1,0320,80.0,%,80,Match,Match,Unverified,PLC engineer,Review write restrictions and HMI controls in an approved test environment.,PLC 工程师,在获准的测试环境核对写入限制和画面控件。
+,Alarm ack,removed,R1,7,,,7,,0,,,,,,,,Unverified,Alarm owner,Trace coil 0 references and verify alarm acknowledgement.,报警负责人,检查线圈 0 的引用并验证报警应答流程。

@@ -252,5 +252,5 @@ const yieldLog = (() => {
       devices
     };
   }
-  return {analyze, sample, rate, maxBytes, columns, headerNames, routeSteps};
+  return {analyze, sample, rate, maxBytes, maxRows, validLabel, columns, headerNames, routeSteps};
 })();

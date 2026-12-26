@@ -31,7 +31,8 @@ button:disabled{opacity:.55;cursor:default}
 @media print{.surface{grid-template-columns:230px 1fr}article,aside{padding:10px}#circuit{print-color-adjust:exact}}
 </style>
 <header><div class=mast><a href="../index.html" class=mark>One-Person Company Lab</a><nav><a href="../registers/index.html">Register map</a><a href="../town/index.html">Genesis</a><button onclick="print()">Print report</button></nav></div></header>
-<main><div class=heading><small>02　/　ANALOG DESIGN</small><h1>Loaded RC designer</h1><p>Compare three loads, check component tolerances and export a circuit for ngspice. Search standard values for the lowest worst-case DC current within both limits.</p></div>
+<main><div class=heading><small>02　/　ANALOG DESIGN</small><h1>Loaded RC designer</h1><p>Compare three loads, check component tolerances and export a circuit for ngspice. Search standard values for the lowest worst-case DC current within both limits.</p>
+<div class="toolbar"><a href="lesson.html">Start the 10-minute lab →</a> · <a href="lesson.html?lang=zh" lang="zh">中文</a> · <a href="lesson.html#worksheet">Print a student worksheet</a></div></div>
 <div class=surface><aside><h2>Specification</h2><form id=spec>
 <div class=grid>
 <label>Source (V)<input id=vin type=number min=".01" max=24 step=any required value=5></label>
@@ -72,6 +73,7 @@ button:disabled{opacity:.55;cursor:default}
 </article></div>
 <section id=exercise>
 <div class=row><h2>Reader exercise</h2><a href="../review/index.html?service=analog">Request a circuit review →</a></div>
+<p><a href="lesson.html">Predict, run and compare · Classroom exercise →</a></p>
 <p>Start with 5 V, R1 = 5.1 kΩ, R2 = 10 kΩ and C = 47 nF. Predict which way the output voltage and cutoff move as the load changes from open to 100 kΩ and then 10 kΩ. Can you keep both within 5% of 3.3 V and 1 kHz at every corner?</p>
 <button type=reset form=spec>Reset to exercise values</button>
 <details><summary>Check your reasoning</summary>

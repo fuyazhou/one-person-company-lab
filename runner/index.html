@@ -15,7 +15,7 @@
 <h1><span data-zh="离线读取模拟">Offline read simulation</span></h1>
 <p><span data-zh="用独立 Python 实现复算点表结果。脚本依据初值构建寄存器，再在内存中解码读取结果。无需网络、硬件或其他依赖。">Cross-check a map comparison with a separate Python implementation. It builds register words from initial values and decodes the requested reads in memory. No network, hardware or dependencies beyond Python.</span></p>
 <div class="group"><a class="btn" download href="../sample/register-bench-kit.zip"><span data-zh="下载示例包 ↓">Download example kit ↓</span></a><a class="btn" download href="retest.py"><span data-zh="下载 retest.py ↓">Download retest.py ↓</span></a><a class="btn border" href="../registers/compare/index.html"><span data-zh="比较点表 →">Compare maps →</span></a></div>
-<p><small>register-bench-kit.zip · SHA-256 &nbsp; <code>5d4587f18103531c16894de0e209ca346d4cfa0eeebf9199e00d1ccbbc96240a</code></small></p><p><small>retest.py · SHA-256 &nbsp; <code>1e5dc6405074fd25fd88dc8c8d92be4d363f938f167191eb4916c8731d21871d</code></small></p>
+<p><small>register-bench-kit.zip · SHA-256 &nbsp; <code>2aaab7eb5caa9e9d61df7e8a85ca8717da4171f7f8b2961c3a840361c7de0c36</code></small></p><p><small>retest.py · SHA-256 &nbsp; <code>1e5dc6405074fd25fd88dc8c8d92be4d363f938f167191eb4916c8731d21871d</code></small></p>
 <details><summary><span data-zh="查看 Python 源码">Inspect the Python source</span></summary><pre id="runnerSource" dir="ltr">&quot;&quot;&quot;Offline cross-check for Register Bench vector plans. Standard library, Python 3.10+.
 
 This runs an in-memory read model, never a PLC or physical serial port. No files

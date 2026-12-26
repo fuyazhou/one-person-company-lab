@@ -129,3 +129,9 @@ td strong{display:block;font-weight:600}
  .vectorActions .button,.vectorActions button{padding:7px 9px}
  .vectorActions #evidence{order:2}
 }
+.source{grid-template-rows:auto}
+.paste summary{color:var(--teal);font-weight:600}
+.paste label{display:grid;gap:7px;margin-top:9px;font-size:13px;line-height:1.5;color:var(--muted)}
+.paste textarea{box-sizing:border-box;width:100%;min-width:0;resize:vertical;padding:9px;border:1px solid var(--line);border-radius:6px;font:14px/1.5 ui-monospace,monospace;color:var(--ink)}
+.paste textarea:focus{outline:2px solid var(--teal)}
+@media(max-width:720px){.paste textarea{font-size:16px}}

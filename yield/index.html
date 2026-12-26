@@ -125,6 +125,7 @@
         <div class="toolbar">
           <select id="examplePair" aria-label="Synthetic example">
             <option value="migration">Station migration</option>
+            <option value="roster">Missing from both logs</option>
             <option value="omitted">Missing radio test</option>
             <option value="swapped">Swapped outcomes</option>
             <option value="history">Changed retests</option>
@@ -148,6 +149,13 @@
           <details id="afterMap"><summary>Map columns</summary><div class="mapping" id="afterFields"></div></details>
         </div>
       </div>
+      <details id="rosterPanel">
+        <summary>Check expected serials (optional) <span id="rosterState"></span></summary>
+        <p id="rosterHelp">Paste the batch list from your work order to catch units missing from both logs. Use one unique ID per line, without a header. Keep leading zeros and letter case. Up to 25,000 IDs, 96 characters each, 4 MiB total.</p>
+        <label for="roster">Expected serials</label>
+        <textarea id="roster" class="route" rows="3" placeholder="PCB-101&#10;PCB-102" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="rosterHelp"></textarea>
+        <p>Missing and unlisted units go on hold and stay out of paired rates. Clear the list to compare observed serials only. The JSON audit includes the full list.</p>
+      </details>
       <div class="evidence">
         <label for="required">Required steps · one per line
           <textarea id="required" class="route" rows="2" placeholder="Power&#10;Radio" autocomplete="off" spellcheck="false"></textarea>
@@ -173,6 +181,7 @@
         <div class="toolbar"><button id="saveReview">Review TXT ↓</button><button id="saveAudit">Full audit JSON ↓</button></div>
       </div>
       <p id="pairBasis"></p>
+      <p id="pairCoverage"></p>
       <div class="metrics">
         <div>First pass<strong id="pairFirst"></strong><span id="pairFirstN"></span></div>
         <div>Final pass<strong id="pairFinal"></strong><span id="pairFinalN"></span></div>
@@ -186,6 +195,8 @@
           <input type="search" id="pairFind" aria-label="Find compared serial" placeholder="Find serial" autocomplete="off">
           <select id="pairFilter" aria-label="Filter comparison">
             <option value="issues">Changes and holds</option>
+            <option value="missingBoth" hidden>Missing from both</option>
+            <option value="unexpected" hidden>Outside list</option>
             <option value="CHANGED">Changes</option><option value="HOLD">On hold</option>
             <option value="SAME">Unchanged</option><option value="">All serials</option>
           </select>

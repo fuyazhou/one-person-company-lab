@@ -16,6 +16,24 @@
 <main>
   <h1 data-zh="配对政策实验">Paired policy experiment</h1>
   <p class="intro" data-zh="每个种子生成两座新小镇。每镇 100 人、8 家企业，运行 120 个月。现有存档保持不变。">Each seed starts two fresh towns. Both run for 120 months with 100 residents and eight firms. Your saves stay separate.</p>
+  <a class="lesson-link" href="?lesson=ownership" data-zh="15 分钟课堂 · 谁得到企业分红？ →">15-minute lesson · Who gets the dividends? →</a>
+  <div id="lesson" hidden>
+    <div class="lesson-actions">
+      <a href="pair.html?policy=shared" data-zh="← 自由实验">← Open experiment</a>
+      <button id="print" data-zh="打印学习单">Print worksheet</button>
+    </div>
+    <h2 data-zh="15 分钟课堂 · 谁得到企业分红？">15-minute lesson · Who gets the dividends?</h2>
+    <p data-zh="两镇居民起初每人都有 1,000 元。基准镇的 8 家企业各向一位持有人分红。另一镇将分红汇总，由 100 位居民平分。现金基尼越接近 0，居民手中的现金分布越均匀。">Everyone starts with ¥1,000. In one town each of eight firms pays one owner. In the other, all 100 residents split the pooled dividends. A cash Gini closer to zero means a more even distribution of cash.</p>
+    <fieldset id="forecast">
+      <legend data-zh="1 · 预测（3 分钟）全民分红镇第十年的平均现金基尼会怎样？">1 · Predict (3 min) How will sharing dividends change the average cash Gini in year 10?</legend>
+      <label><input type="radio" name="prediction" value="lower"><span data-zh="更低">Lower</span></label>
+      <label><input type="radio" name="prediction" value="same"><span data-zh="不变">Unchanged</span></label>
+      <label><input type="radio" name="prediction" value="higher"><span data-zh="更高">Higher</span></label>
+      <p data-zh="先向同伴解释理由。预测仅在本页使用，不会上传。">Tell a partner why. Your prediction stays on this page.</p>
+    </fieldset>
+    <h3 data-zh="2 · 检验（5 分钟）">2 · Test (5 min)</h3>
+    <p data-zh="用种子 101–105 运行五对小镇。每对共享随机数序列。比较第 109–120 月的均值，记录两镇数值和差值。">Run five pairs with seeds 101–105. Each pair shares a sequence of random draws. Record both averages for months 109–120 and their difference.</p>
+  </div>
   <form id="experiment">
     <label><span data-zh="对照情景">Alternative scenario</span><select id="policy"></select></label>
     <label><span data-zh="起始种子">First seed</span><input id="first" type="number" value="101" min="0" max="2147483647" required></label>
@@ -25,6 +43,19 @@
   </form>
   <div id="rules"><p id="control"></p><p id="alternative"></p></div>
   <div id="progress" role="status"></div>
+  <div id="discussion" hidden>
+    <h3 data-zh="3 · 讨论（7 分钟）">3 · Discuss (7 min)</h3>
+    <p id="finding" role="status"></p>
+    <ol>
+      <li data-zh="分红流向谁？这怎样改变下一轮消费，进而影响企业销售？用表中两个种子的差值支持或修正你的预测。">Who gets paid? How might that affect spending and subsequent sales? Use two seed differences from the table to defend or revise your prediction.</li>
+      <li data-zh="写一句模型支持的结论，再写一句它无法支持的结论。如果计入住房资产或允许借贷，你还需要哪些数据？">Write one conclusion this model supports and one it cannot support. What else would you need to measure if homes or debt counted?</li>
+    </ol>
+    <details>
+      <summary data-zh="教师提示与评分">Teacher notes and scoring</summary>
+      <p data-zh="先让全班表决，再投影结果。每项 1 分：正确解释共持减基准的符号并引用两个种子；提出从分红到消费的可能机制；指出现金不等于净财富，配对只控制随机差异，不能直接推断现实政策效果。按推理评分，预测方向不计分。">Poll the class before revealing results. Award one point each for interpreting the sign of shared minus baseline with two seeds, proposing a link from dividends to spending, and distinguishing cash from net wealth. Pairing controls random variation and cannot establish real policy effects. Score reasoning, not the prediction.</p>
+    </details>
+    <a href="?lesson=ownership" data-zh="重新预测">Start over</a>
+  </div>
   <div id="results" hidden>
     <div class="toolbar">
       <label><span data-zh="指标">Metric</span><select id="metric"></select></label>

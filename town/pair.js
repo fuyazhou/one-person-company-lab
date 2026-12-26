@@ -12,7 +12,9 @@ const metrics={
 }
 const windows={summary:[109,120],shock:[49,60],full:[1,120],early:[1,12]}
 const mean=values=>values.reduce((a,b)=>a+b,0)/values.length
-const requested=new URLSearchParams(location.search).get('policy')
+const query=new URLSearchParams(location.search)
+const lesson=query.get('lesson')==='ownership'
+const requested=lesson?'shared':query.get('policy')
 let batch=null, job=null, selection=null
 function options(select,keys,label,initial){
   const current=select.value||initial
@@ -40,6 +42,11 @@ function invalidate(){
   batch=null
   selection=null
   $('#results').hidden=true
+  $('#discussion').hidden=true
+  if(lesson){
+    $('#progress').textContent=$('#forecast input:checked')?'':t('Choose a prediction to unlock the run.','选择预测后即可运行。')
+    return
+  }
   $('#progress').textContent=t('Run to calculate the new comparison.','请运行实验以计算新的对照结果。')
   describe()
 }
@@ -47,11 +54,12 @@ function progress(){
   $('#progress').textContent=t('Running pairs','正在运行配对')+' · '+job.pairs.length+' / '+job.count
 }
 function lock(active){
+  if(lesson)$('#forecast').disabled=active||!!batch
   for(const item of $('#experiment').elements)item.disabled=active&&item.id!=='cancel'
   $('#cancel').hidden=!active
 }
 async function run(){
-  if(job)return
+  if(job||(lesson&&!$('#forecast input:checked')))return
   invalidate()
   const first=$('#first').valueAsNumber,count=$('#count').valueAsNumber,policy=$('#policy').value
   if(!$('#experiment').checkValidity()||first+count-1>2147483647){
@@ -115,6 +123,16 @@ function render(){
   $('#audit').textContent=t('Maximum monthly gap across both groups','两组逐月最大守恒误差')+' · '+t('Cash ¥','资金 ¥')+batch.money+' · '+t('Inventory ','库存 ')+batch.stock+t(' units',' 份')
   $('#month').value=end
   $('#results').hidden=false
+  if(lesson){
+    const prediction=$('#forecast input:checked').nextElementSibling.textContent
+    const lower=diff.filter(d=>d<0).length
+    $('#finding').textContent=t(
+      'Your prediction was “'+prediction+'”. Year 10 cash Gini averaged '+$('#base').textContent+' in the baseline and '+$('#choice').textContent+' with sharing (Δ '+$('#delta').textContent+'). Sharing gave a lower Gini in '+lower+' of '+count+' pairs.',
+      '你预测的是“'+prediction+'”。第十年平均现金基尼，基准镇为 '+$('#base').textContent+'，全民分红镇为 '+$('#choice').textContent+'（差值 '+$('#delta').textContent+'）。共 '+count+' 对，其中 '+lower+' 对的全民分红镇基尼更低。')
+    $('#discussion').hidden=false
+    $('#forecast').disabled=true
+    $('#run').hidden=true
+  }
   const limit=Math.max(...diff.map(Math.abs))||1
   $('#seeds').replaceChildren(...seeds.map(p=>{
     const row=document.createElement('tr')
@@ -195,5 +213,16 @@ $('#language').onclick=()=>{
 $('#download').onclick=()=>download(true)
 $('#pairsCSV').onclick=()=>download(false)
 new ResizeObserver(plot).observe($('#chart'))
+if(lesson){
+  document.body.classList.add('classroom')
+  $('#lesson').hidden=false
+  $('#print').onclick=()=>window.print()
+  $('#run').disabled=true
+  $('#forecast').onchange=()=>{
+    $('#run').disabled=false
+    $('#progress').textContent=''
+  }
+}
 language()
-run()
+if(lesson)$('#metric').value='gini'
+else run()

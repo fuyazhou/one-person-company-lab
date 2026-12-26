@@ -3,6 +3,7 @@
 const reconciliation = (() => {
   // The fixture IDs are local only. No log content is read from a URL.
   const plans = {
+    roster: [['PCB-101','Power','P','P'], ['PCB-103','Power','F','F']],
     swapped: [['A','Power','P','F'], ['B','Power','F','P']],
     history: [['A','Power','PPFP','PFPP']],
     omitted: [['A','Power','P','P'], ['A','Radio','F','']],
@@ -29,7 +30,7 @@ const reconciliation = (() => {
       }
       return rows.join('\n') + '\n';
     });
-    return {files, routeText:[...new Set(plan.map(row => row[1]))].join('\n')};
+    return {files, ...(id === 'roster' ? {rosterText:'PCB-101\nPCB-102'} : {}), routeText:[...new Set(plan.map(row => row[1]))].join('\n')};
   }
 
   function read(side, input, routeText) {
@@ -41,11 +42,31 @@ const reconciliation = (() => {
     }
   }
 
-  function compare(before, after, {routeText = '', sameBatch, aligned} = {}) {
+  function parseRoster(text) {
+    if (text.length > yieldLog.maxBytes || new TextEncoder().encode(text).length > yieldLog.maxBytes)
+      throw Error('Use an expected serial list up to 4 MiB.');
+    if (!text.trim()) return null;
+    const lines = new Set();
+    for (const match of text.matchAll(/[^\r\n]*(?:\r\n?|\n|$)/g)) {
+      const serial = match[0].trim();
+      if (!serial) continue;
+      if (!yieldLog.validLabel(serial))
+        throw Error('Expected serials need 1–96 characters without controls. Paste one column only.');
+      if (lines.has(serial))
+        throw Error('Duplicate expected serial “' + serial + '”. Use each serial once.');
+      lines.add(serial);
+      if (lines.size > yieldLog.maxRows) throw Error('Use up to 25,000 expected serials.');
+    }
+    return lines;
+  }
+
+  function compare(before, after, {routeText = '', rosterText = '', sameBatch, aligned} = {}) {
+    const expected = parseRoster(rosterText);
     const route = yieldLog.routeSteps(routeText);
     const logs = [read('Before',before,routeText), read('After',after,routeText)];
     const indexes = logs.map(log => new Map(log.devices.map(d => [d.serial,d])));
-    const serials = [...new Set([...indexes[0].keys(),...indexes[1].keys()])].sort();
+    const serials = [...new Set([...indexes[0].keys(),...indexes[1].keys(),...(expected || [])])].sort();
+    const roster = expected && {expected:[...expected],missingBoth:[],unexpected:[]};
     const blockers = [];
     if (logs[0].synthetic !== logs[1].synthetic)
       blockers.push('One log is a synthetic example. Replace both logs or load a complete example.');
@@ -64,10 +85,17 @@ const reconciliation = (() => {
       const pair = indexes.map(index => index.get(serial));
       const issues = [];
       const changes = [];
+      if (expected && !expected.has(serial)) {
+        roster.unexpected.push(serial);
+        issues.push('Outside expected serial list');
+      } else if (expected && !pair.some(Boolean)) {
+        roster.missingBoth.push(serial);
+        issues.push('Expected serial missing from both logs');
+      }
       const checks = pair.map((device,i) => {
         const side = i ? 'After' : 'Before';
         if (!device) {
-          issues.push(side + ' · Serial absent');
+          if (pair.some(Boolean)) issues.push(side + ' · Serial absent');
           return;
         }
         const steps = new Map(device.checks.map(check => [check.step,check.runs]));
@@ -115,7 +143,8 @@ const reconciliation = (() => {
       first:yieldLog.rate(first,counts.compared), final:yieldLog.rate(final,counts.compared)
     }));
     return {
-      schema:'yield-reconciliation/1', createdUtc:new Date().toISOString(),
+      schema:roster ? 'yield-reconciliation/2' : 'yield-reconciliation/1',
+      ...(roster ? {roster} : {}), createdUtc:new Date().toISOString(),
       status:counts.held ? 'HOLD' : counts.changed ? 'CHANGED' : 'SAME',
       method:[
         logs.some(log => log.synthetic)
@@ -124,6 +153,7 @@ const reconciliation = (() => {
         'Match trimmed, case-sensitive serial and step. Compare attempts in ascending UTC order across stations. Lines count from 1 in each original CSV, including the header.',
         'Missing or unexpected steps, tied times, unequal counts or missing devices hold the serial. Global blockers hold every serial. No forced matches.',
         'Paired rates use only compared devices. First and final require all required steps to pass on their earliest or latest attempt respectively. Individual log rates use separate denominators.',
+        ...(roster ? ['Serial total includes the expected list and both logs. Missing or unlisted serials are held. Only paired, eligible expected serials enter paired rates.'] : []),
         'No station equivalence, step order, measurement tolerance, release decision or certification is implied.'
       ],
       evidence:{route,sameBatch:sameBatch === true,aligned:aligned === true},
@@ -143,6 +173,12 @@ const reconciliation = (() => {
     return ['before','after'].map(side => pairedPasses[side][key] + '/' + counts.compared).join(' → ') + ' passed';
   }
 
+  function coverage({roster}) {
+    return roster ? roster.expected.length + ' expected · ' + roster.missingBoth.length +
+      ' missing from both logs · ' + roster.unexpected.length + ' outside the list'
+      : 'No expected list. Units missing from both logs cannot be detected.';
+  }
+
   function summary(report) {
     const {status,counts,createdUtc,evidence,pairedRates,blockers,devices,before,after} = report;
     const lines = [
@@ -152,6 +188,7 @@ const reconciliation = (() => {
       'Changed ' + counts.changed + ' serials  ·  ' + counts.changedAttempts + ' attempts  ·  Unchanged ' + counts.unchanged,
       'Paired first pass    ' + pairedRates.before.first + ' → ' + pairedRates.after.first + '    ' + passCounts(report,'first'),
       'Paired final pass    ' + pairedRates.before.final + ' → ' + pairedRates.after.final + '    ' + passCounts(report,'final'),
+      ...(report.roster ? ['Serial coverage    ' + coverage(report)] : []),
       ...blockers.map(reason => 'HOLD  ' + reason),
       '', 'EVIDENCE',
       'Required steps    ' + (evidence.route.join(' / ') || 'Unspecified'),
@@ -183,5 +220,5 @@ const reconciliation = (() => {
     return lines.join('\n') + '\n';
   }
 
-  return {compare,demo,summary,sourceLabel,passCounts};
+  return {compare,demo,summary,coverage,sourceLabel,passCounts};
 })();

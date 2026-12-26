@@ -22,6 +22,7 @@ const words={
 };
 const word=k=>t(...words[k]);
 const issues={
+ 'Paste a header and at least one data row':'请粘贴表头和至少一行数据',
  'Duplicate point name':'信号名称重复','Invalid byte order':'字节序与类型不符','Empty, reserved or unsafe label':'名称或单位为空、过长或含有保留字符',
  'Invalid writable setting':'写入权限无效','Invalid UTF-8':'文件不是 UTF-8 编码','Could not read file':'读取文件失败',
  'Bit scale must be one':'布尔量比例系数必须为 1','Bits must be zero or one':'布尔量只能为 0 或 1',
@@ -155,7 +156,7 @@ function update(preserve=false){
   const src=sources[side];
   $(side+'Source').classList.remove('invalid');
   mappingPreview(side);
-  $(side+'Name').textContent=src?.name||t('Choose a CSV','请选择 CSV 文件');
+  $(side+'Name').textContent=src?.pasted?t('Pasted cells','已粘贴单元格'):src?.name||t('Choose a CSV or paste cells','请选择 CSV 或粘贴单元格');
   $(side+'Meta').textContent=src?.sample?t('Sample','示例'):'';
  }
  const {before,after}=sources;
@@ -167,7 +168,7 @@ function update(preserve=false){
   }
   if(!before||!after){
    const missing=!before?'before':'after';
-   status.textContent=t('Import the '+word(missing)+' CSV to compare your files.','请导入'+word(missing)+' CSV 后比较。');
+   status.textContent=t('Import the '+word(missing)+' CSV or paste its cells.','请导入'+word(missing)+' CSV 或粘贴单元格。');
    return
   }
   result=compareMaps(before.text,$('beforeBasis').value,after.text,$('afterBasis').value,{before:sourceOptions('before'),after:sourceOptions('after')})
@@ -179,7 +180,7 @@ function update(preserve=false){
   const n=result[side+'Count'];
   $(side+'Meta').textContent+=(sources[side].sample?' · ':'')+t(n+(n===1?' signal':' signals'),n+' 个信号')
  }
- status.textContent=t('Offsets shown from zero. ','结果统一显示零基地址。')+(before.sample?t('Importing a CSV clears both samples.','导入 CSV 会清空两份示例。'):t('Each 32-bit signal occupies two addresses.','32 位信号占用两个地址。'));
+ status.textContent=t('Offsets shown from zero. ','结果统一显示零基地址。')+(before.sample?t('Importing or pasting clears both samples.','导入或粘贴会清空两份示例。'):t('Each 32-bit signal occupies two addresses.','32 位信号占用两个地址。'));
  for(const button of $('filters').children){
   const k=button.dataset.filter;
   button.replaceChildren(word(k),element('b',result.rows.filter(r=>includes(r,k)).length))
@@ -187,7 +188,7 @@ function update(preserve=false){
  $('results').hidden=false;$('download').disabled=false;
  filterTable();renderRehearsal()
 }
-async function load(side,f){
+function replaceSource(side,src){
  if(sources.before?.sample||sources.after?.sample){
   for(const key of sides){
    sources[key]=null;
@@ -195,9 +196,20 @@ async function load(side,f){
    delete $(key+'Unit').dataset.sample
   }
  }
- const src={name:f.name.replace(/[\p{C}\p{Zl}\p{Zp}]/gu,' '),loading:true};
+ if(src.pasted||sources[side]?.pasted){
+  $(side+'Basis').value='';
+  $(side+'Unit').value=''
+ }
+ if(!src.pasted){
+  $(side+'Paste').value='';
+  $(side+'PastePanel').open=false
+ }
  sources[side]=src;
- resetFilter();update();
+ resetFilter();update()
+}
+async function load(side,f){
+ const src={name:f.name.replace(/[\p{C}\p{Zl}\p{Zp}]/gu,' '),loading:true};
+ replaceSource(side,src);
  try{
   if(f.size>1000000)src.error='CSV exceeds 1 MB';
   else{
@@ -210,7 +222,34 @@ async function load(side,f){
  if(sources[side]!==src)return;
  src.loading=false;update()
 }
+// Preserve Excel's quoted cells (including tabs and newlines). Only unquoted
+// cells containing commas need extra quoting for the shared CSV reader.
+function pastedCSV(raw){
+ requireTrue(new TextEncoder().encode(raw).length<=1000000,'CSV exceeds 1 MB');
+ requireTrue(raw.trim(),'Paste a header and at least one data row');
+ const input=raw.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+ let text=input;
+ if(input.includes('\t')){
+  const cell=/("(?:""|[^"])*"|[^"\t\n]*)(\t|\n|$)/y;
+  text='';
+  while(cell.lastIndex<input.length){
+   const match=cell.exec(input);
+   requireTrue(match,'Malformed quoted field');
+   const [,value,separator]=match;
+   text+=value.includes(',')&&!value.startsWith('"')?'"'+value+'"':value;
+   text+=separator==='\t'?',':separator
+  }
+ }
+ csv(text,32);
+ return text
+}
 for(const side of sides){
+ $(side+'Paste').oninput=e=>{
+  const src={name:side+'-paste.csv',pasted:true};
+  try{src.text=pastedCSV(e.target.value)}
+  catch(error){src.error=error.message}
+  replaceSource(side,src)
+ };
  $(side+'File').onchange=e=>{
   const f=e.target.files[0];e.target.value='';
   if(f)load(side,f)
@@ -222,6 +261,7 @@ function example(){
  sources.after={name:'tank-r2.csv',text:revision,sample:true};
  for(const s of sides){
   $(s+'Basis').value='zero';$(s+'Format').value='studio';$(s+'Unit').value='7';$(s+'Unit').dataset.sample='true';
+  $(s+'Paste').value='';$(s+'PastePanel').open=false;
   $(s+'Options').open=false
  }
  resetFilter();update()
@@ -259,6 +299,7 @@ function translate(){
  $('find').placeholder=t('Find signal','查找信号');$('find').setAttribute('aria-label',$('find').placeholder);
  $('filters').setAttribute('aria-label',t('Filter signals','筛选信号'));
  for(const side of sides){
+  $(side+'Paste').setAttribute('aria-label',word(side)+t(' Excel cells or CSV',' Excel 单元格或 CSV'));
   $(side+'File').setAttribute('aria-label',word(side)+' CSV');
   $(side+'Basis').setAttribute('aria-label',word(side)+t(' address basis','地址规则'))
  }

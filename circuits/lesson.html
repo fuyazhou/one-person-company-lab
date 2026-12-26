@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Loaded RC lab · One-Person Company Lab</title>
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="lesson.css">
+<header><div class="mast">
+<a href="../index.html" class="mark">One-Person Company Lab</a>
+<nav><a href="index.html" data-zh="打开设计器（英文）">Open designer</a>
+<button id="language">中文</button>
+<button id="worksheet" data-zh="打印空白工作单">Print blank worksheet</button></nav>
+</div></header>
+<main>
+<div class="heading">
+<small data-zh="模拟电路实验　/　10 分钟">ANALOG LAB　/　10 MIN</small>
+<h1 data-zh="接上负载，分压器会怎样？">What changes when you connect a load?</h1>
+<p class="paper" data-zh="姓名 __________________　 班级 __________　 日期 __________">Name ____________________　 Class __________　 Date __________</p>
+<p data-zh="电源为理想的 5 V。保持 R1、R2 和 C 不变，将负载从空载切换到 100 kΩ，再切换到 10 kΩ。先用标称值计算。">Use an ideal 5 V source. Keep R1, R2 and C fixed. Start with the load disconnected, then connect 100 kΩ and finally 10 kΩ. Use nominal values first.</p>
+</div>
+<svg viewBox="0 0 468 158" role="img" aria-labelledby="diagram">
+<title id="diagram" data-zh="5 V 电源经 R1 接输出端，R2、电容及负载从输出端并联到地。">5 V feeds R1 in series with the output. R2, C and the load connect in parallel from output to ground.</title>
+<g fill="none" stroke="currentColor" stroke-width="2">
+<path d="M25 46H61l5 -9 10 18 10 -18 10 18 10 -18 10 18 5 -9H440M168 46v11l-8 5 16 10-16 10 16 10-8 5V128H378V97l8-5-16-10 16-10-16-10 8-5V46M272 46V75m-15 0h30m-30 8h30m-15 0v53m-14 0h28m-23 6h18m-13 6h8"/>
+<circle cx="168" cy="46" r="3"/><circle cx="272" cy="46" r="3"/><circle cx="378" cy="46" r="3"/>
+</g>
+<g fill="currentColor"><text x="12" y="27">5 V</text><text x="58" y="27">R1  5.1 kΩ</text><text x="403" y="27">Vout</text>
+<text x="185" y="74">R2<tspan x="185" dy="19">10 kΩ</tspan></text>
+<text x="297" y="74">C<tspan x="297" dy="19">47 nF</tspan></text><text x="398" y="83">RL</text></g>
+</svg>
+<h2 data-zh="01　预测变化方向">01　Predict the direction</h2>
+<p data-zh="负载电阻逐步减小时，直流输出电压和截止频率如何变化？截止频率以各自的直流增益为参考。">As load resistance decreases, what happens to the DC output and the cutoff frequency? Measure cutoff relative to each load’s own DC gain.</p>
+<form id="predictions">
+<div class="grid">
+<label><span data-zh="直流输出电压">DC output voltage</span><select id="output" required></select></label>
+<label><span data-zh="截止频率">Cutoff frequency</span><select id="cutoff" required></select></label>
+</div>
+<button class="primary" data-zh="计算三种负载 →">Run all three loads →</button>
+</form>
+<p class="paper" data-zh="输出电压　↑ / ↓ / 不变　　　　截止频率　↑ / ↓ / 不变">DC output　 ↑ / ↓ / stays the same　　　 Cutoff　 ↑ / ↓ / stays the same</p>
+<section id="results" hidden>
+<h2 tabindex="-1" id="resultTitle" data-zh="02　对照计算结果">02　Compare the results</h2>
+<p id="feedback" role="status"></p>
+<table>
+<thead><tr><th data-zh="负载">Load</th><th>Vout (V)</th><th>fc (Hz)</th><th data-zh="达标">In spec</th></tr></thead>
+<tbody id="readings"></tbody>
+</table>
+<p data-zh="电压与频率相对 3.3 V 和 1 kHz 的误差都必须严格小于 5%。表中只显示标称计算值，判定使用未舍入值。">Both errors must be strictly below 5% relative to 3.3 V and 1 kHz. The table shows nominal calculations. Checks use unrounded values.</p>
+<p data-zh="负载与 R2 并联，分压器下臂等效电阻减小，输出电压下降。电容看到的等效电阻 R1 ∥ R2 ∥ RL 也减小，因此时间常数变小，截止频率上升。">The load sits in parallel with R2. This reduces the lower divider resistance, so the output falls. The capacitor also sees less resistance (R1 ∥ R2 ∥ RL), shortening the time constant and raising the cutoff.</p>
+<h2 data-zh="03　复盘改版的代价">03　What does the redesign cost?</h2>
+<p data-zh="把 R1、R2、C 换成 620 Ω、1.3 kΩ、390 nF。三只元件各自允许 ±1% 偏差。比较空载和 10 kΩ 下的 16 个极端组合。哪一版更省电，哪一版在所有组合下都达标？">Try 620 Ω, 1.3 kΩ and 390 nF for R1, R2 and C. Allow independent ±1% tolerances. Across 16 extreme combinations at open circuit and 10 kΩ, which design draws less current and which always meets both limits?</p>
+<details id="solution">
+<summary data-zh="查看角点对比和讨论题答案">Reveal corner comparison and discussion key</summary>
+<table><thead><tr><th data-zh="方案">Design</th><th data-zh="达标数">Passes</th><th data-zh="最大电流 (mA)">Peak DC (mA)</th></tr></thead><tbody id="comparison"></tbody></table>
+<p data-zh="较小的分压电阻让负载影响减弱，但电源要提供更多直流电流。若仅将电容容差放宽至 ±5%，空载时最高与最低截止频率之比就达到 1.128，超过允许的 1050/950 ≈ 1.105。仅换标称值无法达标。">Smaller divider resistors reduce sensitivity to the load but draw more DC current. If only the capacitor tolerance widens to ±5%, the open-load cutoff ratio alone becomes (1.01 × 1.05)/(0.99 × 0.95) ≈ 1.128. That exceeds 1050/950 ≈ 1.105. Changing nominal values cannot fix this.</p>
+<a href="index.html" data-zh="前往设计器，点击 Find standard values，再把 Capacitor ± % 改为 5 并重新搜索 →">In the designer, try Find standard values, then set Capacitor ± % to 5 and search again →</a>
+</details>
+<button id="retry" data-zh="重新预测">Start over</button>
+</section>
+<section class="paper">
+<h2 data-zh="02　记录标称计算结果">02　Record nominal results</h2>
+<p data-zh="两项误差均须严格小于 5%。目标为 3.3 V 和 1 kHz。空载时 1/RL = 0。">Both errors must be strictly below 5% relative to 3.3 V and 1 kHz. For open circuit, use 1/RL = 0.</p>
+<p>G = 1/R1 + 1/R2 + 1/RL　　 Vout = 5 V / (R1 × G)　　 fc = G / (2πC)</p>
+<table><thead><tr><th data-zh="负载">Load</th><th>Vout (V)</th><th>fc (Hz)</th><th data-zh="达标？">In spec?</th></tr></thead>
+<tbody><tr><td data-zh="空载">Open</td><td></td><td></td><td></td></tr><tr><td>100 kΩ</td><td></td><td></td><td></td></tr><tr><td>10 kΩ</td><td></td><td></td><td></td></tr></tbody></table>
+<p class="answer" data-zh="用电容看到的等效电阻解释截止频率的变化。">Explain the change in cutoff using the resistance seen by the capacitor.</p>
+<h2 data-zh="03　比较两种方案">03　Compare designs</h2>
+<p data-zh="用设计器比较原方案和改版（620 Ω、1.3 kΩ、390 nF）。三只元件分别取 ±1% 极值，负载取空载或 10 kΩ。">Use the designer to compare the original with 620 Ω, 1.3 kΩ and 390 nF. Use ±1% extremes for each component and open or 10 kΩ for the load.</p>
+<p data-zh="原方案 ____ /16 达标，最大电流 ____ mA。　改版 ____ /16 达标，最大电流 ____ mA。">Original ____ /16 pass, max ____ mA.　　 Revised ____ /16 pass, max ____ mA.</p>
+<p class="answer" data-zh="改版付出了什么代价？若电容改为 ±5%，还可通过重新选型达标吗？">What trade-off did you find? Can new values meet the limits with a ±5% capacitor?</p>
+</section>
+</main>
+<footer data-zh="仅计算理想无源电路，不含实物测量或 ADC 动态负载。">Ideal passive model only. No physical measurements or switched ADC loads.</footer>
+<script src="lesson.js"></script>
+</html>

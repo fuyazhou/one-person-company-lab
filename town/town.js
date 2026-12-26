@@ -80,28 +80,15 @@ function select(type,id){
   $('aside').scrollTop=0
   if(innerWidth<=790)$('aside').scrollIntoView({behavior:'smooth'})
 }
-const rules = {
-  base:'每人起始现金 1,000 元，8 家企业各向一位持有人分红，工资与分红税率为 12%。',
-  ubi:'以每月每人 18 元的普遍补助替代定向救助。财政不足时按余额均分。',
-  ubi_low:'以每月每人 9 元的普遍补助替代定向救助。财政不足时按余额均分。',
-  automation:'第 37 月起工效提高 60%，企业按提高后的工效计算岗位数。',
-  auto_low:'第 37 月起工效提高 30%，企业按提高后的工效计算岗位数。',
-  unequal:'10 人各有 6,000 元，其余 90 人分配余下的 40,000 元。仅新建时可用。',
-  tax:'工资与分红税率从 12% 提到 24%，补助仍受财政约束。',
-  food:'第 49 至 60 月两家农场产能减半，需求预期随销量变化。',
-  education:'第 13 月起每月培训技能最低的 20 人。每人技能增加 0.025，财政向教师支付 10 元，余额不足时停止。',
-  trust:'初始信任度或分支时的信任度设为 0.85，影响求职、互助与幸福评分。',
-  select_ai:'第 37 月起，初始技能最高的 20 人工效提高 25%。AI 仅代表生产率假设。',
-  all_ai:'第 37 月起，所有人的工效提高 25%。AI 仅代表生产率假设。',
-  shared:'8 家企业合并当月分红，100 人均分，余数轮流分配。'
-}
-
 let period='summary'
-const rule=key=>t(englishRules[key],rules[key])
 function study(){
   const last=S.history.slice(-12)
   const live=last.length ? fmt(last.reduce((sum,h)=>sum+h[trend],0)/last.length) : t('No full months','尚未结算')
-  const heading='<h2>'+t('Browser simulation','浏览器模拟')+' <small>· JavaScript</small></h2>'+
+  const heading='<h2>'+t('Policy experiment','政策实验')+'</h2>'+
+    '<p>'+t('Compare two fresh towns over 120 months with matched seeds. Your saves stay separate.','用相同种子创建两组新小镇，对照 120 个月。保留已有存档。')+'</p>'+
+    '<a class="pair-link" href="pair.html?policy='+(S.policy==='base'?'automation':S.policy)+'">'+
+      t('Run a paired experiment →','运行配对实验 →')+'</a>'+
+    '<h2>'+t('Browser simulation','浏览器模拟')+' <small>· JavaScript</small></h2>'+
     line(scenario(S.policy),t('Seed ','种子 ')+S.seed)+
     '<p class="study-intro">'+rule(S.policy)+'</p>'+
     '<select aria-label="'+t('Comparison metric','比较指标')+'" id="measure">'+options(Object.entries(measures()),trend)+'</select>'+

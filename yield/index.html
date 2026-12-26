@@ -9,6 +9,8 @@
 <link rel="stylesheet" href="yield.css">
 <script defer src="analysis.js"></script>
 <script defer src="view.js"></script>
+<script defer src="reconcile.js"></script>
+<script defer src="compare-view.js"></script>
 </head>
 <body>
 <header><div class="mast">
@@ -19,9 +21,14 @@
   <div class="heading">
     <small>03　/　PRODUCTION TEST</small>
     <h1>Production yield analyzer</h1>
-    <p>See which devices passed on the first try, recovered on retest or failed later. Drop a CSV or paste a test log. Analysis runs in this tab and sends no data to a server.</p>
+    <p>Trace first passes and retests, or compare two stations against a fixed test route. CSV data stays in this tab.</p>
+    <div class="modes">
+      <nav aria-label="Analysis mode"><a id="singleLink" href="#single" aria-current="page">Single log</a><a id="pairLink" href="#compare">Compare two logs</a></nav>
+      <a href="../review/index.html?service=yield">Request a log review →</a>
+    </div>
   </div>
   <noscript>Enable JavaScript to analyze files locally.</noscript>
+  <div id="singlePanel">
   <section class="surface" id="input">
     <div class="row">
       <h2><label for="source">Test log</label></h2>
@@ -32,6 +39,11 @@
       <p id="format">Use one batch and route per file. Include only <code>station,serial,step,timestamp,result</code></p>
       <div class="toolbar"><button id="clear">Clear</button><button class="primary" id="analyze">Analyze log</button></div>
     </div>
+    <details id="routePanel">
+      <summary>Set a fixed test route</summary>
+      <p>Enter one required step per line. Missing or unexpected steps put the device on hold. Leave blank to use all steps observed in this file.</p>
+      <textarea id="singleRoute" class="route" aria-label="Required steps for single log" rows="3" placeholder="Power&#10;Radio&#10;Function" spellcheck="false" autocomplete="off"></textarea>
+    </details>
     <details>
       <summary>CSV rules and an example row</summary>
       <p>Use UTF-8, commas, a header and one attempt per line. The limit is 4 MiB, 25,000 rows and 100 steps. Separate batches and routes before exporting the five columns in any order. Extra columns stop analysis. Quote fields containing commas and double any quotes inside them.</p>
@@ -56,10 +68,10 @@
       <details>
         <summary>How the analyzer counts passes and retests</summary>
         <ul>
-          <li>Each distinct serial counts once. Every step found anywhere in the log is required. Missing steps, duplicate attempts or conflicting records at the same instant for one serial and step put that device on hold. Holds count only toward input and hold totals.</li>
+          <li>Each distinct serial counts once. A fixed route specifies the exact set of required steps. Otherwise, every observed step is required. Missing steps, duplicate attempts or conflicting records at the same instant for one serial and step put that device on hold. Holds count only toward input and hold totals.</li>
           <li>Attempts are ordered by timestamp within each serial and step, even when the station changes. First-pass yield requires a PASS on the earliest attempt at every step. Rolled final yield requires a PASS on the latest attempt at every step. A later failure can lower final yield.</li>
           <li>Every additional attempt at the same step counts as a retest, even after a pass. The retested rate counts each affected device once. All three rates divide by devices off hold. A dash means the denominator is zero.</li>
-          <li>“First” and “latest” refer only to the supplied log. Entirely absent steps or earlier attempts cannot be detected. Check the test route and history before interpreting these rates.</li>
+          <li>“First” and “latest” refer only to the supplied log. Without a fixed route, entirely absent steps cannot be detected. Missing earlier attempts cannot be inferred. Check the test route and history before interpreting these rates.</li>
         </ul>
         <p>The JSON report includes the method, totals, serials and attempt records with source line numbers. Store the file locally and handle it as test data.</p>
       </details>
@@ -100,6 +112,88 @@
       <p>Expand a serial to inspect each attempt in UTC. Filters apply only to this list.</p>
       <div class="table"><table aria-label="Device history"><thead><tr><th>Serial</th><th>First</th><th>Latest</th><th>Retests</th><th>Outcome</th></tr></thead><tbody id="devices"></tbody></table></div>
       <div class="toolbar"><button id="prev">Previous</button><button id="next">Next</button><span id="page" aria-live="polite"></span></div>
+    </section>
+  </div>
+  </div>
+  <div id="pairPanel" hidden>
+    <section class="surface" id="pairInput">
+      <div class="row">
+        <div>
+          <h2>Reference batch</h2>
+          <button id="showPairResult" hidden>View results ↓</button>
+        </div>
+        <div class="toolbar">
+          <select id="examplePair" aria-label="Synthetic example">
+            <option value="migration">Station migration</option>
+            <option value="omitted">Missing radio test</option>
+            <option value="swapped">Swapped outcomes</option>
+            <option value="history">Changed retests</option>
+          </select>
+          <button id="loadPair">Load demo</button><button id="clearPair">Start blank</button>
+        </div>
+      </div>
+      <div class="grid">
+        <div id="beforeBox">
+          <div class="row"><h3><label for="beforeCSV">Before</label></h3><button id="beforeOpen">Open CSV</button></div>
+          <input id="beforeFile" type="file" accept=".csv,text/csv" hidden>
+          <textarea id="beforeCSV" rows="4" wrap="off" placeholder="Drop or paste the reference log" autocomplete="off" spellcheck="false" autocapitalize="off"></textarea>
+          <div class="row"><span id="beforeName" dir="auto"></span><button id="beforeSave">Save CSV · all columns ↓</button></div>
+          <details id="beforeMap"><summary>Map columns</summary><div class="mapping" id="beforeFields"></div></details>
+        </div>
+        <div id="afterBox">
+          <div class="row"><h3><label for="afterCSV">After</label></h3><button id="afterOpen">Open CSV</button></div>
+          <input id="afterFile" type="file" accept=".csv,text/csv" hidden>
+          <textarea id="afterCSV" rows="4" wrap="off" placeholder="Drop or paste the replacement log" autocomplete="off" spellcheck="false" autocapitalize="off"></textarea>
+          <div class="row"><span id="afterName" dir="auto"></span><button id="afterSave">Save CSV · all columns ↓</button></div>
+          <details id="afterMap"><summary>Map columns</summary><div class="mapping" id="afterFields"></div></details>
+        </div>
+      </div>
+      <div class="evidence">
+        <label for="required">Required steps · one per line
+          <textarea id="required" class="route" rows="2" placeholder="Power&#10;Radio" autocomplete="off" spellcheck="false"></textarea>
+        </label>
+        <div>
+          <label><input id="sameBatch" type="checkbox" autocomplete="off">Both logs cover the same reference batch with consistent serial IDs.</label>
+          <label><input id="aligned" type="checkbox" autocomplete="off">Attempts correspond in time order within each serial and step, including all retests.</label>
+        </div>
+        <button class="primary" id="comparePair">Compare logs</button>
+      </div>
+      <details>
+        <summary>CSV format and comparison rules</summary>
+        <p>Use one UTF-8 CSV per station version. Include a comma-separated header and one attempt per line. Map <code>station,serial,step,timestamp,result</code> for each file. Analysis ignores other columns. Saving a CSV keeps every column, including unmapped data. Separate batches and routes before importing. Each log supports 4 MiB, 25,000 rows, 64 columns and 100 steps.</p>
+        <p>Use PASS or FAIL and a zoned timestamp such as <code>2026-01-15T08:00:00Z</code>. Serial IDs and steps are trimmed and case-sensitive. The required route is a set of steps. Execution order across steps is outside scope.</p>
+        <p>Confirm both statements only if the full histories correspond. Without both confirmations and a route, every serial stays on hold. Missing or extra steps, unmatched serials, tied timestamps or unequal counts hold the affected device. Station and timestamp changes alone do not change the verdict.</p>
+        <p>Only paired devices enter the yield comparison. First and final passes require every step to pass on the earliest and latest attempt respectively. This review covers recorded verdicts only. It cannot establish process equivalence or validate measurement tolerances.</p>
+      </details>
+      <p role="status" id="pairStatus"></p>
+    </section>
+    <section class="surface" id="pairResult" hidden>
+      <div class="row">
+        <h2 id="pairTitle" tabindex="-1"></h2>
+        <div class="toolbar"><button id="saveReview">Review TXT ↓</button><button id="saveAudit">Full audit JSON ↓</button></div>
+      </div>
+      <p id="pairBasis"></p>
+      <div class="metrics">
+        <div>First pass<strong id="pairFirst"></strong><span id="pairFirstN"></span></div>
+        <div>Final pass<strong id="pairFinal"></strong><span id="pairFinalN"></span></div>
+        <div>Changed serials<strong id="pairChanged"></strong></div>
+        <div>On hold<strong id="pairHeld"></strong></div>
+      </div>
+      <div class="warning" id="pairWarning" hidden></div>
+      <div class="row">
+        <h3>Attempt review</h3>
+        <div class="toolbar">
+          <input type="search" id="pairFind" aria-label="Find compared serial" placeholder="Find serial" autocomplete="off">
+          <select id="pairFilter" aria-label="Filter comparison">
+            <option value="issues">Changes and holds</option>
+            <option value="CHANGED">Changes</option><option value="HOLD">On hold</option>
+            <option value="SAME">Unchanged</option><option value="">All serials</option>
+          </select>
+        </div>
+      </div>
+      <div id="pairRows"></div>
+      <div class="toolbar"><button id="pairPrev">Previous</button><button id="pairNext">Next</button><span id="pairPage" aria-live="polite"></span></div>
+      <p>Filters affect this view only. Exports include serials and source lines. Keep them with the original logs.</p>
     </section>
   </div>
 </main>

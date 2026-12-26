@@ -6,7 +6,12 @@ const yieldLog = (() => {
   const maxRows = 25000;
   const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
   const sorted = map => [...map.keys()].sort(compare);
-  const rate = (count, total) => total ? (100 * count / total).toFixed(1) + '%' : '—';
+  function rate(count, total) {
+    if (!total) return '—';
+    // Retain enough digits to distinguish a single failure even at the row limit.
+    const digits = total > 10000 ? 3 : total > 1000 ? 2 : 1;
+    return (100 * count / total).toFixed(digits) + '%';
+  }
 
   function sample() {
     const rows = [columns.join(',')];
@@ -106,30 +111,63 @@ const yieldLog = (() => {
     }
   }
 
-  function analyze(text) {
+  function headerNames(text) {
+    let line = 0, names;
+    for (const match of text.matchAll(/[^\r\n]*(?:\r\n?|\n|$)/g)) {
+      line++;
+      if (!match[0].trim()) continue;
+      names = fields(match[0].replace(/^\uFEFF/, '').replace(/[\r\n]+$/, ''), line);
+      break;
+    }
+    if (!names) throw Error('Enter a CSV header.');
+    if (names.some(name => name.length > 128)) throw Error('Use column names up to 128 characters.');
+    if (names.some(name => !name) || new Set(names.map(name => name.toLowerCase())).size !== names.length)
+      throw Error('Use unique, nonempty column names.');
+    return names;
+  }
+
+  const validLabel = label => label && label.length <= 96 && !/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/.test(label);
+
+  function routeSteps(text) {
+    const names = text.split(/\r\n?|\n/).map(step => step.trim()).filter(Boolean);
+    if (names.length > 100 || names.some(step => !validLabel(step)) || new Set(names).size !== names.length)
+      throw Error('Use up to 100 unique required steps, one per line, each 1–96 characters without controls.');
+    return names;
+  }
+
+  function analyze(text, {routeText = '', mapping} = {}) {
     if (text.length > maxBytes || new TextEncoder().encode(text).length > maxBytes) throw Error('Use a CSV up to 4 MiB.');
+    const required = routeSteps(routeText);
     const groups = new Map(), steps = new Map(), stations = new Map();
-    let header, indexes, records = 0, line = 0;
+    const names = headerNames(text);
+    let indexes;
+    if (mapping) {
+      indexes = columns.map(name => names.indexOf(mapping[name]));
+      if (indexes.includes(-1) || new Set(indexes).size !== columns.length)
+        throw Error('Map each field to a different CSV column.');
+    } else {
+      const header = names.map(name => name.toLowerCase());
+      const missing = columns.filter(name => !header.includes(name));
+      if (missing.length) throw Error('Missing columns — ' + missing.join(', ') + '.');
+      if (header.length !== columns.length)
+        throw Error('Extra columns found. Separate batches and routes first, then export only station, serial, step, timestamp and result.');
+      indexes = columns.map(name => header.indexOf(name));
+    }
+    let headerSeen = false, records = 0, line = 0;
     for (const match of text.matchAll(/[^\r\n]*(?:\r\n?|\n|$)/g)) {
       line++;
       const row = match[0].replace(/[\r\n]+$/, '');
       if (!row.trim()) continue;
-      const values = fields(header ? row : row.replace(/^\uFEFF/, ''), line);
-      if (!header) {
-        header = values.map(v => v.toLowerCase());
-        if (header.includes('') || new Set(header).size !== header.length) throw Error('Use unique, nonempty column names.');
-        const missing = columns.filter(name => !header.includes(name));
-        if (missing.length) throw Error('Missing columns — ' + missing.join(', ') + '.');
-        if (header.length !== columns.length)
-          throw Error('Extra columns found. Separate batches and routes first, then export only station, serial, step, timestamp and result.');
-        indexes = columns.map(name => header.indexOf(name));
+      if (!headerSeen) {
+        headerSeen = true;
         continue;
       }
+      const values = fields(row, line);
       if (++records > maxRows) throw Error('Use up to 25,000 data rows.');
-      if (values.length !== header.length) throw Error('Line ' + line + ' must have ' + header.length + ' columns.');
+      if (values.length !== names.length) throw Error('Line ' + line + ' must have ' + names.length + ' columns.');
       const [station, serial, step, time, status] = indexes.map(i => values[i]);
       for (const field of [station, serial, step]) {
-        if (!field || field.length > 96 || /[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/.test(field))
+        if (!validLabel(field))
           throw Error('Line ' + line + ' needs station, serial and step labels of 1–96 characters without controls.');
       }
       if (!/^(PASS|FAIL)$/i.test(status)) throw Error('Line ' + line + ' must have PASS or FAIL in result.');
@@ -143,14 +181,19 @@ const yieldLog = (() => {
     }
     if (!records) throw Error('Enter a header and at least one test record.');
     if (steps.size > 100) throw Error('More than 100 steps found. Check the step column and use one test route.');
-    const route = sorted(steps);
+    const route = required.length ? required : sorted(steps);
+    const routeSet = new Set(route);
+    const absent = route.filter(step => !steps.has(step));
+    const unexpected = sorted(steps).filter(step => !routeSet.has(step));
+    for (const step of absent) steps.set(step, {step, firstFails:0, finalFails:0, retests:0});
     const counts = {records, devices: groups.size, eligible: 0, held: 0, firstPassed: 0, finalPassed: 0,
       retested: 0, retests: 0, recovered: 0, regressed: 0, passedBoth: 0, failedBoth: 0};
     const devices = [];
     for (const serial of sorted(groups)) {
       const group = groups.get(serial);
       const issues = [];
-      if (group.size < route.length) issues.push('Missing required steps');
+      if (route.some(step => !group.has(step))) issues.push('Missing required steps');
+      if ([...group.keys()].some(step => !routeSet.has(step))) issues.push('Unexpected steps outside the route');
       const checks = [];
       for (const step of sorted(group)) {
         const runs = group.get(step);
@@ -190,11 +233,15 @@ const yieldLog = (() => {
     }
     return {
       method: [
-        'One batch and route assumed, with all observed steps required. First and latest are within this export, grouped by trimmed serial and step across stations.',
+        required.length ? 'Fixed route. Missing or unexpected steps hold the device. Step execution order is outside scope.' :
+          'One batch and route assumed, with all observed steps required.',
+        'First and latest are within this export, grouped by trimmed serial and step across stations.',
         'Any missing step or tied time within a step holds the whole serial. All rates and breakdowns exclude held serials.',
         'First and final passes require PASS on the earliest or latest attempt respectively at every step. Retests count all subsequent attempts per step.',
         'Station failures count failed attempts. Step failures count distinct serials. Times in UTC. Educational use only.'
       ],
+      route: {fixed: Boolean(required.length), absent, unexpected},
+      mapping: Object.fromEntries(columns.map((key, index) => [key, names[indexes[index]]])),
       counts,
       rates: {first:rate(counts.firstPassed, counts.eligible), final:rate(counts.finalPassed, counts.eligible), retested:rate(counts.retested, counts.eligible)},
       steps: route.map(step => steps.get(step)),
@@ -205,5 +252,5 @@ const yieldLog = (() => {
       devices
     };
   }
-  return {analyze, sample, rate, maxBytes};
+  return {analyze, sample, rate, maxBytes, columns, headerNames, routeSteps};
 })();

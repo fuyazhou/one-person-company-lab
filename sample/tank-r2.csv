@@ -1,0 +1,9 @@
+name,area,address,type,order,scale,unit,initial,writable
+Tank level,input,0,uint16,AB,0.01,%,70,false
+Temperature,input,1,int16,AB,0.1,°C,24.5,false
+Inlet flow,input,4,float32,ABCD,1,L/min,12.5,false
+Outlet flow,input,2,float32,CDAB,1,L/min,8,false
+Target level,holding,0,uint16,AB,0.1,%,80,false
+Cycle count,holding,1,uint32,ABCD,1,cycles,232,true
+Pump request,coil,1,bool,AB,1,,1,true
+Valve open,discrete,0,bool,AB,1,,1,false

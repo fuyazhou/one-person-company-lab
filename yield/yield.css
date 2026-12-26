@@ -54,3 +54,63 @@ button:disabled{opacity:.45;cursor:default}
   textarea{font-size:13px}
 }
 @media print{#input,#audit{display:none}.table{max-height:none}.grid{display:block}}
+
+/* Log reconciliation */
+.modes,.modes nav{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.modes{justify-content:space-between;margin-top:20px;border-bottom:1px solid var(--line);font-size:14px}
+.modes nav a{padding:10px 0;font-size:16px;color:var(--ink);border-bottom:3px solid transparent}
+.modes nav a[aria-current]{color:var(--green);font-weight:650;border-color:var(--green)}
+.route{background:var(--paper);color:var(--fg);border:1px solid var(--line);min-height:65px;padding:8px 10px;margin:4px 0 0}
+.route::placeholder{color:var(--ink)}
+#singleRoute{max-width:360px}
+#pairPanel,.warning{overflow-wrap:anywhere}
+#pairPanel h3 label{color:inherit;font:inherit}
+#pairPanel .grid>div{min-width:0}
+#pairInput .grid{margin:10px 0 16px;gap:24px}
+#pairInput .dragging{outline:2px dashed var(--green)}
+#pairInput button:not(.primary){padding:6px 10px}
+#pairInput #showPairResult{padding:0;border:0;color:var(--green);font-size:13px;font-weight:600}
+#showPairResult:hover{text-decoration:underline}
+#pairTitle{scroll-margin:24px}
+#pairInput .grid .row span{color:var(--ink);font-size:13px}
+#pairInput .grid .row button[id$=Save]{border:none;color:var(--green);font-size:13px;padding:2px}
+#pairInput .grid textarea{font-size:13px;margin:5px 0}
+#pairInput .mapping{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+#pairInput .mapping label{min-width:0}
+#pairInput .mapping select{padding:7px}
+.evidence{display:grid;grid-template-columns:1fr 2.5fr auto;gap:24px;align-items:center;border-block:1px solid var(--line);padding:14px 0;margin-bottom:12px}
+.evidence div label{display:flex;gap:8px;margin:8px 0;font-size:14px;color:var(--fg);cursor:pointer;align-items:start}
+.evidence input{width:17px;height:17px;flex-shrink:0;accent-color:var(--green);margin:3px 0}
+#pairStatus{margin:8px 0 0}
+#pairStatus.bad,#pairHeld{color:var(--accent)}
+#pairResult .metrics{grid-template-columns:1.4fr 1.4fr 1fr 1fr}
+#pairResult .metrics strong{font-size:clamp(21px,2.1vw,30px)}
+#pairWarning{white-space:pre-line}
+#pairFind{width:150px}
+#pairRows article{border-top:1px solid var(--line);padding:14px 0;font-size:14px}
+#pairRows .delta{display:grid;grid-template-columns:1fr 2fr 2fr;gap:12px;background:var(--paper);padding:8px 12px;margin:4px 0}
+#pairRows .verdict{display:flex;align-items:center;gap:4px 16px;flex-wrap:wrap;margin-bottom:5px}
+#pairRows .verdict b{font:600 15px ui-monospace,monospace}
+#pairRows .verdict strong{font-size:12px;letter-spacing:.5px}
+#pairRows summary{font-size:13px}
+#pairRows pre{font:13px/1.7 ui-monospace,monospace;white-space:pre-wrap;margin:4px 0}
+#pairRows details .grid{margin-top:8px}
+@media(max-width:900px){
+  .evidence{grid-template-columns:1fr 2fr;gap:10px}
+  .evidence button{grid-column:1/-1}
+  #pairResult .metrics{grid-template-columns:1fr 1fr}
+}
+@media(max-width:800px){
+  #afterBox{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+}
+@media(max-width:620px){
+  .modes{gap:6px;padding-bottom:8px}
+  .modes nav{width:100%;justify-content:start}
+  .evidence,#pairRows .delta{display:grid;grid-template-columns:1fr;gap:4px}
+  #pairRows .verdict span{width:100%}
+  #pairResult .metrics{gap:10px 5px}
+  #pairResult .metrics strong{font-size:clamp(14px,4vw,20px);letter-spacing:-.4px}
+  #pairInput select,#pairResult select,#pairFind{max-width:100%}
+  #pairFind{width:115px}
+}
+@media print{.modes,#pairInput{display:none}#pairRows article{break-inside:avoid}}

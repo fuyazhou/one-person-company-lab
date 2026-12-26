@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title data-zh="Genesis · 配对政策实验">Genesis · Paired policy experiment</title>
+<link rel="stylesheet" href="town.css?v=5">
+<link rel="stylesheet" href="pair.css">
+<header>
+  <a href="index.html" data-zh="← 青禾镇">← Qinghe Town</a>
+  <div class="brand"><i>✳</i> GENESIS</div>
+  <span class="grow"></span>
+  <button id="language" lang="zh-Hans">中文</button>
+</header>
+<main>
+  <h1 data-zh="配对政策实验">Paired policy experiment</h1>
+  <p class="intro" data-zh="每个种子生成两座新小镇。每镇 100 人、8 家企业，运行 120 个月。现有存档保持不变。">Each seed starts two fresh towns. Both run for 120 months with 100 residents and eight firms. Your saves stay separate.</p>
+  <form id="experiment">
+    <label><span data-zh="对照情景">Alternative scenario</span><select id="policy"></select></label>
+    <label><span data-zh="起始种子">First seed</span><input id="first" type="number" value="101" min="0" max="2147483647" required></label>
+    <label><span data-zh="配对数（1–20）">Seed pairs (1–20)</span><input id="count" type="number" min="1" max="20" value="5" required></label>
+    <button id="run" class="dark" type="submit" data-zh="运行实验">Run experiment</button>
+    <button id="cancel" type="button" hidden data-zh="取消">Cancel</button>
+  </form>
+  <div id="rules"><p id="control"></p><p id="alternative"></p></div>
+  <div id="progress" role="status"></div>
+  <div id="results" hidden>
+    <div class="toolbar">
+      <label><span data-zh="指标">Metric</span><select id="metric"></select></label>
+      <label><span data-zh="统计时段">Averaging window</span><select id="period"></select></label>
+      <button id="download" data-zh="下载逐月 CSV">Download monthly CSV</button>
+    </div>
+    <div class="stats">
+      <div><span class="base" id="baseLabel"></span><strong id="base"></strong></div>
+      <div><span class="choice" id="policyLabel"></span><strong id="choice"></strong></div>
+      <div><span data-zh="平均配对差">Mean paired difference</span><strong id="delta"></strong></div>
+    </div>
+    <p id="summary"></p>
+    <figure>
+      <svg id="chart" role="img"></svg>
+      <div id="cursorRow">
+        <input id="month" type="range" min="1" max="120" value="120" aria-label="Inspect month" data-aria-zh="查看月份">
+        <output for="month" id="readout"></output>
+      </div>
+      <figcaption data-zh="曲线为每月跨种子的平均值。阴影标出上方统计时段。移动滑块查看任一月。">Lines show monthly averages across seeds. Shading marks the selected window. Move the slider to inspect any month.</figcaption>
+    </figure>
+    <div class="toolbar">
+      <h2 data-zh="各配对的平均值">Averages by seed</h2>
+      <button id="pairsCSV" data-zh="下载配对 CSV">Download pairs CSV</button>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th data-zh="种子">Seed</th><th data-zh="基准">Baseline</th><th data-zh="对照情景">Alternative</th><th data-zh="差值">Difference</th><th data-zh="相对零点">Relative to zero</th></tr></thead>
+        <tbody id="seeds"></tbody>
+      </table>
+    </div>
+    <div id="audit"></div>
+  </div>
+  <h2 data-zh="如何解读">How to read this experiment</h2>
+  <p data-zh="两组从第一个月开始使用相同的随机数序列。先取每个种子在选定时段内的月均值，再计算对照情景减基准的差值，对所有种子等权平均。配对范围是样本中的最小和最大差值。">Both towns use the same random draws each month. For each seed we average the selected months, then subtract the baseline from the alternative. The reported mean weights each seed equally. The range shows the smallest and largest observed paired differences.</p>
+  <p data-zh="仅模拟封闭小镇的固定规则，不能预测现实政策效果。现金基尼只计居民现金，未购粮可能源于缺货或缺钱。每月核对现金总额 139,000 元和各企业的生产、销售、损耗与库存。">This closed model follows fixed rules and cannot predict real policy effects. The Gini measure covers resident cash only. Missed food purchases can reflect supply or cash constraints. Each month the model checks total cash against ¥139,000 and each firm’s production against sales, losses and inventory.</p>
+</main>
+<script src="model.js"></script>
+<script src="locale.js?v=5"></script>
+<script src="pair.js"></script>
+</html>

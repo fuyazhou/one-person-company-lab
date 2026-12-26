@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Modbus revision report · OPC Lab</title>
+<meta name="description" content="Check Modbus map revisions, replay synthetic reads and scope an independent engineering review. Your files stay in your browser.">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="../bench.css">
+<script defer src="../bench.js"></script></head><body>
+<header class="mast"><div class="wrap"><a class="brand" href="../index.html"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#c0f697"/><path d="M4 17h6l3-8 5 15 3-9h7" stroke="#0b2132" stroke-width="2.5" stroke-linejoin="round"/></svg>OPC Lab</a>
+<nav><a class="" href="../index.html#work"><span data-zh="服务">Services</span></a><a class="" href="../index.html#experiments"><span data-zh="工具">Tools</span></a><a class="" href="../runner/index.html"><span data-zh="离线复测">Offline runner</span></a><button id="language" type="button">中文</button><a class="btn border" href="../review/index.html"><span data-zh="申请评估 ↗">Request a review ↗</span></a></nav>
+</div></header>
+<main>
+<div class="wrap wide report">
+<div class="kicker"><span data-zh="Register Bench    /    合成数据测试报告">Register Bench    /    Synthetic test report</span></div>
+<h1><span data-zh="储罐站 · R1 至 R2">Tank station · R1 to R2</span></h1>
+<p class="mono">RB–01 &nbsp; / &nbsp; FC04 &nbsp; / &nbsp; UNIT 7 &nbsp; / &nbsp; FLOAT32</p>
+<div class="inset"><p><b><span data-zh="核对结果">Finding</span></b> &nbsp; <span data-zh="旧客户端读到出口流量 8 L/min，入口应为 12.5 L/min。修正地址与字序后，模拟读数符合预期。">The old client reads 8 L/min from the outlet instead of 12.5 L/min from the inlet. Correcting both the offset and the word order restores the expected reading in simulation.</span></p></div>
+<h2><span data-zh="四次读取与同一个参考值">Four reads, one reference value</span></h2>
+<p><span data-zh="Python 客户端从本机 Modbus TCP 模拟器读取两个输入寄存器。四次请求均成功。地址从零开始，预期值均为 12.5 L/min。">An isolated Python client read two input registers from a local Modbus TCP simulator. Each request succeeded. Offsets start at zero. The target was 12.5 L/min throughout.</span></p>
+<div class="scroll" tabindex="0"><table><thead><tr><th><span data-zh="配置">Configuration</span></th><th><span data-zh="点表">Map</span></th><th><span data-zh="地址">Offset</span></th><th><span data-zh="字序">Order</span></th><th><span data-zh="原始字">Raw words</span></th><th><span data-zh="L/min">L/min</span></th><th><span data-zh="判定">Result</span></th></tr></thead><tbody><tr><td><span data-zh="原配置">Original</span></td><td>R1</td><td>2</td><td>CDAB</td><td class="mono">0000 4148</td><td>12.5</td><td><span data-zh="相符">Match</span></td></tr><tr><td><span data-zh="沿用旧配置">Stale mapping</span></td><td>R2</td><td>2</td><td>CDAB</td><td class="mono">0000 4100</td><td>8</td><td><span class="flag"><span data-zh="读数错误">Mismatch</span></span></td></tr><tr><td><span data-zh="只改地址">Offset fixed</span></td><td>R2</td><td>4</td><td>CDAB</td><td class="mono">4148 0000</td><td>2.3418e-41</td><td><span class="flag"><span data-zh="读数错误">Mismatch</span></span></td></tr><tr><td><span data-zh="两处修正">Both fixed</span></td><td>R2</td><td>4</td><td>ABCD</td><td class="mono">4148 0000</td><td>12.5</td><td><span data-zh="相符">Match</span></td></tr></tbody></table></div>
+<p><span data-zh="第三行读数接近零，原因是客户端仍在交换两个字。仅检查是否连通会漏掉这两种错误。">The third result is close to zero because the client still swaps the two words. Checking the connection alone would miss both errors.</span></p>
+<h2><span data-zh="交接前复测">Retest before handover</span></h2>
+<ol>
+<li><span data-zh="确认入口流量占用输入地址 4 和 5，高字在前。地址 2 和 3 分配给出口。">Confirm the inlet now occupies input offsets 4 and 5, high word first. Reserve offsets 2 and 3 for the outlet.</span></li>
+<li><span data-zh="保留旧配置作为负对照。先确认读数不符，再用修正后的配置复测。">Keep the stale mapping as a negative control. Verify that it fails the value check, then repeat with the corrected binding.</span></li>
+<li><span data-zh="在目标人机界面核实标签、单位与报警，并记录版本和复核人。该项尚未验证。">On the target HMI, verify labels, units and alarms. Record the client version and reviewer. This step remains open.</span></li>
+</ol>
+<h2><span data-zh="覆盖范围与局限">Coverage and limits</span></h2>
+<p><span data-zh="仅验证入口流量。液位缩放、写权限及报警变化需另测。全程未接入真实 PLC 或客户设备，不构成现场验收。">Only the inlet flow case was exercised. Level scaling, write permissions and alarm changes require separate tests. No physical PLC or customer equipment was connected. This is a worked example, not site acceptance.</span></p>
+<div class="group"><a class="btn" download href="register-bench-kit.zip"><span data-zh="离线工具包 ↓">Offline kit ↓</span></a><a class="btn" download href="tank-station.pdf"><span data-zh="下载 PDF ↓">Download PDF ↓</span></a><a class="btn border" download href="tank-r1.csv"><span data-zh="R1 CSV ↓">R1 CSV ↓</span></a><a class="btn border" download href="tank-r2.csv"><span data-zh="R2 CSV ↓">R2 CSV ↓</span></a></div>
+<div class="group"><a class="link" href="../registers/compare/index.html"><span data-zh="试用这两版点表 →">Try these maps →</span></a><a class="link" href="../review/index.html?service=modbus"><span data-zh="申请核对 →">Request a review →</span></a></div>
+<div class="print-brand">OPC LAB &nbsp; / &nbsp; REGISTER BENCH &nbsp; / &nbsp; RB–01 &nbsp; · &nbsp; SYNTHETIC CASE</div>
+</div></main>
+<footer><div class="wrap"><b>One-Person Company Lab</b><a href="../index.html#experiments"><span data-zh="工程工具与研究">Engineering tools &amp; research</span></a><a href="../review/index.html#privacy"><span data-zh="数据处理">Data handling</span></a></div></footer>
+</body></html>

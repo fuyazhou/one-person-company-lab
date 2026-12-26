@@ -77,7 +77,7 @@ function historyPage(index) {
 
 function render() {
   const {counts:c, rates, steps, stations} = report;
-  put('basis', c.eligible + ' of ' + c.devices + ' eligible · Required steps ' + steps.length + ' · Input records ' + c.records);
+  put('basis', (report.route.fixed ? 'Fixed route' : 'Observed steps only') + ' · ' + c.eligible + ' of ' + c.devices + ' eligible · Required steps ' + steps.length + ' · Input records ' + c.records);
   for (const key of ['first','final','retested']) put(key, rates[key]);
   put('firstN', c.firstPassed + ' of ' + c.eligible + ' passed');
   put('finalN', c.finalPassed + ' of ' + c.eligible + ' passed');
@@ -92,10 +92,12 @@ function render() {
       const kinds = new Set(d.issues.map(issue => issue.split(' ')[0]));
       for (const kind of kinds) reasons.set(kind, (reasons.get(kind) || 0) + 1);
     }
-    const names = {Duplicate:'duplicates', Time:'tied times', Conflict:'conflicts', Missing:'missing steps'};
+    const names = {Duplicate:'duplicates', Time:'tied times', Conflict:'conflicts', Missing:'missing steps', Unexpected:'unexpected steps'};
     const issues = [...reasons].map(([key,count]) => names[key] + ' (' + count + ')').join(', ');
     put('issues', (c.eligible ? 'Holds excluded from all rates. ' : 'No eligible devices. ') +
-      'Devices with ' + issues + '. Counts can overlap. Incomplete logs can bias yield.');
+      'Devices with ' + issues + '. Counts can overlap. Incomplete logs can bias yield.' +
+      (report.route.absent.length ? ' Absent across the entire log — ' + report.route.absent.join(', ') + '.' : '') +
+      (report.route.unexpected.length ? ' Outside the route — ' + report.route.unexpected.join(', ') + '.' : ''));
   }
   const outcomes = byId('outcomes');
   outcomes.replaceChildren();
@@ -133,7 +135,7 @@ function reset(message, error = false) {
 function analyze() {
   reset('');
   try {
-    report = yieldLog.analyze(source.value);
+    report = yieldLog.analyze(source.value, {routeText:byId('singleRoute').value});
     render();
     const synthetic = source.value === yieldLog.sample().replace(/\r\n/g,'\n');
     put('status', (synthetic ? 'Synthetic sample' : 'Current log') + ' · ' + report.counts.records + ' rows analyzed locally.');
@@ -190,14 +192,14 @@ byId('input').ondrop = event => {
     openFile(event.dataTransfer.files);
   }
 };
-source.oninput = () => reset('Log changed. Analyze again to update the report.');
+byId('singleRoute').oninput = source.oninput = () => reset('Log changed. Analyze again to update the report.');
 byId('clear').onclick = () => {
-  source.value = '';
+  source.value = byId('singleRoute').value = '';
   reset('Log cleared.');
   source.focus();
 };
 byId('analyze').onclick = analyze;
-byId('load').onclick = () => { source.value = yieldLog.sample(); analyze(); };
+byId('load').onclick = () => { byId('singleRoute').value = ''; source.value = yieldLog.sample(); analyze(); };
 byId('find').oninput = () => historyPage(0);
 byId('filter').onchange = () => historyPage(0);
 byId('inspect').onclick = () => {

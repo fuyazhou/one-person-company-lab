@@ -96,5 +96,23 @@ function localizePage(){
   button.textContent=t('中文','English')
   button.lang=t('zh-Hans','en')
   const name=document.querySelector('#name')
-  if(name.value===name.defaultValue)name.value=name.defaultValue=townName()
+  if(name&&name.value===name.defaultValue)name.value=name.defaultValue=townName()
 }
+
+const rules = {
+  base:'每人起始现金 1,000 元，8 家企业各向一位持有人分红，工资与分红税率为 12%。',
+  ubi:'以每月每人 18 元的普遍补助替代定向救助。财政不足时按余额均分。',
+  ubi_low:'以每月每人 9 元的普遍补助替代定向救助。财政不足时按余额均分。',
+  automation:'第 37 月起工效提高 60%，企业按提高后的工效计算岗位数。',
+  auto_low:'第 37 月起工效提高 30%，企业按提高后的工效计算岗位数。',
+  unequal:'10 人各有 6,000 元，其余 90 人分配余下的 40,000 元。仅新建时可用。',
+  tax:'工资与分红税率从 12% 提到 24%，补助仍受财政约束。',
+  food:'第 49 至 60 月两家农场产能减半，需求预期随销量变化。',
+  education:'第 13 月起每月培训技能最低的 20 人。每人技能增加 0.025，财政向教师支付 10 元，余额不足时停止。',
+  trust:'初始信任度或分支时的信任度设为 0.85，影响求职、互助与幸福评分。',
+  select_ai:'第 37 月起，初始技能最高的 20 人工效提高 25%。AI 仅代表生产率假设。',
+  all_ai:'第 37 月起，所有人的工效提高 25%。AI 仅代表生产率假设。',
+  shared:'8 家企业合并当月分红，100 人均分，余数轮流分配。'
+}
+
+const rule=key=>t(englishRules[key],rules[key])

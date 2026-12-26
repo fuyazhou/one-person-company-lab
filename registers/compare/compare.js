@@ -14,9 +14,9 @@ try{if(localStorage.getItem('opc-language')==='zh')lang='zh'}catch{}
 const t=(en,zh)=>lang==='zh'?zh:en;
 const words={
  before:['Before','旧版'],after:['After','新版'],diff:['Changes','全部变更'],changed:['Changed','修改'],
- added:['Added','新增'],removed:['Removed','删除'],same:['Unchanged','未变'],all:['All','全部'],
+ pending:['Needs review','待确认'],unitId:['Unit ID','站号'],added:['Added','新增'],removed:['Removed','删除'],same:['Unchanged','未变'],all:['All','全部'],
  reused:['Reused','地址复用'],details:['What changed','变更详情'],suggest:['Suggested retest','复测建议'],
- name:['Name','名称'],area:['Area','区域'],address:['Offset','零基地址'],type:['Type','类型'],
+ name:['Name','名称'],area:['Area','区域'],address:['Offset','零基地址'],type:['Type','类型'],width:['Read length','读取长度'],
  order:['Byte order','字节序'],scale:['Scale','比例系数'],unit:['Unit','单位'],initial:['Initial','初始值'],writable:['Access','权限'],
  input:['Input','输入寄存器'],holding:['Holding','保持寄存器'],coil:['Coil','线圈'],discrete:['Discrete','离散输入']
 };
@@ -32,7 +32,13 @@ const issues={
  'Float underflow':'浮点下溢','Float outside supported engineering range':'浮点值超出工程范围',
  'Decimal precision exceeds integer resolution':'小数精度超出可表示范围','Field count does not match header':'字段数与表头不符',
  'Use name, area and address. Remove duplicate or unknown columns.':'表头必须包含 name、area、address，不能有重复列或未知列。',
- 'Malformed quoted field':'引号格式错误','More than nine columns':'超过九列'
+ 'More than 32 columns':'超过 32 列','Unknown address basis':'请选择地址基准','Invalid decimal integer or out of range':'请输入范围内的十进制整数',
+ 'Choose zero-based or one-based addresses':'请选择零基或一基地址','Expected a single decimal radix of 10 on line 1':'首行必须仅填写 10（十进制）',
+ 'Choose each source column at most once':'每个源列只能映射一次','Map name, area and address':'请映射名称、区域和地址',
+ 'Use a single Unit ID per map':'每份点表只能包含一个站号','Expected seven Ignition columns including Unit ID':'Ignition 必须包含站号等七列',
+ 'Invalid Ignition prefix':'Ignition 前缀无效','Unsupported Ignition step or type':'不支持该 Ignition 步长或类型','Reversed range':'区间起点大于终点',
+ 'Use the original vectors for this map pair':'请使用这两版点表的原始向量','Invalid observation':'导入的读数或记录信息无效',
+ 'Duplicate JSON field':'JSON 存在重复字段','Malformed quoted field':'引号格式错误','More than nine columns':'超过九列'
 };
 function issue(error){
  const msg=error.message;
@@ -46,6 +52,7 @@ function element(tag,text,cls){
  return el
 }
 function value(p,key){
+ if(Object.hasOwn(p.source.inferred,key)||p[key]===null)return '?'
  if(key==='area')return word(p.area);
  if(key==='writable')return p.writable?t('Read/write','可读写'):t('Read only','只读');
  if(key==='initial'&&Object.is(p.initial,-0)&&p.type==='float32')return '-0';
@@ -55,10 +62,12 @@ function span(p){
  return word(p.area)+' '+p.address+(p.width===2?'–'+(p.address+1):'')
 }
 function summary(p){
- return [p.type,p.order,'×'+p.scale,value(p,'initial')+(p.unit?' '+p.unit:''),value(p,'writable')].join(' · ')
+ return [value(p,'type'),value(p,'order'),'×'+value(p,'scale'),value(p,'initial')+(p.unit?' '+p.unit:''),value(p,'writable')].join(' · ')
 }
 function advice(row){
  const notes=[],has=(...keys)=>keys.some(k=>row.fields.includes(k));
+ if(sides.some(s=>row[s]?.source.missing.length))notes.push(t('Confirm missing fields with the map owner.','请向点表负责人确认缺失字段。'));
+ if(has('unitId'))notes.push(t('Check the destination Unit ID.','核对目标站号。'));
  if(row.reusedBy.length)notes.push(t('Check that no client still targets the old address.','确认所有客户端已停用旧地址绑定。'));
  if(row.status==='removed')notes.push(t('Remove stale tags from polling and alarms.','从轮询和报警中移除旧标签。'));
  if(row.status==='added')notes.push(t('Verify the first read against the expected value and unit.','核对首次读回值及单位。'));
@@ -73,7 +82,11 @@ function advice(row){
 function reuse(row){
  return t('Old address reused by ','旧地址已被占用 · ')+row.reusedBy.join(t(', ','、'))
 }
+function missingSettings(p){
+ return p?.source.missing.length?t('Confirm ','待确认 ')+p.source.missing.map(word).join(t(', ','、')):''
+}
 function describe(row){
+ if(row.status==='pending')return t('Incomplete settings','参数不完整');
  if(row.status==='added')return summary(row.after);
  if(row.status==='removed')return summary(row.before);
  return t('No changes','无变更')
@@ -90,7 +103,8 @@ function renderRow(row){
   if(p){
    const label=element('div',span(p),'location');
    label.dataset.area=p.area;
-   td.append(label,element('div',p.type+' · '+(p.writable?'R/W':'R'),'meta'))
+   td.append(label,element('div',value(p,'type')+' · '+(p.source.missing.includes('writable')?'?':p.writable?'R/W':'R'),'meta'),
+    element('div',sourceLabel(p),'meta'))
   }else td.textContent='—';
   tr.append(td)
  }
@@ -102,6 +116,10 @@ function renderRow(row){
   details.append(line)
  }
  if(!row.fields.length)details.append(element('div',describe(row),'delta'));
+ for(const side of sides){
+  const missing=missingSettings(row[side]);
+  if(missing)details.append(element('div',word(side)+' · '+missing,'reuse'))
+ }
  if(row.reusedBy.length)details.append(element('div',reuse(row),'reuse'));
  const check=element('td',advice(row));check.dataset.label=word('suggest');
  tr.append(details,check);
@@ -110,6 +128,7 @@ function renderRow(row){
 function includes(row,key){
  if(key==='all')return true;
  if(key==='diff')return row.status!=='same';
+ if(key==='pending')return sides.some(s=>row[s]?.source.missing.length);
  if(key==='reused')return !!row.reusedBy.length;
  return row.status===key
 }
@@ -126,7 +145,8 @@ function filterTable(){
 function resetFilter(){filter='diff';$('find').value=''}
 for(const button of $('filters').children)button.onclick=()=>{filter=button.dataset.filter;filterTable()};
 $('find').oninput=filterTable;
-function update(){
+function update(preserve=false){
+ if(!preserve)resetRehearsal();
  result=null;
  $('rows').replaceChildren();$('results').hidden=true;$('download').disabled=true;
  const status=$('status');
@@ -134,6 +154,7 @@ function update(){
  for(const side of sides){
   const src=sources[side];
   $(side+'Source').classList.remove('invalid');
+  mappingPreview(side);
   $(side+'Name').textContent=src?.name||t('Choose a CSV','请选择 CSV 文件');
   $(side+'Meta').textContent=src?.sample?t('Sample','示例'):'';
  }
@@ -149,7 +170,7 @@ function update(){
    status.textContent=t('Import the '+word(missing)+' CSV to compare your files.','请导入'+word(missing)+' CSV 后比较。');
    return
   }
-  result=compareMaps(before.text,$('beforeBasis').value,after.text,$('afterBasis').value)
+  result=compareMaps(before.text,$('beforeBasis').value,after.text,$('afterBasis').value,{before:sourceOptions('before'),after:sourceOptions('after')})
  }catch(error){
   $(error.side+'Source').classList.add('invalid');
   status.className='warning';status.textContent=issue(error);return
@@ -164,11 +185,15 @@ function update(){
   button.replaceChildren(word(k),element('b',result.rows.filter(r=>includes(r,k)).length))
  }
  $('results').hidden=false;$('download').disabled=false;
- filterTable()
+ filterTable();renderRehearsal()
 }
 async function load(side,f){
  if(sources.before?.sample||sources.after?.sample){
-  for(const key of sides)sources[key]=null
+  for(const key of sides){
+   sources[key]=null;
+   if($(key+'Unit').value==='7'&&$(key+'Unit').dataset.sample)$(key+'Unit').value='';
+   delete $(key+'Unit').dataset.sample
+  }
  }
  const src={name:f.name.replace(/[\p{C}\p{Zl}\p{Zp}]/gu,' '),loading:true};
  sources[side]=src;
@@ -195,7 +220,10 @@ for(const side of sides){
 function example(){
  sources.before={name:'tank-r1.csv',text:sample,sample:true};
  sources.after={name:'tank-r2.csv',text:revision,sample:true};
- for(const s of sides)$(s+'Basis').value='zero';
+ for(const s of sides){
+  $(s+'Basis').value='zero';$(s+'Format').value='studio';$(s+'Unit').value='7';$(s+'Unit').dataset.sample='true';
+  $(s+'Options').open=false
+ }
  resetFilter();update()
 }
 $('example').onclick=example;
@@ -203,7 +231,8 @@ function checklist(){
  const rows=result.rows.filter(r=>r.status!=='same');
  const lines=[t('Modbus retest checklist','Modbus 复测清单')+(sources.before.sample?t(' · SAMPLE',' · 合成示例'):'')];
  for(const side of sides){
-  lines.push([word(side),sources[side].name,$(side+'Basis').selectedOptions[0].textContent,result[side+'Count']].join(' · '))
+  const source=result.sources[side];
+  lines.push([word(side),sources[side].name,source.format,t('Radix ','进制 ')+source.radix,$(side+'Basis').selectedOptions[0].textContent,result[side+'Count']].join(' · '))
  }
  lines.push(t('Zero-based offsets. Suggested checks only. No tests were run.','地址从 0 开始。以下为复测建议，尚未执行测试。'));
  lines.push([word('diff'),rows.length,word('same'),result.rows.length-rows.length].join(' · '));
@@ -211,7 +240,7 @@ function checklist(){
   lines.push('','[ ] '+word(row.status)+' · '+row.name);
   for(const side of sides){
    const p=row[side];
-   if(p)lines.push('    '+[word(side),p.name,span(p),summary(p),p.hex].join(' · '))
+   if(p)lines.push('    '+[word(side),p.name,span(p),summary(p),p.hex,sourceLabel(p),missingSettings(p)].filter(Boolean).join(' · '))
   }
   for(const key of row.fields)lines.push('    '+word(key)+'  '+value(row.before,key)+' → '+value(row.after,key));
   if(row.reusedBy.length)lines.push('    ! '+reuse(row));
@@ -236,6 +265,5 @@ function translate(){
 }
 $('language').onclick=()=>{
  lang=lang==='zh'?'en':'zh';try{localStorage.setItem('opc-language',lang)}catch{}
- translate();update()
+ translate();update(true)
 };
-translate();example();

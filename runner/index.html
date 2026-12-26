@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Offline vector runner · OPC Lab</title>
+<meta name="description" content="Check Modbus map revisions, replay synthetic reads and scope an independent engineering review. Your files stay in your browser.">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="../bench.css">
+<script defer src="../bench.js"></script></head><body>
+<header class="mast"><div class="wrap"><a class="brand" href="../index.html"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#c0f697"/><path d="M4 17h6l3-8 5 15 3-9h7" stroke="#0b2132" stroke-width="2.5" stroke-linejoin="round"/></svg>OPC Lab</a>
+<nav><a class="" href="../index.html#work"><span data-zh="服务">Services</span></a><a class="" href="../index.html#experiments"><span data-zh="工具">Tools</span></a><a class="" href="../runner/index.html"><span data-zh="离线复测">Offline runner</span></a><button id="language" type="button">中文</button><a class="btn border" href="../review/index.html"><span data-zh="申请评估 ↗">Request a review ↗</span></a></nav>
+</div></header>
+<main>
+<div class="wide wrap">
+<div class="kicker"><span data-zh="Register Bench   /   Python 3.10+">Register Bench   /   Python 3.10+</span></div>
+<h1><span data-zh="离线读取模拟">Offline read simulation</span></h1>
+<p><span data-zh="用独立 Python 实现复算点表结果。脚本依据初值构建寄存器，再在内存中解码读取结果。无需网络、硬件或其他依赖。">Cross-check a map comparison with a separate Python implementation. It builds register words from initial values and decodes the requested reads in memory. No network, hardware or dependencies beyond Python.</span></p>
+<div class="group"><a class="btn" download href="../sample/register-bench-kit.zip"><span data-zh="下载示例包 ↓">Download example kit ↓</span></a><a class="btn" download href="retest.py"><span data-zh="下载 retest.py ↓">Download retest.py ↓</span></a><a class="btn border" href="../registers/compare/index.html"><span data-zh="比较点表 →">Compare maps →</span></a></div>
+<p><small>register-bench-kit.zip · SHA-256 &nbsp; <code>5d4587f18103531c16894de0e209ca346d4cfa0eeebf9199e00d1ccbbc96240a</code></small></p><p><small>retest.py · SHA-256 &nbsp; <code>1e5dc6405074fd25fd88dc8c8d92be4d363f938f167191eb4916c8731d21871d</code></small></p>
+<details><summary><span data-zh="查看 Python 源码">Inspect the Python source</span></summary><pre id="runnerSource" dir="ltr">&quot;&quot;&quot;Offline cross-check for Register Bench vector plans. Standard library, Python 3.10+.
+
+This runs an in-memory read model, never a PLC or physical serial port. No files
+are sent. Keep output private. Review it against the exact original map pair.
+&quot;&quot;&quot;
+import argparse
+from datetime import datetime, timezone
+import json
+import math
+from pathlib import Path
+import struct
+
+FORMATS = {&quot;int16&quot;: &quot;h&quot;, &quot;uint16&quot;: &quot;H&quot;, &quot;int32&quot;: &quot;i&quot;, &quot;uint32&quot;: &quot;I&quot;, &quot;float32&quot;: &quot;f&quot;, &quot;bool&quot;: &quot;B&quot;}
+READ = {&quot;coil&quot;: 1, &quot;discrete&quot;: 2, &quot;holding&quot;: 3, &quot;input&quot;: 4}
+MAX_BYTES = 12 * 1024 * 1024
+
+def require(test, message):
+    if not test:
+        raise ValueError(message)
+
+def number(x):
+    require(type(x) in (int, float) and math.isfinite(x), &quot;Expected a finite number&quot;)
+    return x
+
+def layout(tag):
+    kind, order = tag[&quot;type&quot;], tag[&quot;order&quot;]
+    bit = kind == &quot;bool&quot;
+    require((READ[tag[&quot;area&quot;]] &lt; 3) == bit, &quot;Area and type disagree&quot;)
+    fmt = &quot;&gt;&quot; + FORMATS[kind]
+    size = struct.calcsize(fmt)
+    orders = {1: (&quot;AB&quot;,), 2: (&quot;AB&quot;, &quot;BA&quot;), 4: (&quot;ABCD&quot;, &quot;BADC&quot;, &quot;CDAB&quot;, &quot;DCBA&quot;)}
+    require(order in orders[size] and tag[&quot;width&quot;] == (size + 1)//2, &quot;Invalid layout&quot;)
+    scale = number(tag[&quot;scale&quot;])
+    require(1e-12 &lt;= scale &lt;= 1e12 and (not bit or scale == 1), &quot;Invalid scale&quot;)
+    return fmt, [ord(x)-65 for x in order[:size]], scale
+
+def encode(tag):
+    fmt, order, scale = layout(tag)
+    x = number(tag[&quot;initial&quot;]) / scale
+    if tag[&quot;type&quot;] == &quot;float32&quot; and x == 0 and str(tag[&quot;source&quot;][&quot;raw&quot;][&quot;initial&quot;]).strip().startswith(&quot;-&quot;):
+        x = -0.0
+    if tag[&quot;type&quot;] != &quot;float32&quot;:
+        require(abs(round(x)-x) &lt;= 2*math.ulp(x), &quot;Fractional integer&quot;)
+        x = round(x)
+    if tag[&quot;type&quot;] == &quot;bool&quot;:
+        require(x in (0, 1), &quot;Invalid bit&quot;)
+    raw = struct.pack(fmt, x)
+    require(x == 0 or struct.unpack(fmt, raw)[0] != 0, &quot;Value underflow&quot;)
+    data = bytes(raw[i] for i in order)
+    return [data[i:i+2] for i in range(0, len(data), 2)]
+
+def image(points, side):
+    cells = {}
+    for row in points:
+        tag = row[side]
+        if tag is None or tag.get(&quot;hex&quot;) is None:
+            continue
+        require(not tag[&quot;source&quot;][&quot;missing&quot;] and &quot;initial&quot; not in tag[&quot;source&quot;][&quot;inferred&quot;],
+                &quot;Map contains unresolved inputs&quot;)
+        start = tag[&quot;address&quot;]
+        require(type(start) is int and 0 &lt;= start &lt; 65536, &quot;Invalid map address&quot;)
+        for i, word in enumerate(encode(tag)):
+            key = tag[&quot;unitId&quot;], tag[&quot;area&quot;], start+i
+            require(key not in cells and start+i &lt; 65536, &quot;Overlapping or out-of-range address&quot;)
+            cells[key] = word
+    return cells
+
+def replay(plan):
+    require(plan[&quot;schema&quot;] == &quot;modbus-retest/v1&quot;, &quot;Use a new vector export&quot;)
+    require(0 &lt; len(plan[&quot;points&quot;]) &lt;= 1024 and 0 &lt; len(plan[&quot;vectors&quot;]) &lt;= 4096,
+            &quot;No runnable vectors or plan too large&quot;)
+    maps = {side: image(plan[&quot;points&quot;], side) for side in (&quot;before&quot;,&quot;after&quot;)}
+    seen = set()
+    for v in plan[&quot;vectors&quot;]:
+        require(v[&quot;observed&quot;] is None and v[&quot;id&quot;] not in seen, &quot;Use an unfilled plan with unique IDs&quot;)
+        seen.add(v[&quot;id&quot;])
+        fmt, order, scale = layout(v)
+        require(v[&quot;fc&quot;] == READ[v[&quot;area&quot;]], &quot;Only matching read functions are supported&quot;)
+        start = v[&quot;offset&quot;]
+        require(type(start) is int and 0 &lt;= start &lt; 65536, &quot;Invalid read address&quot;)
+        bank = maps[v[&quot;map&quot;]]
+        chunks = [bank[v[&quot;unitId&quot;], v[&quot;area&quot;], start+i] for i in range(v[&quot;width&quot;])]
+        wire = b&quot;&quot;.join(chunks)
+        raw = bytes(wire[order.index(i)] for i in range(len(order)))
+        value = number(struct.unpack(fmt, raw)[0] * scale)
+        v[&quot;observed&quot;] = {&quot;client&quot;: &quot;Register Bench Python / in-memory simulation v1&quot;,
+                         &quot;at&quot;: datetime.now(timezone.utc).isoformat(timespec=&quot;milliseconds&quot;),
+                         &quot;words&quot;: [word.hex().upper() for word in chunks], &quot;value&quot;: value}
+    return plan
+
+def unique(pairs):
+    result = dict(pairs)
+    require(len(result) == len(pairs), &quot;Duplicate key in input&quot;)
+    return result
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(&quot;plan&quot;, type=Path)
+    parser.add_argument(&quot;output&quot;, type=Path)
+    args = parser.parse_args()
+    try:
+        with args.plan.open(&quot;rb&quot;) as src:
+            data = src.read(MAX_BYTES+1)
+        require(len(data)&lt;=MAX_BYTES, &quot;File exceeds 12 MiB&quot;)
+        result = replay(json.loads(data.decode(&quot;utf-8-sig&quot;), object_pairs_hook=unique))
+        payload = json.dumps(result, ensure_ascii=False, allow_nan=False, separators=(&quot;,&quot;,&quot;:&quot;)).encode()
+        require(len(payload)&lt;=MAX_BYTES, &quot;Result exceeds 12 MiB&quot;)
+        with args.output.open(&quot;xb&quot;) as dest:
+            dest.write(payload)
+        print(len(result[&quot;vectors&quot;]), &quot;simulated reads. Import the result into Compare maps for review.&quot;)
+    except FileExistsError:
+        parser.error(&quot;Output already exists. Choose another filename.&quot;)
+    except (ValueError, OSError, TypeError, LookupError, struct.error, OverflowError, AttributeError, RecursionError):
+        parser.error(&quot;Could not simulate. Check the unfilled plan, map fields and file paths.&quot;)
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</pre></details>
+<h2><span data-zh="运行样例">Run the example</span></h2>
+<p><span data-zh="使用示例包时请解压并打开 index.html，按 README.txt 操作。加载示例可恢复原始比较。导入任一 CSV 后都需要重新导出并复算。">Using the kit? Extract the folder, open index.html and follow README.txt. Choose Load sample to restore the original comparison. If you import either CSV, export a new plan and rerun it.</span></p>
+<ol><li><span data-zh="打开点表比较，保留默认示例，点击导出向量。将 modbus-vectors.json 与 retest.py 放在同一目录。">Open Compare maps and leave the sample loaded. Click Export vectors. Place modbus-vectors.json and retest.py together.</span></li>
+<li><span data-zh="进入此目录执行下列命令。Windows 使用 py -3。每次运行更换输出文件名。">In that directory run the command below. On Windows use py -3 instead of python3. Use a new output name for each run.</span></li></ol>
+<pre>python3 -I retest.py modbus-vectors.json observed.json</pre>
+<ol start="3"><li><span data-zh="将 observed.json 导入同一份比较，核对旧配置与修正后的结果，再导出复核报告。点表变化后请重新导出向量。">Import observed.json into the same comparison. Inspect the stale and corrected reads, then export the review. If the maps changed, start with a fresh export.</span></li></ol>
+<div class="inset"><p><span data-zh="与预测一致也可能复现错误读数，仍须检查目标值。模拟结果不能证明设备兼容，请妥善保管输入和输出。">A matching prediction can reproduce a wrong reading. Compare the decoded value with the target as well. Simulated observations cannot establish device compatibility. Keep the plan and output private.</span></p></div>
+<h2><span data-zh="需要客户端测试？">Need a client test?</span></h2>
+<p><span data-zh="离线台架服务包含本地 TCP 模拟器、脚本写入、读回及故障恢复核对。确认客户端收包与超时时长还需客户端日志。">An offline bench setup adds a local TCP simulator, scripted writes, readback and fault recovery checks. Client logs are required to confirm actual receipt and timeout duration.</span></p>
+<div class="group"><a class="btn border" href="../registers/replay/index.html"><span data-zh="查看测试回放">Watch a recorded test</span></a><a class="btn" href="../review/index.html?service=bench"><span data-zh="评估台架服务 →">Scope a bench test →</span></a></div></div></main>
+<footer><div class="wrap"><b>One-Person Company Lab</b><a href="../index.html#experiments"><span data-zh="工程工具与研究">Engineering tools &amp; research</span></a><a href="../review/index.html#privacy"><span data-zh="数据处理">Data handling</span></a></div></footer>
+</body></html>

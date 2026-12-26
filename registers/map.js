@@ -18,19 +18,19 @@ function nameKey(name){
  // and expand both ß and ẞ to SS for Register Bench's caseless comparison.
  return Array.from(name,c=>c==='ı'?c:c.toLowerCase().toUpperCase()).join('')
 }
-function csv(input){
+function csv(input,maxColumns=fields.length){
  requireTrue(new TextEncoder().encode(input).length<1000001,'CSV exceeds 1 MB');
  input=input.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
- const res=[];let row=[],value='',quoted=false,closed=false,line=1,start=0;
+ const res=[];let row=[],value='',quoted=false,closed=false,line=1,start=0,rowStart=1;
  for(let i=0;i<=input.length;i++){
   const a=input[i]??'\n';
   if(quoted){if(a==='"'){if(input[i+1]==='"'){value+='"';i++}else{quoted=false;closed=true}}else{value+=a;if(a==='\n')line++}continue}
   if(a===','||a==='\n'){
    row.push(value.trim());value='';closed=false;
-   requireTrue(row.length<=fields.length,'Row '+line+' · More than nine columns');
+   requireTrue(row.length<=maxColumns,'Row '+line+' · '+(maxColumns===9?'More than nine columns':'More than 32 columns'));
    if(a==='\n'){
-    if(i!==start||!res.length)res.push({row,line});
-    row=[];start=i+1;line++
+    if(i!==start||!res.length)res.push({row,line:rowStart});
+    row=[];start=i+1;line++;rowStart=line
    }
   }else if(a==='"'&&!value&&!closed)quoted=true;
   else{requireTrue(!closed&&a!=='"','Row '+line+' · Malformed quoted field');value+=a}
@@ -57,6 +57,13 @@ function integer(x,min,max){
  requireTrue(Number.isInteger(val),'Expected an integer');
  return val
 }
+function ulp(value){
+ // Math.log2 can round a number just below a power of two up to its exponent.
+ const bits=new DataView(new ArrayBuffer(8));
+ bits.setFloat64(0,value);
+ const exponent=(bits.getUint16(0)>>>4)&0x7ff;
+ return exponent===0?Number.MIN_VALUE:2**(exponent-1023-52)
+}
 const areas=new Map([['coil',0],['discrete',1],['input',3],['holding',4]]);
 const limits={bool:[0,1],uint16:[0,65535],int16:[-32768,32767],uint32:[0,4294967295],int32:[-2147483648,2147483647],float32:[-Infinity,Infinity]};
 function point(r,basis){
@@ -76,7 +83,7 @@ function point(r,basis){
  requireTrue((writable&&rw)||['false','0','no'].includes(str),'Invalid writable setting');
  let value=initial/scale;
  if(bit)requireTrue(value===0||value===1,'Bits must be zero or one');
- if(type!=='float32'){requireTrue((initial===0||Math.round(value)!==0)&&Math.abs(Math.round(value)-value)<=2*2**(Math.floor(Math.log2(Math.abs(value)))-52),'Initial value is not a multiple of scale');value=Math.round(value)}
+ if(type!=='float32'){requireTrue((initial===0||Math.round(value)!==0)&&Math.abs(Math.round(value)-value)<=2*ulp(value),'Initial value is not a multiple of scale');value=Math.round(value)}
  const [low,high]=limits[type];requireTrue(value>=low&&value<=high,'Initial value exceeds '+type);
  let v=new DataView(new ArrayBuffer(4));
  if(type==='float32'){v.setFloat32(0,value);requireTrue(Math.abs(Math.fround(value)*scale)<=1e36,'Float outside supported engineering range');requireTrue(Math.fround(value)!==0||initial===0,'Float underflow')}

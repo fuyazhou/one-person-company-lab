@@ -1,10 +1,22 @@
 # One-Person Company Lab
 
-A collection of independent, free, browser-based educational experiments. No account, external scripts, cookies or analytics are required by the tools. GitHub hosts the pages and may log requests. Do not put private data in URLs.
+[Open the lab](https://fuyazhou.github.io/one-person-company-lab/) · [Sample report](sample/index.html) · [Offline example kit](sample/register-bench-kit.zip)
 
-- **Modbus register map** validates an editable table or local CSV, shows scaled raw words and exports zero-based offsets. [Compare revisions](registers/compare/index.html) to flag changes by signal name, catch reused addresses and download a retest checklist. Both files stay in the browser. It cannot connect to a controller. [Replay a synthetic setpoint check](registers/replay/index.html) to compare an absent client with a recorded write and readback.
-- **Loaded RC designer** computes corner extrema for a passive divider and a first-order filter using ideal equations. Component values do not guarantee physical performance.
-- **Production yield analyzer** explores first tests, retests and unresolved records using local data.
-- **Genesis** runs a seeded fictional economy on the client. English by default with an optional Chinese interface. Saves remain in this browser. Results depend on the specific programmed rules.
+## Register Bench
 
-Serve this folder locally with a static HTTP server or open the GitHub Pages project. No bundler, server runtime or secrets are needed.
+1. [Check a register map](registers/index.html) in the editable grid, inspect raw words and export zero-based offsets.
+2. [Compare revisions](registers/compare/index.html) to find changes by name and reused addresses. Confirm conventions, units, mapping and initial values before exporting read vectors. Unresolved rows need manual review.
+3. [Run the Python cross-check](runner/index.html) and import its result into the original comparison. Check both the engineering target and the complete signal layout. A stale client can reproduce a predicted value while reading the wrong point.
+4. [Inspect a recorded setpoint test](registers/replay/index.html). These exercises use synthetic data. They cannot certify a controller or confirm what your HMI displayed.
+
+## Other tools
+
+- [Production tests](yield/index.html#compare) reconciles two exports from the same batch and route by serial, step and attempt. Check held records before interpreting yields.
+- [Passive circuit designer](circuits/index.html) computes corner extrema under ideal assumptions and exports a SPICE deck for local verification.
+- [Genesis](town/pair.html) compares two rule-based fictional economies with paired seeds. Results depend on the programmed assumptions.
+
+## Independent review
+
+[Prepare a brief](review/index.html) for a scoped pilot. Listed USD prices are indicative. Agree scope, fee, acceptance checks and delivery in writing. No order or payment is taken online. Never post project data, contact information or files to a public issue.
+
+Serve this directory with a static web server. The tools use local browser processing and require no account. English opens by default. Language preferences and saved towns may persist locally. GitHub Pages may log requests. Keep private data out of URLs.

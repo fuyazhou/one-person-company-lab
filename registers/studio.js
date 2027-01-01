@@ -36,7 +36,8 @@ const issueWords={
  'Offset out of range':'地址超出范围','Unclosed quote or missing point rows':'引号未闭合或缺少信号行',
  'CSV exceeds 1 MB':'文件超过 1 MB','More than 512 points':'最多 512 个信号','Number underflow':'数字过小，无法表示',
  'Float underflow':'浮点下溢','Float outside supported engineering range':'浮点值超出工程范围',
- 'Decimal precision exceeds integer resolution':'小数精度超出可表示范围'
+ 'Decimal precision exceeds integer resolution':'小数精度超出可表示范围',
+ 'Decimal precision exceeds supported resolution':'数值无法无损保存，请核对有效位数'
 };
 function tr(msg){return lang==='zh'?(issueWords[msg]||msg.replace(/^Row (\d+) · /,'第 $1 行 · ').replace('Malformed quoted field','引号格式错误').replace('More than nine columns','超过九列').replace('Initial value exceeds ','初始值超出范围 ').replace('Overlap at ','地址冲突 ').replace(' with ','，已占用信号 ').replace('Number must be in ','数值范围 ')):msg}
 function translate(){
@@ -77,6 +78,7 @@ function serialize(){
  lines=records.map((_,i)=>i+2);rawDirty=false;
 }
 function stopExport(){
+ if($('proofDialog')?.open)$('proofDialog').close();
  checked=null;$('json').disabled=$('download').disabled=$('exportBtn').disabled=true;
  $('exports').hidden=true;$('exportBtn').setAttribute('aria-expanded','false');$('rows').replaceChildren()
 }
@@ -311,15 +313,6 @@ $('add').onclick=()=>{
  records.push({name:'Signal '+n,area:'holding',address:String(a),type:'uint16',order:'AB',scale:'1',unit:'',initial:'0',writable:'true'});
  serialize();render();const el=$('grid').lastElementChild.querySelector('input');el.focus();el.select()
 };
-// Compare nonzero decimal values without expanding exponents or rounding digits.
-function decimalKey(token){
- const [mantissa,exponent='0']=token.split(/[eE]/);
- const [whole,fraction='']=mantissa.replace(/^-/,'').split('.');
- const digits=(whole+fraction).replace(/^0+/,'');
- let end=digits.length;
- while(end&&digits[end-1]==='0')end--;
- return (token.startsWith('-')?'-':'')+digits.slice(0,end)+'e'+(Number(exponent)-fraction.length+digits.length-end)
-}
 // JSON.parse checks syntax, but discards duplicate keys and rounds numbers.
 // Check the original tokens before accepting any values from the parsed map.
 function projectJSON(text){
@@ -335,10 +328,7 @@ function projectJSON(text){
    const key=JSON.parse(token.slice(0,-1)),keys=stack.at(-1);
    requireTrue(!keys.has(key),'Duplicate JSON property');keys.add(key)
   }else if(token[0]!=='"'){
-   const value=number(token);
-   if(Number.isInteger(value)&&!Number.isSafeInteger(value)){
-    requireTrue(decimalKey(token)===decimalKey(JSON.stringify(value)),'Decimal precision exceeds integer resolution')
-   }
+   number(token);
   }
  }
  return obj

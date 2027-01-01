@@ -38,18 +38,22 @@ function csv(input,maxColumns=fields.length){
  }
  requireTrue(!quoted&&res.length>=2,'Unclosed quote or missing point rows');return res
 }
+// Compare nonzero decimal values without expanding exponents or rounding digits.
+function mapDecimalKey(token){
+ const [mantissa,exponent='0']=token.split(/[eE]/);
+ const [whole,fraction='']=mantissa.replace(/^[+-]/,'').split('.');
+ const digits=(whole+fraction).replace(/^0+/,'');
+ let end=digits.length;
+ while(end&&digits[end-1]==='0')end--;
+ return (token.startsWith('-')?'-':'')+digits.slice(0,end)+'e'+(Number(exponent)-fraction.length+digits.length-end)
+}
 function number(x,min=-1e36,max=1e36){
  const val=Number(x);
  requireTrue(/^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?$/.test(x)&&Number.isFinite(val)&&val>=min&&val<=max,'Number must be in '+min+' … '+max);
  const [coefficient,exponent='0']=x.split(/[eE]/);
  requireTrue(val!==0||!/[1-9]/.test(coefficient),'Number underflow');
- // Do not silently turn a fractional input like 1.0000000000000001 into 1.
- if(val!==0&&Number.isInteger(val)){
-  const places=(coefficient.split('.')[1]||'').length,digits=coefficient.replace('.','');
-  let zeros=0;
-  while(digits[digits.length-1-zeros]==='0')zeros++;
-  requireTrue(Number(exponent)+zeros>=places,'Decimal precision exceeds integer resolution')
- }
+ // Compare the source literal before converting a CSV or JSON into a project.
+ if(val!==0)requireTrue(mapDecimalKey(x)===mapDecimalKey(String(val)),'Decimal precision exceeds supported resolution');
  return val
 }
 function integer(x,min,max){

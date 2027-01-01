@@ -5,7 +5,7 @@
 <title>Request an engineering review · Register Bench</title>
 <meta name="description" content="Check Modbus map revisions, replay synthetic reads and scope an independent engineering review. Your files stay in your browser.">
 <link rel="icon" type="image/svg+xml" href="../map-review/mark.svg"><link rel="stylesheet" href="../bench.css?v=7">
-<script defer src="../bench.js"></script><link rel="stylesheet" href="desk.css"><script defer src="desk.js"></script><script defer src="intake.js?v=5"></script></head><body>
+<script defer src="../bench.js"></script><link rel="stylesheet" href="desk.css"><script defer src="desk.js?v=2"></script><script defer src="intake.js?v=6"></script></head><body>
 <header class="mast"><div class="wrap"><a class="brand" href="../index.html"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#c0f697"/><path d="M4 17h6l3-8 5 15 3-9h7" stroke="#0b2132" stroke-width="2.5" stroke-linejoin="round"/></svg>Register Bench</a>
 <nav aria-label="Products">
 <a href="../device-library/index.html" data-zh="设备库">Device Library</a>
@@ -25,12 +25,12 @@
 <option value="general" data-zh="先确定适合的核对方式">Help me choose a review</option>
 <optgroup label="Engineering Desk">
 <option value="map" data-zh="单版点表检查">Register map check</option>
-<option value="profile" data-zh="设备手册与点表核对">Device profile</option>
+<option value="profile" data-zh="设备资料 · 点表与解码示例">Device profile · Reviewed map</option>
 <option value="suite" data-zh="RTU 回归测试">RTU regression suite</option>
 <option value="fleet" data-zh="多型号对比">Fleet comparison</option>
 <option value="custom" data-zh="定制可行性评估">Custom feasibility review</option>
 </optgroup>
-<option value="modbus" data-zh="双版本点表核对">Two-map review</option><option value="bench" data-zh="离线仿真台配置">Offline bench setup</option><option value="device" data-zh="只读电表配置核对">Read-only meter profile review</option><option value="yield" data-zh="产测日志核对">Test log review</option><option value="analog" data-zh="电路设计检查">Circuit design check</option></select>
+<option value="modbus" data-zh="双版本点表核对">Two-map review</option><option value="bench" data-zh="离线仿真台配置">Offline bench setup</option><option value="device" data-zh="只读电表 · 离线回放项目">Meter profile · Replay project</option><option value="yield" data-zh="产测日志核对">Test log review</option><option value="analog" data-zh="电路设计检查">Circuit design check</option></select>
 <div id="deskFields" hidden>
 <p id="deskPurpose"></p>
 <div id="deskDetails">
@@ -61,6 +61,7 @@
 </div></div>
 <div id="legacyFields">
 <div id="meterField" hidden>
+<p data-zh="用 Register Bench 项目、CSV 点表和英文指南，离线回放正常与异常读数。限一种电表型号和一种配置，最多五个只读点。">Replay normal and fault cases offline with a Register Bench project, CSV map and English guide. One meter model and configuration · Up to 5 read-only points.</p>
 <label for="meter"><span data-zh="电表型号">Meter model</span></label>
 <select id="meter">
 <option value="" data-zh="待确认">To be confirmed</option>

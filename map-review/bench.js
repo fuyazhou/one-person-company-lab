@@ -50,22 +50,37 @@ function check() {
     verdict.append(detail);
   }
 }
-function loadPair(revised, separate) {
-  for (const id of ['A','B']) {
-    const first = id === 'A';
-    byId('table' + id).value = !first && separate ? 'FC03' : 'FC04';
-    byId('offset' + id).value = first || separate ? '0' : revised ? '2' : '1';
-    byId('type' + id).value = first ? 'float32' : 'uint16';
-    byId('order' + id).value = first ? 'ABCD' : 'AB';
-    byId('ref' + id).value = first ? '30001' : separate ? '40001' : revised ? '30003' : '30002';
+// These pairs are checked against both CSVs in exercise.zip by the release tests.
+const voltage = ['Line voltage','FC04','0','float32','ABCD','30001'];
+const pairs = {
+  loadConflict: ['R1','2–3',voltage,['Frequency','FC04','1','uint16','AB','30002']],
+  loadRevised: ['R2','2–3',voltage,['Frequency','FC04','2','uint16','AB','30003']],
+  differentTable: ['R1','2 and 4',voltage,['Run hours','FC03','0','uint32','CDAB','40001']],
+  loadWarnings: ['R1','5–6',['Case temperature','FC04','3','int16','AB','30005'],['Load current','FC04','4','float32','AB','30005']],
+  fixWarnings: ['R2','5–6',['Case temperature','FC04','3','int16','AB','30004'],['Load current','FC04','4','float32','ABCD','30005']]
+};
+function syncPair() {
+  const fields = ['table','offset','type','order','ref'];
+  const matches = (id, row) => fields.every((key,i) => byId(key + id).value === row[i+1]);
+  let caption = 'Custom pair · Only the two points below are checked.';
+  for (const [button,[revision,rows,a,b]] of Object.entries(pairs)) {
+    const selected = matches('A',a) && matches('B',b);
+    byId(button).setAttribute('aria-pressed',String(selected));
+    if (selected) caption = 'Demo-M5 ' + revision + ' · CSV rows ' + rows + ' · A = ' + a[0] + ' · B = ' + b[0];
   }
+  byId('sourceRows').textContent = caption;
   check();
 }
-byId('loadConflict').onclick = () => loadPair(false,false);
-byId('loadRevised').onclick = () => loadPair(true,false);
-byId('differentTable').onclick = () => loadPair(false,true);
-byId('pair').addEventListener('input',check);
-byId('pair').addEventListener('change',check);
-window.addEventListener('pageshow',check);
-check();
+for (const [button,[,,a,b]] of Object.entries(pairs)) {
+  byId(button).onclick = () => {
+    for (const [id,row] of [['A',a],['B',b]]) {
+      ['table','offset','type','order','ref'].forEach((key,i) => { byId(key + id).value = row[i+1]; });
+    }
+    syncPair();
+  };
+}
+byId('pair').addEventListener('input',syncPair);
+byId('pair').addEventListener('change',syncPair);
+window.addEventListener('pageshow',syncPair);
+syncPair();
 byId('pair').hidden = byId('presets').hidden = false;

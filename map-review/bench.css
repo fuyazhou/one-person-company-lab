@@ -129,3 +129,12 @@ legend{font-size:19px;font-weight:650;padding:0 9px}
 #verdict:empty{display:none}
 #verdict p{margin-top:5px}
 @media(max-width:760px){#pair{grid-template-columns:1fr}#pair fieldset{padding:14px;gap:12px}#worksheet .actions{gap:8px}#worksheet button{font-size:14px;padding:7px 10px}}
+
+#presets .actions{gap:9px}
+#presets button[aria-pressed=true]{color:white;background:var(--teal);border-color:var(--teal)}
+#sourceRows{margin-top:14px;font-size:15px}
+#feedback{display:grid;grid-template-columns:1fr 1fr;gap:24px 7%;border-top:1px solid var(--line);margin-top:22px;padding-top:30px}
+#feedback h3{line-height:1.2}
+#feedback p{margin:10px 0}
+#feedback a{display:inline-block;padding:5px 0}
+@media(max-width:760px){#feedback{grid-template-columns:1fr}}

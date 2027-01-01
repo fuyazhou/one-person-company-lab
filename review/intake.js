@@ -17,7 +17,7 @@ const details={
   scope:['One unit and one map, up to 20 holding-register words. A local simulator, three scripted scenarios and an evidence review.','一个单元、一版点表，最多 20 个保持寄存器字。交付本机模拟器、三个脚本场景和证据复核。']
  },
  device:{
-  name:'Read-only meter profile review',
+  name:'Read-only meter replay project',
   volume:['Read-only measurements','只读测量点数',['One to five','1 至 5 个'],['More than five','超过 5 个']],
   basis:['Meter and wiring','电表与接线',['One model and one configuration','一种型号和一种配置'],['Multiple models or configurations','多种型号或配置']],
   priority:[['Check byte and word order','核对字节序和字序'],['Verify scaling and units','核对比例和单位'],['Detect invalid readings','识别无效读数']],
@@ -84,7 +84,7 @@ const handoffs={
   second:['Compare expected and observed responses for three scenarios and identify missing evidence.','对比三个场景的预期与实际响应，指出缺失证据。']
  },
  device:{
-  free:['Check sample frames or run the built-in fault cases. A custom profile follows your manual revision and wiring.','核对示例帧或运行内置故障用例。定制配置依据你的手册版本与接线。'],
+  free:['Check sample frames or run the built-in fault cases. A custom replay project follows your manual revision and wiring.','核对示例帧或运行内置故障用例。定制回放项目依据你的手册版本与接线。'],
   delivery:[['Replay project and CSV map','回放项目与 CSV 点表'],['Point-by-point evidence guide','逐点验收指南']],
   acceptZh:'离线复现正常与拒绝用例，逐点对照原始字、单位与结果。',
   second:['Trace each point to a manual reference, zero-based offset, scaling and invalid-value rule. Mark unknowns.','逐点核对手册依据、从零编址的偏移、比例与无效值规则，标明未知项。']
@@ -181,7 +181,7 @@ function update(){
   multiple?['Start with one model and one configuration. Additional profiles need a separate scope.','请先选择一种型号和一种配置。其他配置需另行约定范围。','Could we start with one model and one configuration?']:
   oversized?['The selected volume exceeds this pilot. Choose a smaller subset or request a separate estimate.','所选规模超出试单上限。可先选取一个子集，或单独询价。','Could we start with a subset or get a separate estimate?']:null;
  const title=document.createElement('h3');
- title.textContent=blocked?choice('Outside standard scope','超出标准范围'):uncertain?choice('Scope check needed','需确认范围'):price||choice('Offline profile review','离线配置核对');
+ title.textContent=blocked?choice('Outside standard scope','超出标准范围'):uncertain?choice('Scope check needed','需确认范围'):price||choice('Offline meter replay project','电表离线回放项目');
  el('summary').replaceChildren(title);
  el('summary').classList.toggle('attention',Boolean(reason));
  for(const line of [reason&&choice(...reason),!blocked&&((uncertain&&!oversized&&price?price+' · ':'')+scope),!blocked&&choice(...guide.need)]){
@@ -194,7 +194,7 @@ function update(){
  if(models.includes(meter))example.href+='?meter='+meter;
  example.textContent=single?choice('See a single-map example ↗','查看单版点表示例 ↗'):choice(...guide.example.slice(1));
  const brief=['Hello Register Bench team,','',blocked?'Could you suggest a feasible offline alternative to the '+s.name.toLowerCase()+'?':
-  missing?'My meter is missing from the Device Library. Could you assess whether an offline profile is feasible?':
+  missing?'My meter is missing from the Device Library. Could you assess whether an offline meter replay project is feasible?':
   'I would like to discuss '+(kind==='bench'?'an ':'a ')+s.name.toLowerCase()+'.','',
   ...(kind==='yield'?['I will retain any private lookup key locally. Please confirm the exchange method before data transfer.','']:[]),
   ...(kind==='device'?['Meter: '+(missing?'Unlisted model':meter?el('meter').selectedOptions[0].textContent:'To be confirmed')]:[]),

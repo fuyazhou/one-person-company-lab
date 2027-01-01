@@ -56,13 +56,26 @@
 <div class="eyebrow">Local worksheet &nbsp; / &nbsp; FC03 &amp; FC04</div>
 <h2>Do these points overlap?</h2>
 <p class="intro">Enter decimal offsets from 0 to 65535. Each 16-bit value takes one register. A 32-bit value takes two. This worksheet checks a single device and revision.</p>
-<div class="actions" hidden id="presets"><button id="loadConflict" type="button">Original pair</button><button id="loadRevised" type="button">Revised pair</button><button type="button" id="differentTable">Different tables</button></div>
+<div hidden id="presets">
+<div class="actions" role="group" aria-label="Load two rows from the sample CSV">
+<button id="loadConflict" type="button">Original pair</button><button id="loadRevised" type="button">Revised pair</button><button type="button" id="differentTable">Different tables</button>
+<button id="loadWarnings" type="button">Reference &amp; byte order</button><button id="fixWarnings" type="button">Revised fields</button>
+</div>
+<p id="sourceRows"></p></div>
 <div id="pair" hidden><fieldset><legend>Point A</legend><label>Table<select id="tableA"><option>FC03</option><option selected>FC04</option></select></label><label>Offset<input inputmode="numeric" maxlength="6" id="offsetA" value="0"></label><label>Type<select id="typeA"><option>uint16</option><option>int16</option><option>uint32</option><option>int32</option><option selected>float32</option></select></label><label>Order<select id="orderA"><option>AB</option><option>BA</option><option selected>ABCD</option><option>CDAB</option><option>BADC</option><option>DCBA</option></select></label><label>Reference (optional)<input inputmode="numeric" maxlength="6" placeholder="Blank if unknown" id="refA" value="30001"></label></fieldset><fieldset><legend>Point B</legend><label>Table<select id="tableB"><option>FC03</option><option selected>FC04</option></select></label><label>Offset<input inputmode="numeric" maxlength="6" id="offsetB" value="1"></label><label>Type<select id="typeB"><option selected>uint16</option><option>int16</option><option>uint32</option><option>int32</option><option>float32</option></select></label><label>Order<select id="orderB"><option selected>AB</option><option>BA</option><option>ABCD</option><option>CDAB</option><option>BADC</option><option>DCBA</option></select></label><label>Reference (optional)<input inputmode="numeric" maxlength="6" placeholder="Blank if unknown" id="refB" value="30002"></label></fieldset></div>
 <div id="verdict" role="status" aria-live="polite"></div>
 <noscript>Enable JavaScript for the worksheet. The example, PDF and downloads remain available.</noscript>
 <details><summary>What is checked?</summary>
 <p>Under the convention used here, 40001 is FC03 offset 0 and 30001 is FC04 offset 0. A five-digit reference represents only offsets 0 through 9998. Leave it blank for other conventions. Byte order is checked for width only. The table cannot confirm actual device behavior or the correct word sequence.</p>
 <p>The two-point worksheet runs in your browser. It does not read devices, upload data or generate configurations. The diagram above always illustrates the original and revised example, independently of this worksheet.</p></details>
+<aside id="feedback" aria-labelledby="feedbackTitle">
+<div><h3 id="feedbackTitle">Which check is missing from your review?</h3>
+<p>Describe one check in plain English. Omit files, site details and register values. The email link adds only a subject.</p>
+<a href="mailto:fuyazhou80@gmail.com?subject=Modbus%20worksheet%20feedback">fuyazhou80@gmail.com</a></div>
+<div><h3>Have a single register map?</h3>
+<p>Outline a review of up to five read-only points. Preview the request before sharing anything.</p>
+<a href="../review/index.html#desk-map">Prepare a map review request →</a></div>
+</aside>
 </section>
 </main>
 <footer><div class="wrap"><div><a class="brand" href="#main"><img src="mark.svg" width="28" height="28" alt="">Register Bench</a><a href="../products/">All tools</a></div>

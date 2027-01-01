@@ -11,7 +11,7 @@ const deskPlans = {
   },
   profile: {
     name:'Device profile', models:1, points:5,
-    purpose:'Trace decoded values to the device manual.',
+    purpose:'Get a reviewed map with manual references and worked examples showing how synthetic bytes decode to expected values.',
     limit:'One model and configuration · Up to 5 points',
     outputs:'Reviewed map, source references and synthetic bytes with expected values.',
     acceptance:'Recalculate each supported value from bytes and scale. Cite a manual page or record an unresolved assumption for every point.',
@@ -65,7 +65,7 @@ const deskFormats = {
 };
 const deskIntro = {
  map:'核对单版寄存器点表，最多五个只读点。',
- profile:'按手册核对一个型号的读数，最多五个点。',
+ profile:'取得核对后的点表、手册出处和从合成字节解码到预期读数的示例。限一种型号和一种配置，最多五个点。',
  suite:'用合成的正确与异常 RTU 报文测试单一型号的解析器，最多十个点。',
  fleet:'对比两到三个型号的同名测点，每个型号最多五点。',
  custom:'确定一项可行性决策和后续测试方案，不含实施。'

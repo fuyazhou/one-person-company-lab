@@ -1,16 +1,16 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
-<title>Request an engineering review · OPC Lab</title>
+<title>Request an engineering review · Register Bench</title>
 <meta name="description" content="Check Modbus map revisions, replay synthetic reads and scope an independent engineering review. Your files stay in your browser.">
-<link rel="icon" href="data:,"><link rel="stylesheet" href="../bench.css?v=6">
-<script defer src="../bench.js"></script><script defer src="intake.js?v=2"></script></head><body>
-<header class="mast"><div class="wrap"><a class="brand" href="../index.html"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#c0f697"/><path d="M4 17h6l3-8 5 15 3-9h7" stroke="#0b2132" stroke-width="2.5" stroke-linejoin="round"/></svg>OPC Lab</a>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="../bench.css?v=7">
+<script defer src="../bench.js"></script><script defer src="intake.js?v=3"></script></head><body>
+<header class="mast"><div class="wrap"><a class="brand" href="../index.html"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#c0f697"/><path d="M4 17h6l3-8 5 15 3-9h7" stroke="#0b2132" stroke-width="2.5" stroke-linejoin="round"/></svg>Register Bench</a>
 <nav aria-label="Products">
 <a href="../device-library/index.html" data-zh="设备库">Device Library</a>
 <a href="../registers/index.html" data-zh="点表编辑">Register Studio</a>
-<a href="../runner/index.html" data-zh="离线复测">Register Bench</a>
+<a href="../runner/index.html" data-zh="离线工具">Offline tools</a>
 <a href="../index.html#experiments" data-zh="更多工具">More tools</a>
 </nav><div class="group utilities"><button id="language" type="button">中文</button><a class="btn border" href="#send"><span data-zh="联系">Contact</span></a></div>
 </div></header>
@@ -22,43 +22,62 @@
 <div class="intake">
 <div>
 <label for="service"><span data-zh="服务类型">Service</span></label><select id="service"><option value="modbus" data-zh="双版本点表核对">Two-map review</option><option value="bench" data-zh="离线仿真台配置">Offline bench setup</option><option value="device" data-zh="只读电表配置核对">Read-only meter profile review</option><option value="yield" data-zh="产测日志核对">Test log review</option><option value="analog" data-zh="电路设计检查">Circuit design check</option></select>
+<div id="meterField" hidden>
+<label for="meter"><span data-zh="电表型号">Meter model</span></label>
+<select id="meter">
+<option value="" data-zh="待确认">To be confirmed</option>
+<option value="abb-b23">ABB B23 Modbus</option>
+<option value="eastron-sdm630">Eastron SDM630-Modbus</option>
+<option value="other" data-zh="设备库没有我的型号">My model is missing</option>
+</select>
+<div class="procure"><button type="button" class="btn border" id="missing"><span data-zh="找不到型号？直接准备可行性询问 →">Missing a model? Prepare a feasibility request →</span></button></div>
+
+</div>
+<div class="scope-note"><h3 data-zh="免费自查">Free self-check</h3><p id="free"></p>
+<a class="link" id="example" target="_blank" rel="noopener noreferrer"></a></div>
 <label for="volume" id="volumeTitle"></label><select id="volume"></select>
 <label for="basis" id="basisTitle"></label><select id="basis"></select>
 <label for="priority" id="priorityTitle"><span data-zh="最关心的问题">Main question</span></label><select id="priority"></select>
 <label for="material" id="materialTitle"></label><select id="material"></select>
+<label for="delivery" id="deliveryTitle"></label><select id="delivery"></select>
+<p id="acceptance"></p>
 <details class="procure"><summary><span data-zh="交期和采购要求（选填）">Timing and purchasing options</span></summary>
 <label for="window"><span data-zh="期望复核时间">Review window</span></label><select id="window">
 <option value="Flexible" data-zh="时间可协商">Flexible</option><option value="Within two weeks" data-zh="两周内">Within two weeks</option><option value="This month" data-zh="本月内">This month</option></select>
 <label for="terms"><span data-zh="采购要求">Procurement requirement</span></label><select id="terms">
 <option value="To be confirmed" data-zh="待确认">To be confirmed</option><option value="NDA before data exchange" data-zh="交换资料前需签保密协议">NDA before data exchange</option><option value="Purchase order and invoice" data-zh="采购单和发票">Purchase order and invoice</option><option value="NDA, purchase order and invoice" data-zh="保密协议、采购单和发票">NDA, purchase order and invoice</option></select></details>
 <div class="scope-note" id="summary" role="status"></div>
-<a class="link" id="example" target="_blank" rel="noopener noreferrer"></a>
 </div>
-<div class="paper">
+<div class="paper" id="preview" tabindex="-1">
 <div class="kicker"><span data-zh="邮件预览  /  英文">Email preview  /  English</span></div>
 <div id="brief" lang="en" tabindex="0"></div>
+<p id="missingNote" class="fine" hidden><span data-zh="可保留待确认项。在邮件应用中按需补充公开的型号与手册版本，请勿附档。">Leave unknowns unconfirmed. In your mail app, you can add a public model name and manual revision. Skip attachments.</span></p>
 <a class="btn" id="email" href="mailto:fuyazhou80@gmail.com"><span data-zh="打开邮件草稿 ↗">Open email draft ↗</span></a>
 <p class="fine"><span data-zh="请在邮件应用中核对后发送。也可复制摘要发至">Review in your mail app before sending. Or copy the brief to</span> <b id="address">fuyazhou80@gmail.com</b></p>
-<div class="group"><button class="btn border" id="copy"><span data-zh="复制摘要">Copy brief</span></button>
+<div class="group"><button class="btn border" id="handoff"><span data-zh="下载可打印的英文需求书 ↓">Download printable brief ↓</span></button>
+<button class="btn border" id="copy"><span data-zh="复制摘要">Copy brief</span></button>
 <button class="btn border" id="save"><span data-zh="保存 .txt ↓">Save .txt ↓</span></button></div>
+<p class="fine" data-zh="在浏览器打开下载的 HTML，即可打印或另存 PDF。">Open the downloaded HTML in a browser to print or save as PDF.</p>
 <p id="copyMessage" role="status"></p>
 </div>
 </div>
 <section id="send" class="routes">
-<h2><span data-zh="发出需求">Send your request</span></h2>
+<h2><span data-zh="交付与验收">Delivery and acceptance</span></h2>
 <div class="split">
-<article><h3><span data-zh="邮件联系 Yazhou Fu">Email Yazhou Fu</span></h3>
+<article><h3><span data-zh="工程服务咨询">Engineering enquiries</span></h3>
 <p><a href="mailto:fuyazhou80@gmail.com">fuyazhou80@gmail.com</a></p>
 <p><span data-zh="请先说明文件格式和验收方式。首封邮件请省略客户名称、现场标识与附件。交换资料前先约定私下传递方式。">Start with your file format and how you will judge the result. Please omit names of clients, site identifiers and attachments. Agree on a private exchange method first.</span></p></article>
-<article><h3><span data-zh="通过 GitHub 公开咨询">Public alternative on GitHub</span></h3>
-<p><span data-zh="只使用服务类别在 GitHub 发起公开咨询。账号与帖子均公开，详细摘要保留在这里。请勿公开文件或联系方式。">Open a public issue with only the service name. Your GitHub account and post will be visible to everyone. The detailed brief stays here. Never post files or contact information.</span></p>
+<article><h3 data-zh="从询价到验收">From inquiry to sign-off</h3>
+<ol id="milestones"></ol></article>
+</div></section>
+<aside class="inset"><h3 data-zh="公开的一般问题（选填）">Optional public questions</h3>
+<p><span data-zh="GitHub 草稿只包含服务类别与一般问题。账号与帖子均公开，详细摘要保留在这里。请勿公开文件或联系方式。">The GitHub draft includes only the service category and a general question. Your GitHub account and post will be visible to everyone. The detailed brief stays here. Never post files or contact information.</span></p>
 <label class="consent"><input id="public" type="checkbox" autocomplete="off"><span data-zh="我了解帖子将公开。">I understand the post will be public.</span></label>
 <a id="issue" class="btn" aria-disabled="true" target="_blank" rel="noreferrer noopener"><span data-zh="前往 GitHub 预览 ↗">Preview on GitHub ↗</span></a>
-<p class="fine"><span data-zh="需有 GitHub 账号，跳转后检查并提交。本页不会发送请求。">A GitHub account is required. Review and submit there. No request is sent on this page.</span></p></article>
-</div></section>
+<p class="fine"><span data-zh="需有 GitHub 账号，跳转后检查并提交。本页不会发送请求。">A GitHub account is required. Review and submit there. No request is sent on this page.</span></p></aside>
 <section id="privacy" class="inset"><h3><span data-zh="范围与数据处理">Scope and data handling</span></h3>
 <p><span data-zh="打开草稿会把上方预览交给邮件应用，网页不会发信。托管方 GitHub Pages 可能记录网页请求。只使用合成或获授权且脱敏的输入。发送项目资料前需先约定私下传递方式。">Opening a draft shares the preview with your email app. This page never sends it. GitHub Pages hosts these tools and may log page requests. Use only synthetic or authorised, anonymised inputs. Agree on a private exchange method before sending any project data.</span></p>
 <p><span data-zh="本页不产生订单。范围、费用、交期、验收项以书面约定为准。远程分析不包括连接设备、现场调试或认证。">No order is placed. Scope, fee, timeline and acceptance checks must be agreed in writing. Remote analysis excludes live equipment access, commissioning and certification.</span></p></section>
 </div></main>
-<footer><div class="wrap"><b>One-Person Company Lab</b><a href="../index.html#experiments"><span data-zh="工程工具与研究">Engineering tools &amp; research</span></a><a href="../review/index.html#privacy"><span data-zh="数据处理">Data handling</span></a></div></footer>
+<footer><div class="wrap"><b>Register Bench</b><a href="../index.html#experiments"><span data-zh="工程工具与研究">Engineering tools &amp; research</span></a><a href="../review/index.html#privacy"><span data-zh="数据处理">Data handling</span></a></div></footer>
 </body></html>

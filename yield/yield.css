@@ -114,3 +114,5 @@ button:disabled{opacity:.45;cursor:default}
   #pairFind{width:115px}
 }
 @media print{.modes,#pairInput{display:none}#pairRows article{break-inside:avoid}}
+
+@media(max-width:360px){.mast nav{display:grid;grid-template-columns:1fr 1fr}}

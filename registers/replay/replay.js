@@ -86,7 +86,7 @@ function renderPage() {
   document.documentElement.lang = t('en','zh-CN');
   $('language').textContent = t('中文','English');
   for (const [element,en,zh] of labels) element.textContent = t(en,zh);
-  document.title = document.querySelector('h1').textContent + ' · OPC Lab';
+  document.title = document.querySelector('h1').textContent + ' · Register Bench';
   renderRun();
 }
 

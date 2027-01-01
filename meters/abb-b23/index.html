@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; script-src 'none'; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<title>ABB B23 Modbus register map and FC03 RTU examples | Register Bench</title>
+<meta name="description" content="Decode RTU voltage, current and frequency for ABB B23 Modbus. Check FC03 addresses, wiring, byte order and failure cases with synthetic frames.">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="../../bench.css?v=7">
+<link rel="stylesheet" href="../guide.css"></head>
+<body><header class="mast"><div class="wrap">
+<a class="brand" href="../../index.html">Register Bench</a>
+<nav aria-label="Meter tools"><a href="../../device-library/index.html?meter=abb-b23">Device Library</a><a href="../../registers/index.html?meter=abb-b23">Register Studio</a>
+<a href="../../review/index.html?service=device&amp;meter=abb-b23" class="btn border">Request a review ↗</a></nav></div></header>
+<main class="wrap wide">
+<div class="kicker">Register Bench &nbsp; / &nbsp; Modbus RTU &nbsp; / &nbsp; v1</div>
+<h1>ABB B23 Modbus register map</h1>
+<p class="intro">Read voltage, current and frequency from holding registers with <b>FC03</b>. The synthetic reference frames use unit 1, 3P4W and high word first. Hardware and firmware revisions are unverified.</p>
+<div class="group"><a class="btn" href="../../device-library/index.html?meter=abb-b23">Check a frame →</a>
+<a class="btn border" download href="../../device-library/abb-b23-v1.zip">Download profile ZIP ↓</a></div>
+<section><h2>Read-only points</h2><p>Use the hexadecimal address directly. Enter 23296 for L1-N voltage in a zero-based decimal field. Keep the most significant byte first.</p>
+<table aria-label="Register addresses and synthetic examples">
+<thead><tr><th>Signal</th><th>Manual</th><th>Offset</th><th>Words</th><th>Type × scale</th><th>Data bytes (hex)</th><th>Expected</th></tr></thead>
+<tbody><tr><th scope="row">L1-N voltage</th>
+<td data-label="Manual">0x5B00</td><td data-label="Offset">23296</td><td data-label="Words">2</td>
+<td data-label="Type × scale">uint32 × 0.1</td><td data-label="Data bytes (hex)">00 00 09 01</td>
+<td data-label="Expected">230.5 V</td></tr>
+<tr><th scope="row">L1 current</th>
+<td data-label="Manual">0x5B0C</td><td data-label="Offset">23308</td><td data-label="Words">2</td>
+<td data-label="Type × scale">uint32 × 0.01</td><td data-label="Data bytes (hex)">00 00 04 E2</td>
+<td data-label="Expected">12.5 A</td></tr>
+<tr><th scope="row">Frequency</th>
+<td data-label="Manual">0x5B2C</td><td data-label="Offset">23340</td><td data-label="Words">1</td>
+<td data-label="Type × scale">uint16 × 0.01</td><td data-label="Data bytes (hex)">13 88</td>
+<td data-label="Expected">50 Hz</td></tr></tbody></table>
+<p class="limits"><strong>Wiring</strong> &nbsp; Use 3P4W for L1-N voltage. In 3P3W the meter references L2. Current and frequency apply to both configurations.</p></section>
+<section><h2>L1-N voltage in one exchange</h2>
+<div class="trace night">
+<div><small>Request</small><code>01 03 5B 00 00 02 D7 2F</code>
+<p>Unit · function · start (2 bytes) · words (2 bytes) · CRC</p></div>
+<div><small>Reply</small><code>01 03 04 00 00 09 01 3D A3</code>
+<p>Unit · function · byte count · data (4 bytes) · CRC</p></div>
+</div>
+<div class="math"><p>Read <code>00 00 09 01</code> as unsigned 0x0901, or 2305. Apply the voltage scale once.</p><strong>2305 × 0.1 = 230.5 V</strong></div></section>
+<section class="fault"><h2>Reject the all-ones value before scaling</h2><p>The voltage reply <code>01 03 04 FF FF FF FF FB A7</code> has both words set to FFFF.
+Flag voltage or current as unavailable when the entire field is <code>FFFF FFFF</code>.
+For frequency, the field is one word, so <code>FFFF</code> alone is enough.</p>
+<p>Preserve a valid zero. Replay <code>01 03 04 00 00 00 00 FA 33</code> for the same voltage request and expect 0 V.</p></section>
+<section><h2>Acceptance checklist</h2>
+<ul><li>Record the exact model, firmware, wiring and byte order. Confirm the manual revision.</li>
+<li>Pair each request and reply. Check unit, function, offset, length and both CRCs.</li>
+<li>Reproduce all three example values and units. Verify that all ones raises an unavailable flag and that a zero reading remains numeric.</li>
+<li>For field acceptance, compare with an independent reading and record the agreed tolerance and result.</li></ul>
+</section>
+<aside><b>Manufacturer reference</b>
+<a href="https://search.abb.com/library/Download.aspx?DocumentID=2CMC485003M0201&amp;LanguageCode=en&amp;DocumentPartId=&amp;Action=Launch">B23/B24 User Manual · 2CMC485003M0201 Rev E (2025-11-07)</a>
+<p>PDF pp. 3, 31, 66, 75, 80-81, 84. Sections 4.1.2 and 7.1.2 cover wiring. Sections 9.1.1, 9.2 and 9.3 cover FC03, most significant byte first, all-FFFF unsigned invalid values and direct bus addresses.</p></aside>
+<div class="group"><a class="btn" href="../../registers/index.html?meter=abb-b23">Open in Register Studio →</a>
+<a class="btn border" href="../../review/index.html?service=device&amp;meter=abb-b23">Request a device review ↗</a></div>
+</main></body></html>

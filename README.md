@@ -1,6 +1,6 @@
-# One-Person Company Lab
+# Register Bench
 
-[Open the lab](https://fuyazhou.github.io/one-person-company-lab/) · [Sample report](sample/index.html) · [Offline example kit](sample/register-bench-kit.zip)
+[Open the tools](https://fuyazhou.github.io/one-person-company-lab/) · [Sample report](sample/index.html) · [Offline example kit](sample/register-bench-kit.zip)
 
 ## Modbus Device Library
 
@@ -8,7 +8,13 @@
 
 **Edit sample in Studio** opens the selected model’s built-in point map. User frames and CSV files stay in the original tab. Use the profile guide for wiring limits and invalid readings. [Request a profile review](review/index.html?service=device) for another model.
 
-## Register Studio and Register Bench
+The [RTU and gateway TCP checker](device-library/index.html?view=block) accepts unit IDs 1 through 247 and checks one selected reading within a block. CSV batch checks require single-point RTU pairs at unit 1. Select the required coverage before printing an acceptance report.
+
+See the printable [Eastron guide](meters/eastron-sdm630/index.html) and [ABB guide](meters/abb-b23/index.html).
+
+## Register Studio and offline regression
+
+Reopen map-only project JSON in Studio, [audit direct Ignition paths](registers/tags/index.html) or [compare client evidence](runner/evidence/index.html) with a two-exchange simulator report. Unsupported configurations require manual review.
 
 [Register Bench](runner/index.html) includes an offline [batch runner](runner/index.html#batch), [map comparison replay](runner/index.html#maps) and [local TCP simulator](runner/index.html#simulator). All three require Python 3.10 or later.
 

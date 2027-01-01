@@ -3,27 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Register Studio · One-Person Company Lab</title>
+<title>Register Studio · Register Bench</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="studio.css?v=5">
+<link rel="stylesheet" href="studio.css?v=6">
 </head>
 <body>
 <header><div class="wrap top">
-<a class="brand" href="../index.html" aria-label="One-Person Company Lab"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="9" fill="#102e3a"/><path d="M5 17H10L13 9L18 23L21 15H27" stroke="#6cf2d7" stroke-width="2.3" stroke-linejoin="round"/></svg>OPC Lab</a>
-<nav><a href="../device-library/index.html" data-z="设备库">Device Library</a><a class="active" aria-current="page" href="index.html" data-z="点表编辑">Register Studio</a><a href="../runner/index.html" data-z="离线复测">Register Bench</a><a href="../index.html#experiments" data-z="更多工具">More tools</a></nav>
+<a class="brand" href="../index.html" aria-label="Register Bench"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="9" fill="#102e3a"/><path d="M5 17H10L13 9L18 23L21 15H27" stroke="#6cf2d7" stroke-width="2.3" stroke-linejoin="round"/></svg>Register Bench</a>
+<nav><a href="../device-library/index.html" data-z="设备库">Device Library</a><a class="active" aria-current="page" href="index.html" data-z="点表编辑">Register Studio</a><a href="../runner/index.html" data-z="离线工具">Offline tools</a><a href="../index.html#experiments" data-z="更多工具">More tools</a></nav>
 <div class="push inline"><span class="local"><i data-i="shield"></i><span data-z="仅在此浏览器处理">Local processing</span></span><button class="plain" id="language">中文</button></div>
 </div></header>
 <main class="wrap">
 <section class="title">
-<div><h1 data-z="Modbus 寄存器点表">Modbus register map</h1><p data-z="直接编辑单元格，检查地址冲突和数值范围。选择信号查看编码。">Edit cells to check addresses and values. Select a signal to inspect its encoding.</p></div>
+<div><h1 data-z="Modbus 寄存器点表">Modbus register map</h1><p data-z="导入一个 CSV 或批量检查最多 24 个 JSON 项目。选择信号查看编码。">Import one CSV or check up to 24 JSON projects. Select a signal to inspect its encoding.</p></div>
 <div class="inline actions">
 <a href="../review/index.html?service=modbus" target="_blank" rel="noopener" class="replayLink" data-z="申请点表复核 ↗">Request a map review ↗</a>
 <a href="replay/index.html" target="_blank" rel="noopener" class="replayLink" data-z="查看联调回放 ↗">Test replay ↗</a>
 <a href="compare/index.html" target="_blank" rel="noopener" class="compareLink" data-z="比较版本 ↗">Compare revisions ↗</a>
-<label class="button"><i data-i="upload"></i><span data-z="导入 CSV">Import CSV</span><input id="upload" type="file" accept=".csv,text/csv"></label>
+<div class="inline actions"><label class="button"><i data-i="upload"></i><span data-z="导入 CSV / JSON">Import CSV / JSON</span><input id="upload" type="file" multiple accept=".csv,.json,text/csv,application/json" aria-describedby="importHelp"></label>
 <div class="anchor"><button class="primary" id="exportBtn" aria-controls="exports" aria-expanded="false"><i data-i="download"></i><span data-z="导出">Export</span><i data-i="down"></i></button>
-<div id="exports" class="menu" hidden><button id="download" disabled data-z="零基地址 CSV">Zero-based CSV</button><button id="json" disabled data-z="项目 JSON">Project JSON</button><button id="print" data-z="打印报告">Print report</button></div></div>
+<div id="exports" class="menu" hidden><button id="download" disabled data-z="零基地址 CSV">Zero-based CSV</button><button id="json" disabled data-z="项目 JSON">Project JSON</button><button id="print" data-z="打印报告">Print report</button></div></div></div>
 </div>
+</section>
+<section id="imports" hidden>
+<div class="inline"><strong id="importStatus" role="status"></strong><button class="plain push" id="dismiss" data-z="关闭">Dismiss</button></div>
+<div id="batchList"></div>
 </section>
 <div id="meterNote" hidden>
 <a id="meterBack" data-z="← 返回设备库">← Back to device library</a>
@@ -34,7 +38,7 @@
 <section class="layout">
 <div class="sheet">
 <div class="settings">
-<label><span data-z="点表名称">Map name</span><input id="project" maxlength="64" value="Tank station"></label>
+<label><span data-z="点表名称">Map name</span><input id="project" maxlength="128" value="Tank station"></label>
 <label><span data-z="地址规则">Address basis</span><select id="basis"><option value="zero" data-z="从 0 开始">Zero-based offsets</option><option value="one" data-z="从 1 开始">One-based offsets</option><option value="reference" data-z="五位引用地址">5-digit reference</option></select></label>
 <label><span data-z="站号">Unit ID</span><input type="number" min="1" max="247" id="units" value="1"></label>
 <div class="examples"><button id="sample" class="plain"><i data-i="rotate"></i><span data-z="载入示例">Load sample</span></button><button id="broken" class="plain"><i data-i="alert"></i><span data-z="试试错误点表">Try broken map</span></button></div>
@@ -66,7 +70,8 @@
 </section>
 <details id="preview"><summary data-z="查看标准化点表">Normalized register data</summary>
 <div class="scroller"><table><thead><tr><th data-z="信号">Signal</th><th data-z="区域">Area</th><th data-z="零基地址">Offset</th><th data-z="地址跨度">Span</th><th data-z="功能码">FC</th><th data-z="权限">Access</th><th data-z="初始值">Initial</th><th data-z="读取数据 (十六进制)">Read data (hex)</th></tr></thead><tbody id="rows"></tbody></table></div></details>
-<details><summary data-z="地址规则与 CSV 格式">Address rules and CSV format</summary><div class="guide">
+<details><summary data-z="导入项目、地址规则与 CSV 格式">Import projects, address rules and CSV format</summary><div class="guide">
+<p id="importHelp" data-z="可选一个 CSV 文件或最多 24 个项目 JSON 文件。每个文件限 UTF-8、1 MB、512 个信号。多个 JSON 文件会分别校验，点击打开逐个编辑。请先导出修改再切换项目。JSON 地址从 0 开始，包含点表名称和站号。带预设或场景的项目请用离线工具打开。文件只在浏览器内读取。">Choose one CSV or up to 24 project JSON files. Each file must be UTF-8, up to 1 MB and 512 signals. Multiple JSON files are checked separately. Open one at a time and export edits before switching. JSON restores the map name and unit ID and always uses zero-based offsets. Use Offline tools for projects with presets or scenarios. Files stay in your browser.</p>
 <div class="en">
 
 <p>Use <code>name,area,address</code> at minimum. Optional fields are <code>type,order,scale,unit,initial,writable</code>. Choose one addressing convention per file. Do not include confidential material.</p>
@@ -77,6 +82,6 @@
 <p>This tool checks a map against explicit rules. It cannot validate vendor documentation, prove a live device response or communicate with a controller. The output project is portable between browser sessions and the local Register Bench.</p></div>
 <div class="zh"><p>至少提供 name、area、address。可选 type、order、scale、unit、initial、writable。单文件不超过 1 MB 和 512 个点。切换地址规则会重新解读当前地址，导出统一从 0 开始。</p><p>线圈、离散输入、输入寄存器、保持寄存器分别从 00001、10001、30001、40001 开始。布尔量用 bool，16 位顺序为 AB 或 BA，32 位可用 ABCD、BADC、CDAB、DCBA。工程值等于原始值乘以比例系数。FC05 单线圈写入使用 FF 00 或 00 00。32 位写入必须同时写两个字。</p><p>仅检查点表规则，不连接控制器，也无法判断厂商定义是否正确。请勿导入未授权数据。</p></div>
 <a href="template.csv" download data-z="下载示例模板">Download sample CSV</a></div></details>
-<footer><a href="../index.html" data-z="← 全部实验">← All experiments</a><span data-z="本机校验 · 不连接设备">Local validation · No device connection</span></footer>
+<footer><a href="../index.html#tools" data-z="← 工具目录">← All tools</a><a href="tags/index.html" data-z="核对 Ignition 标签 →">Audit Ignition tags →</a><span data-z="本机校验 · 不连接设备">Local validation · No device connection</span></footer>
 </main>
-<script src="map.js?v=2"></script><script src="gauge.js"></script><script src="studio.js?v=5"></script></body></html>
+<script src="map.js?v=2"></script><script src="gauge.js"></script><script src="studio.js?v=6"></script></body></html>

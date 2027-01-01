@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Modbus map comparison · OPC Lab</title>
+<title>Modbus map comparison · Register Bench</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../studio.css?v=3">
 <link rel="stylesheet" href="compare.css">
 </head>
 <body>
 <header><div class="wrap top">
-<a class="brand" href="../../index.html"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#102e3a"/><path d="M5 17H10L13 9L18 23L21 15H27" stroke="#6cf2d7" stroke-width="2.3" stroke-linejoin="round"/></svg>OPC Lab</a>
+<a class="brand" href="../../index.html"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#102e3a"/><path d="M5 17H10L13 9L18 23L21 15H27" stroke="#6cf2d7" stroke-width="2.3" stroke-linejoin="round"/></svg>Register Bench</a>
 <nav><a href="../index.html" data-z="寄存器点表">Register Studio</a><a href="index.html" class="active" aria-current="page" data-z="版本比较">Compare maps</a><a href="../replay/index.html" data-z="联调回放">Test replay</a></nav>
 <div class="push inline"><span class="local"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 4 9 8 11 4-2 8-6 8-11V5Z M8 12l3 3 5-6"/></svg><span data-z="仅在此浏览器处理">Local processing</span></span><button id="language" class="plain">中文</button></div>
 </div></header>
@@ -80,7 +80,7 @@
 <div id="predictions" aria-live="polite"></div>
 <div class="vectorActions">
 <button id="vectors" data-z="导出向量 JSON">Export vectors</button>
-<a href="../../runner/index.html" target="_blank" rel="noopener" data-z="离线运行工具 ↗">Offline runner ↗</a>
+<a href="../../runner/index.html" target="_blank" rel="noopener" data-z="离线工具 ↗">Offline tools ↗</a>
 <label class="button"><span data-z="导入读回结果">Import results</span><input type="file" accept=".json,application/json" id="observations"></label>
 <button id="review" hidden data-z="导出复核结果">Export review</button>
 <span id="evidence" class="push" role="status"></span>

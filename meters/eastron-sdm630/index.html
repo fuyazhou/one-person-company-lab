@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; script-src 'none'; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Eastron SDM630-Modbus register map and FC04 RTU examples | Register Bench</title>
+<meta name="description" content="Decode RTU voltage, current and frequency for Eastron SDM630-Modbus. Check FC04 addresses, wiring, byte order and failure cases with synthetic frames.">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="../../bench.css?v=7">
+<link rel="stylesheet" href="../guide.css"></head>
+<body><header class="mast"><div class="wrap">
+<a class="brand" href="../../index.html">Register Bench</a>
+<nav aria-label="Meter tools"><a href="../../device-library/index.html?meter=eastron-sdm630">Device Library</a><a href="../../registers/index.html?meter=eastron-sdm630">Register Studio</a>
+<a href="../../review/index.html?service=device&amp;meter=eastron-sdm630" class="btn border">Request a review ↗</a></nav></div></header>
+<main class="wrap wide">
+<div class="kicker">Register Bench &nbsp; / &nbsp; Modbus RTU &nbsp; / &nbsp; v1</div>
+<h1>Eastron SDM630-Modbus register map</h1>
+<p class="intro">Read voltage, current and frequency from input registers with <b>FC04</b>. The synthetic reference frames use unit 1, 3P4W and high word first. Hardware and firmware revisions are unverified.</p>
+<div class="group"><a class="btn" href="../../device-library/index.html?meter=eastron-sdm630">Check a frame →</a>
+<a class="btn border" download href="../../device-library/eastron-sdm630-v1.zip">Download profile ZIP ↓</a></div>
+<section><h2>Read-only points</h2><p>Subtract 30001 from the manual reference for a zero-based address. Read two words per IEEE 754 Float32. Confirm Register Order before decoding.</p>
+<table aria-label="Register addresses and synthetic examples">
+<thead><tr><th>Signal</th><th>Manual</th><th>Offset</th><th>Words</th><th>Type × scale</th><th>Data bytes (hex)</th><th>Expected</th></tr></thead>
+<tbody><tr><th scope="row">L1-N voltage</th>
+<td data-label="Manual">30001</td><td data-label="Offset">0</td><td data-label="Words">2</td>
+<td data-label="Type × scale">float32 × 1</td><td data-label="Data bytes (hex)">43 66 80 00</td>
+<td data-label="Expected">230.5 V</td></tr>
+<tr><th scope="row">L1 current</th>
+<td data-label="Manual">30007</td><td data-label="Offset">6</td><td data-label="Words">2</td>
+<td data-label="Type × scale">float32 × 1</td><td data-label="Data bytes (hex)">41 48 00 00</td>
+<td data-label="Expected">12.5 A</td></tr>
+<tr><th scope="row">Frequency</th>
+<td data-label="Manual">30071</td><td data-label="Offset">70</td><td data-label="Words">2</td>
+<td data-label="Type × scale">float32 × 1</td><td data-label="Data bytes (hex)">42 48 00 00</td>
+<td data-label="Expected">50 Hz</td></tr></tbody></table>
+<p class="limits"><strong>Wiring</strong> &nbsp; Use 1P2W or 3P4W for L1-N voltage. In 3P3W a zero for this point means unavailable. Current and frequency apply to all three modes.</p></section>
+<section><h2>L1-N voltage in one exchange</h2>
+<div class="trace night">
+<div><small>Request</small><code>01 04 00 00 00 02 71 CB</code>
+<p>Unit · function · start (2 bytes) · words (2 bytes) · CRC</p></div>
+<div><small>Reply</small><code>01 04 04 43 66 80 00 6F DF</code>
+<p>Unit · function · byte count · data (4 bytes) · CRC</p></div>
+</div>
+<div class="math"><p>With the default ABCD order, 0x43668000 is positive with exponent 134 − 127 = 7 and significand 1.80078125.</p><strong>1.80078125 × 2⁷ = 230.5 V</strong></div></section>
+<section class="fault"><h2>Check the start address, then word order</h2><p>Reject <code>01 04 00 02 00 02 D0 0B</code> for L1-N voltage. It starts at 2. The correct offset is 30001 − 30001 = 0. The reply alone cannot confirm the address.</p>
+<p>The reply <code>01 04 04 80 00 43 66 63 5E</code> fails this ABCD example. Only if CDAB is confirmed, swap the two words to get <code>43 66 80 00</code>. Keep the bytes within each word intact.</p></section>
+<section><h2>Acceptance checklist</h2>
+<ul><li>Record the exact model, firmware, wiring and byte order. Confirm the manual revision.</li>
+<li>Pair each request and reply. Check unit, function, offset, length and both CRCs.</li>
+<li>Reproduce all three example values and units. Reject offset 2 for L1-N. Verify that the swapped sample matches 230.5 V only under CDAB.</li>
+<li>For field acceptance, compare with an independent reading and record the agreed tolerance and result.</li></ul>
+</section>
+<aside><b>Manufacturer reference</b>
+<a href="https://www.eastroneurope.com/images/uploads/products/protocol/SDM630_MODBUS_Protocol.pdf">Eastron SDM630Modbus Smart Meter Modbus Protocol Implementation · V1.8</a>
+<p>PDF pp. 1-3, 7, 16, 18-19. FC04 reads two input registers per Float32. Register Order defaults to ABCD and can be changed to CDAB. Confirm the setting.</p></aside>
+<div class="group"><a class="btn" href="../../registers/index.html?meter=eastron-sdm630">Open in Register Studio →</a>
+<a class="btn border" href="../../review/index.html?service=device&amp;meter=eastron-sdm630">Request a device review ↗</a></div>
+</main></body></html>

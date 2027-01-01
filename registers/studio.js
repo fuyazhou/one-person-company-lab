@@ -65,7 +65,7 @@ let rawMode=false,records=[],selected=0,summary=[],lines=[],history=[],rawDirty=
 const isBit=p=>['discrete','coil'].includes(p.area);
 const canWrite=p=>['holding','coil'].includes(p.area);
 function orders(p){return isBit(p)?['AB']:cellField('type',p).endsWith('32')?['ABCD','BADC','CDAB','DCBA']:['AB','BA']}
-function snapshot(){return {text:$('source').value,basis:$('basis').value,name:$('project').value,unit:$('units').value,index:selected,meter:!$('meterNote').hidden}}
+function snapshot(){return {text:$('source').value,basis:$('basis').value,name:$('project').value,unit:$('units').value,index:selected,rawMode,meter:!$('meterNote').hidden}}
 function remember(snap=snapshot()){
  if(!history.length||JSON.stringify(snap)!==JSON.stringify(history.at(-1)))history.push(snap);
  if(history.length>24)history.shift();
@@ -108,6 +108,14 @@ function parseInput(preferTable){
 function fieldFor(err){
  return /name|label/.test(err)?'name':/byte order/.test(err)?'order':/writ/.test(err)?'writable':/Unknown area/.test(err)?'area':/offset|overlap|reference|integer/i.test(err)?'address':/type for area/.test(err)?'type':/scale must/.test(err)?'scale':'initial'
 }
+function checkPoint(row,basis,names,occupied){
+ const result=point(row,basis),{p,cells}=result;
+ const sig=nameKey(p.name);requireTrue(!names.has(sig),'Duplicate point name');
+ const slots=Array.from({length:cells[3]},(_,j)=>p.area+' '+(p.address+j));
+ for(const a of slots)requireTrue(!occupied.has(a),'Overlap at '+a+' with '+occupied.get(a));
+ slots.forEach(a=>occupied.set(a,p.name));names.add(sig);
+ return result
+}
 function validate(){
  stopExport();summary=[];const errors=[],occupied=new Map(),names=new Set(),out=document.createDocumentFragment();
  let name,unit;
@@ -125,11 +133,8 @@ function validate(){
    key='initial';if(rr.initial)number(rr.initial);
    key='unit';if(rr.unit)clean(rr.unit,24);
    key=null;
-   const result=point(rr,$('basis').value),{p,cells}=result;
-   const sig=nameKey(p.name);requireTrue(!names.has(sig),'Duplicate point name');
-   const slots=Array.from({length:cells[3]},(_,j)=>p.area+' '+(p.address+j));
-   for(const a of slots)requireTrue(!occupied.has(a),'Overlap at '+a+' with '+occupied.get(a));
-   slots.forEach(a=>occupied.set(a,p.name));names.add(sig);summary[i]=result;
+   const result=checkPoint(rr,$('basis').value,names,occupied),{cells}=result;
+   summary[i]=result;
    const line=node('tr');cells.forEach(c=>line.append(node('td',c)));out.append(line)
   }catch(e){
    const field=key||fieldFor(e.message),msg=tr(e.message);
@@ -255,7 +260,7 @@ function reset(broken=false,initial=false){
 }
 $('language').onclick=()=>{
  lang=lang==='zh'?'en':'zh';try{localStorage.setItem('opc-language',lang)}catch{}
- translate();if(rawMode)parseInput(false);else render()
+ translate();if(importResults.length)showImports();if(rawMode)parseInput(false);else render()
 };
 $('find').oninput=()=>{filter();inspect()};
 $('sample').onclick=()=>reset();
@@ -289,7 +294,7 @@ $('undo').onclick=()=>{
  const s=history.pop();if(!s)return;
  $('meterNote').hidden=!s.meter;
  $('project').value=s.name;$('units').value=s.unit;$('basis').value=s.basis;selected=s.index;
- $('source').value=s.text;parseInput(!rawMode);$('undo').disabled=!history.length
+ $('source').value=s.text;rawMode=s.rawMode;parseInput(!rawMode);$('undo').disabled=!history.length
 };
 $('add').onclick=()=>{
  if(records.length>=512)return;
@@ -306,24 +311,151 @@ $('add').onclick=()=>{
  records.push({name:'Signal '+n,area:'holding',address:String(a),type:'uint16',order:'AB',scale:'1',unit:'',initial:'0',writable:'true'});
  serialize();render();const el=$('grid').lastElementChild.querySelector('input');el.focus();el.select()
 };
-$('upload').onchange=async e=>{
- const f=e.target.files[0];if(!f)return;
- try{
-  requireTrue(f.size<=1000000,'CSV exceeds 1 MB');
-  const text=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());
-  remember();
-  if(!$('meterNote').hidden){
-   $('meterNote').hidden=true;
-   if($('project').value===meter.name)$('project').value='Imported map'
+// Compare nonzero decimal values without expanding exponents or rounding digits.
+function decimalKey(token){
+ const [mantissa,exponent='0']=token.split(/[eE]/);
+ const [whole,fraction='']=mantissa.replace(/^-/,'').split('.');
+ const digits=(whole+fraction).replace(/^0+/,'');
+ let end=digits.length;
+ while(end&&digits[end-1]==='0')end--;
+ return (token.startsWith('-')?'-':'')+digits.slice(0,end)+'e'+(Number(exponent)-fraction.length+digits.length-end)
+}
+// JSON.parse checks syntax, but discards duplicate keys and rounds numbers.
+// Check the original tokens before accepting any values from the parsed map.
+function projectJSON(text){
+ let obj;
+ try{obj=JSON.parse(text)}catch{throw Error('Invalid project JSON')}
+ const stack=[];
+ for(const [token] of text.matchAll(/"(?:[^"\\]|\\.)*"\s*:?|[{}\[\]]|-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?/g)){
+  if(token==='{'||token==='['){
+   requireTrue(stack.length<12,'Project nested too deeply');
+   stack.push(new Set())
+  }else if(token==='}'||token===']')stack.pop();
+  else if(token.endsWith(':')){
+   const key=JSON.parse(token.slice(0,-1)),keys=stack.at(-1);
+   requireTrue(!keys.has(key),'Duplicate JSON property');keys.add(key)
+  }else if(token[0]!=='"'){
+   const value=number(token);
+   if(Number.isInteger(value)&&!Number.isSafeInteger(value)){
+    requireTrue(decimalKey(token)===decimalKey(JSON.stringify(value)),'Decimal precision exceeds integer resolution')
+   }
   }
-  load(text)
- }catch(error){
-  remember();
-  showWarning(error instanceof TypeError?'Invalid UTF-8. File not imported.':error.message);
-  $('preview').hidden=true;
-  const resume=node('button',t('Return to previous map','返回上次的点表'));
-  resume.onclick=()=>$('undo').click();$('result').append(resume)
- }finally{e.target.value=''}
+ }
+ return obj
+}
+function checkKeys(obj,allowed,required){
+ requireTrue(obj!==null&&typeof obj==='object'&&!Array.isArray(obj),'Expected a JSON object');
+ for(const key of required)requireTrue(Object.hasOwn(obj,key),'Missing field · '+key);
+ for(const key of Object.keys(obj))requireTrue(allowed.includes(key),'Unsupported field · '+key.slice(0,64))
+}
+function readProject(text){
+ const obj=projectJSON(text);
+ checkKeys(obj,['name','unit','points','presets','scenarios'],['name','points']);
+ for(const k of ['presets','scenarios']){
+  if(!Object.hasOwn(obj,k))continue;
+  requireTrue(Array.isArray(obj[k]),'Expected an array · '+k);
+  requireTrue(!obj[k].length,'Open projects with presets or scenarios in Offline tools to preserve them')
+ }
+ requireTrue(typeof obj.name==='string'&&obj.name===obj.name.trim(),'Invalid map name');
+ const name=clean(obj.name);
+ const unit=obj.unit===undefined?1:obj.unit;
+ requireTrue(Number.isInteger(unit)&&unit>=1&&unit<=247,'Unit ID must be an integer from 1 to 247');
+ requireTrue(Array.isArray(obj.points)&&obj.points.length>0&&obj.points.length<=512,'Expected 1 to 512 points');
+ const names=new Set(),occupied=new Map();
+ const points=obj.points.map((row,i)=>{
+  try{
+   checkKeys(row,fields,fields.slice(0,3));
+   const raw={};
+   for(const [k,v] of Object.entries(row)){
+    const type=k==='writable'?'boolean':['address','initial','scale'].includes(k)?'number':'string';
+    requireTrue(typeof v===type,'Expected '+type+' · '+k);
+    if(type==='string')requireTrue(v===v.trim()&&(v||k==='unit'),'Invalid text · '+k);
+    raw[k]=String(v)
+   }
+   return checkPoint(raw,'zero',names,occupied).p
+  }catch(e){throw Error('Signal '+(i+1)+' · '+e.message)}
+ });
+ return {name,unit,points}
+}
+function openProject(project){
+ remember();
+ $('meterNote').hidden=true;
+ $('project').value=project.name;$('units').value=project.unit;$('basis').value='zero';
+ $('find').value='';selected=0;rawMode=false;
+ records=project.points.map(p=>Object.fromEntries(fields.map(k=>[k,String(p[k])])));
+ serialize();render();
+ $('grid').closest('.scroller').scrollTo(0,0)
+}
+Object.assign(issueWords,{
+ 'Invalid project JSON':'项目 JSON 语法错误','Project nested too deeply':'项目嵌套层级过多',
+ 'Duplicate JSON property':'JSON 属性重复','Expected a JSON object':'应为 JSON 对象',
+ 'Missing field':'缺少字段','Unsupported field':'不支持的字段','Expected an array':'应为数组',
+ 'Open projects with presets or scenarios in Offline tools to preserve them':'该项目含预设或场景，请使用离线工具打开以保留这些内容',
+ 'Invalid map name':'点表名称无效','Unit ID must be an integer from 1 to 247':'站号必须是 1 到 247 的整数',
+ 'Expected 1 to 512 points':'应包含 1 到 512 个信号','Invalid text':'文本无效',
+ 'Expected string':'应为字符串','Expected boolean':'应为布尔值','Expected number':'应为数字',
+ 'File exceeds 1 MB':'文件超过 1 MB','Choose one CSV or up to 24 JSON files':'请选择一个 CSV 或最多 24 个 JSON 文件',
+ 'Cannot read file':'无法读取文件'
+});
+function importError(msg){
+ const parts=msg.split(' · '),prefix=/^Signal \d+$/.test(parts[0])?parts.shift():'';
+ parts[0]=tr(parts[0]);
+ if(prefix)parts.unshift(t(prefix,'第 '+prefix.slice(7)+' 个信号'));
+ return parts.join(' · ')
+}
+let importResults=[];
+function clearImports(){
+ importResults=[];$('imports').hidden=true;$('batchList').replaceChildren()
+}
+$('dismiss').onclick=clearImports;
+function showImports(){
+ const count=importResults.filter(r=>r.project).length,total=importResults.length;
+ $('imports').hidden=false;$('batchList').replaceChildren();
+ $('importStatus').className=count===total?'':'warning';
+ $('importStatus').textContent=total===1?t('Import failed. Current map unchanged.','导入失败，当前点表未更改。'):
+  t(count+' of '+total+' projects valid. Export edits before opening another file.',count+' / '+total+' 个项目通过校验。打开其他文件前请先导出修改。');
+ for(const {name,project,error} of importResults){
+  const row=node('div');row.className='inline';
+  if(project){
+   const open=node('button',t('Open','打开'));open.className='push';
+   open.onclick=()=>openProject(project);
+   row.append(node('span',name+' · '+project.name+' · '+t('Unit ','站号 ')+project.unit+' · '+project.points.length+t(' signals',' 个信号')),open)
+  }else{
+   row.classList.add('warning');row.append(node('span',(name?name+' · ':'')+importError(error)))
+  }
+  $('batchList').append(row)
+ }
+}
+$('upload').onchange=async e=>{
+ const input=e.target,files=Array.from(input.files);if(!files.length)return;
+ input.disabled=true;clearImports();
+ try{
+  if(files.length>24||files.length>1&&files.some(f=>!/\.json$/i.test(f.name))){
+   importResults=[{error:'Choose one CSV or up to 24 JSON files'}];showImports();return
+  }
+  const results=[];
+  for(const f of files){
+   try{
+    requireTrue(f.size<=1000000,'File exceeds 1 MB');
+    const bytes=await f.arrayBuffer().catch(()=>{throw Error('Cannot read file')});
+    const text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+    if(/\.json$/i.test(f.name)||/^\s*[\[{]/.test(text)){
+     results.push({name:f.name,project:readProject(text)})
+    }else{
+     remember();
+     if(!$('meterNote').hidden){
+      $('meterNote').hidden=true;
+      if($('project').value===meter.name)$('project').value='Imported map'
+     }
+     load(text);return
+    }
+   }catch(error){
+    results.push({name:f.name,error:error instanceof TypeError?'Invalid UTF-8. File not imported.':error.message})
+   }
+  }
+  if(results.length===1&&results[0].project)openProject(results[0].project);
+  else{importResults=results;showImports()}
+ }finally{input.value='';input.disabled=false}
 };
 function menu(open){$('exports').hidden=!open;$('exportBtn').setAttribute('aria-expanded',String(open))}
 $('exportBtn').onclick=()=>menu($('exports').hidden);

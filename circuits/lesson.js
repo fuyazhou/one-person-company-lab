@@ -14,7 +14,7 @@ for (const select of document.querySelectorAll('select')) {
 const copy = [...document.querySelectorAll('[data-zh]')].map(node => [node, node.textContent]);
 function translate() {
     document.documentElement.lang = tr('en', 'zh-CN');
-    document.title = tr('Loaded RC lab', '带负载 RC 实验') + ' · One-Person Company Lab';
+    document.title = tr('Loaded RC lab', '带负载 RC 实验') + ' · Register Bench';
     get('language').textContent = tr('中文', 'English');
     for (const [node, en] of copy) node.textContent = tr(en, node.dataset.zh);
     if (!get('results').hidden) showResults();

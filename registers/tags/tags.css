@@ -1,0 +1,49 @@
+.wrap{max-width:1240px}
+.files,.settings{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;padding:18px 22px;align-items:center;border-bottom:1px solid var(--line)}
+.files label{display:grid;gap:6px;font-weight:600}
+.files input,.files label,.settings label{min-width:0;width:100%}
+.files input{font-weight:400;font-size:13px}
+.files p,.note,.scope,details p{color:#496271}
+#source{color:var(--teal)}
+.settings{grid-template-columns:1.15fr .65fr 1.1fr 1fr 1.35fr;align-items:end;border:0}
+.settings .check{display:flex;align-items:center;min-height:38px;gap:8px}
+.settings .check input,#attention{width:16px;height:16px;accent-color:var(--teal);flex:none}
+.note{padding:0 22px 16px;font-size:13px;border-bottom:1px solid var(--line)}
+.tools{background:#f8fbfc}
+#status{overflow-wrap:anywhere}
+#status.error,tr[data-state=Conflict] td:first-child{color:var(--red)}
+th,td{padding:11px 14px;white-space:normal;overflow-wrap:anywhere;vertical-align:top}
+td:first-child,th:first-child{text-align:left;font-weight:600;font-size:13px;color:#516875;width:110px}
+td:first-child{font:600 13px -apple-system,BlinkMacSystemFont,sans-serif}
+tr[data-state=Aligned] td:first-child{color:var(--teal)}
+tr[data-state=Unverified] td:first-child{color:#885b0c}
+td small{display:block;color:#526877;font:12px/1.6 ui-monospace,monospace}
+table{table-layout:fixed;min-width:870px}
+th:last-child{width:27%}
+.scope,details{margin:16px 0}
+details p{margin:12px 0;line-height:1.6}
+summary{font-weight:600;color:var(--teal)}
+footer{flex-wrap:wrap;gap:14px;padding:20px 0}
+tbody td:nth-child(3)::before{content:none;position:static;width:auto;height:auto;background:none;border-radius:0}
+@media(max-width:920px){
+ .settings label:nth-child(n){grid-area:auto}
+ .files,.settings{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .title{align-items:start;flex-direction:column}
+ .files div{grid-column:1/-1}
+}
+@media(max-width:600px){
+ .files{grid-template-columns:100%}
+ .files,.settings{padding:14px;gap:12px}
+ .settings label:nth-child(3),.settings label.check{grid-column:1/-1}
+ .settings label:nth-child(4){grid-column:1/-1}
+ .tools .push{margin:0}
+ .note{padding:0 14px 14px}
+ .local{font-size:11px;padding:0;border:none}
+ .scroller{max-height:none}
+ table,tbody,tr,td{display:block;min-width:0;width:auto}
+ thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ tr{padding:12px 14px;border-top:1px solid var(--line)}
+ td,td:first-child{padding:3px 0;height:auto;border:0;width:auto}
+ tbody td:nth-child(3)::before{content:"Decoded · "}
+ td:nth-child(4)::before{content:"Map · "}
+}

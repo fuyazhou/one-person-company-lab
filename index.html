@@ -2,29 +2,29 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
-<title>Modbus Device Library &amp; Register Bench · OPC Lab</title>
-<meta name="description" content="Check electricity meter readings against published Modbus maps. Decode RTU frames, compare revisions and run regression tests locally.">
-<link rel="icon" href="data:,"><link rel="stylesheet" href="bench.css?v=6">
+<title>Register Bench · Modbus integration and verification</title>
+<meta name="description" content="Check electricity meter readings against published Modbus maps. Decode RTU and TCP captures, compare Ignition tags and replay regression tests locally.">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="bench.css?v=7">
 <script defer src="bench.js"></script><script defer src="demo.js"></script></head><body>
-<header class="mast"><div class="wrap"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#c0f697"/><path d="M4 17h6l3-8 5 15 3-9h7" stroke="#0b2132" stroke-width="2.5" stroke-linejoin="round"/></svg>OPC Lab</a>
+<header class="mast"><div class="wrap"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#c0f697"/><path d="M4 17h6l3-8 5 15 3-9h7" stroke="#0b2132" stroke-width="2.5" stroke-linejoin="round"/></svg>Register Bench</a>
 <nav aria-label="Products">
 <a href="device-library/index.html" data-zh="设备库">Device Library</a>
 <a href="registers/index.html" data-zh="点表编辑">Register Studio</a>
-<a href="runner/index.html" data-zh="离线复测">Register Bench</a>
-<a href="index.html#experiments" data-zh="更多工具">More tools</a>
-</nav><div class="group utilities"><button id="language" type="button">中文</button><a class="btn border" href="review/index.html"><span data-zh="申请评估 ↗">Request a review ↗</span></a></div>
+<a href="runner/index.html" data-zh="离线复测">Offline tools</a>
+<a href="#tools" data-zh="工具目录">All tools</a>
+</nav><div class="group utilities"><button id="language" type="button">中文</button><a class="btn border" href="#work"><span data-zh="工程服务 ↓">Engineering services ↓</span></a></div>
 </div></header>
 <main>
 <section class="hero night"><div class="wrap">
-<article><div class="kicker" data-zh="电表集成   /   RS-485">Meter integration &nbsp; / &nbsp; RS-485</div>
-<h1>Modbus Device<br>Library</h1>
-<p class="lead" data-zh="用厂商公开点表核对读数，在现场调试前找出地址、字序和比例错误。">Check readings against published meter maps. Catch address, word order and scaling errors before commissioning.</p>
-<div class="group"><a class="btn light" href="device-library/index.html" data-zh="打开设备库 →">Open Device Library →</a><a class="btn border" href="registers/index.html" data-zh="编辑点表">Edit a register map</a></div>
+<article><div class="kicker" data-zh="工业通信   /   RTU + TCP">Industrial protocols &nbsp; / &nbsp; RTU + TCP</div>
+<h1><span data-zh="Modbus">Modbus integration</span><br><span data-zh="集成与验证">&amp; verification</span></h1>
+<p class="lead" data-zh="用电表手册核对报文、排查错位标签，交付可供同事复测的报告。">Check meter readings against published maps, catch misaligned tags and export evidence another engineer can reproduce.</p>
+<div class="group"><a class="btn light" href="device-library/index.html" data-zh="打开设备库 →">Open Device Library →</a><a class="btn border" href="registers/index.html" data-zh="编辑点表">Open Register Studio</a></div>
 <p class="note" data-zh="免费使用 · 无需注册 · 报文仅在浏览器中处理">Free to use &nbsp; · &nbsp; No signup &nbsp; · &nbsp; Frames stay in your browser</p></article>
 <figure class="diagram"><img src="meter.svg" width="640" height="490" fetchpriority="high" alt="Illustrative meter with a sample 230.5 V reading encoded as 43 66 80 00 in ABCD order"></figure>
 </div></section>
 <section class="catalog wrap" aria-labelledby="choose">
-<div class="row"><h2 id="choose" data-zh="选择电表">Choose a meter</h2><a class="link" href="review/index.html?service=device" data-zh="申请其他型号 →">Request another model →</a></div>
+<div class="row"><h2 id="choose" data-zh="选择电表">Choose a meter</h2><a class="link" href="review/index.html?service=device&amp;meter=other" data-zh="申请其他型号 →">Request another model →</a></div>
 <div class="models">
 <a href="device-library/index.html?meter=eastron-sdm630">
 <svg viewBox="0 0 52 58" aria-hidden="true"><path d="M5 12V2h42v10m0 34v10H5V46M10 7h3m5 0h3m5 0h3m5 0h3M10 51h3m5 0h3m5 0h3m5 0h3"/><rect x="2" y="12" width="48" height="34" rx="2"/><path d="M8 18h36v15H8z" fill="#d6efdf"/><path d="M10 39h4m5 0h4m5 0h4m5 0h4"/></svg>
@@ -33,6 +33,7 @@
 <svg viewBox="0 0 52 58" aria-hidden="true"><path d="M6 10V2h40v8m0 36v10H6V46M10 6h4m6 0h4m6 0h4M10 51h5m4 0h5m4 0h5m4 0h5"/><rect x="3" y="10" width="46" height="36" rx="2"/><path d="M9 16h26v14H9z" fill="#d6efdf"/><path d="M40 17h3m-3 6h3m-3 6h3M8 37h36M12 40h20"/></svg>
 <div><small>ABB</small><h3>B23 Modbus</h3><p>FC03 &nbsp; / &nbsp; UInt32 · UInt16 &nbsp; / &nbsp; ×0.1 · ×0.01</p></div><i>→</i></a>
 </div>
+<div class="guides"><strong data-zh="可打印示例">Worked examples</strong><a href="meters/eastron-sdm630/index.html">SDM630 · Float32 ↗</a><a href="meters/abb-b23/index.html">B23 · UInt32 ↗</a></div>
 <p class="fine" data-zh="每款电表包含电压、电流和频率三个只读点。使用公开手册和合成报文，未连接实物。">Each profile covers voltage, current and frequency. Checks use public manuals and synthetic frames. No physical meters were tested.</p>
 </section>
 <div class="soft"><section class="section wrap split" id="proof">
@@ -46,23 +47,26 @@
 <div><small id="layout">FC04 / 02–03 / CDAB</small><div class="mono" id="raw">00 00 41 00</div></div></div>
 <div class="verdict warn" id="meaning"></div></div>
 <div class="fine"><span data-zh="使用合成数值在本地模拟器记录，未接入硬件。">Recorded on a local simulator using synthetic values. No hardware connected.</span></div></div></section></div>
-<section class="section wrap workflow"><div class="kicker" data-zh="Modbus 工具">Modbus tools</div>
-<h2 data-zh="从点表编辑到离线复测">From map edits to regression tests</h2>
+<section class="section wrap workflow" id="tools"><div class="kicker" data-zh="免费工程工具">Free engineering tools</div>
+<h2 data-zh="你需要核对什么？">What do you need to check?</h2>
 <div class="tools">
-<a class="tool" href="registers/index.html"><small>01</small><b>Register Studio</b><p data-zh="编辑 CSV 点表，检查地址冲突，查看每个信号的原始字节。">Edit a CSV map, check for overlaps and inspect the bytes behind each signal.</p><i>→</i></a>
-<a class="tool" href="registers/compare/index.html"><small>02</small><b data-zh="比较点表版本">Compare revisions</b><p data-zh="定位会导致旧客户端读错信号的变更，导出测试向量。">Find changes that can break an existing client and export test vectors.</p><i>→</i></a>
-<a class="tool" href="runner/index.html"><small>03</small><b>Register Bench</b><p data-zh="用 Python 离线复测点表，或批量检查保存的 RTU 报文。">Replay map reads or check a batch of saved RTU frames offline with Python.</p><i>→</i></a>
-</div></section>
+<a class="tool" href="device-library/index.html?view=block"><small>01</small><b data-zh="网关报文">Gateway captures</b><p data-zh="从保存的 RTU 或 TCP 整段读取中定位一个测点，核对站号、字序和期望值。">Locate one measurement in a saved RTU or TCP block read. Verify the unit ID, word order and target.</p><i>→</i></a>
+<a class="tool" href="registers/index.html"><small>02</small><b>Register Studio</b><p data-zh="编辑 CSV，重新打开点表项目，检查冲突和字节排列。">Edit a CSV, reopen map projects and inspect how each value is encoded.</p><i>→</i></a>
+<a class="tool" href="registers/tags/index.html"><small>03</small><b data-zh="Ignition 标签核对">Ignition tag audit</b><p data-zh="将直接寻址的标签与零基点表比较，定位偏移和字序差异。">Compare direct Modbus tag paths in a Designer JSON export with a zero-based map.</p><i>→</i></a>
+<a class="tool" href="registers/compare/index.html"><small>04</small><b data-zh="点表变更">Map revisions</b><p data-zh="定位可能导致旧客户端错读的变更，导出测试向量。">Find changes that can break an existing client and export test vectors.</p><i>→</i></a>
+<a class="tool" href="runner/evidence/index.html"><small>05</small><b data-zh="客户端与仿真台对账">Client evidence</b><p data-zh="将客户端记录与两次交换的仿真台证据对照，核对读回、异常或超时恢复。">Compare a client log with two simulator exchanges after a write, exception or timeout.</p><i>→</i></a>
+<a class="tool" href="runner/index.html"><small>06</small><b data-zh="离线回归">Offline regression</b><p data-zh="用 Python 复测点表，批量核对保存的 RTU 帧，或启动本机仿真器。">Replay map changes, check an RTU batch or run a local simulator with Python.</p><i>→</i></a>
+</div><a class="link" href="#experiments" data-zh="查看生产测试、电路与其他工具 ↓">Production tests, circuits and more ↓</a></section>
 <section class="section soft" id="work"><div class="wrap">
-<div class="kicker"><span data-zh="工程服务">Engineering services</span></div><h2><span data-zh="委托独立工程核对">Get an independent review</span></h2>
-<p class="fine"><span data-zh="可先用免费工具自查。如需独立复核，我们会与你确认参考值，交付可复测的报告并标出待核项。以下为试单参考价。">Use the free tools to check your own data. For a second opinion, agree on reference values with us and receive a reproducible report with unresolved items. Prices below are estimates.</span></p>
+<div class="kicker"><span data-zh="工程服务">Engineering services</span></div><h2><span data-zh="需要交付给项目负责人？">Need a second engineer to review your work?</span></h2>
+<p class="fine"><span data-zh="可先用免费工具自查。如需独立复核，我们会与你确认参考值，交付可复测的报告并标出待核项。以下为试单参考价。">Use the tools for free. For an independent review, agree on inputs and acceptance checks first. Each handoff includes reproducible steps and unresolved items. Prices are indicative.</span></p>
 <div class="offer"><article><h3 data-zh="电表资料复核">Meter profile review</h3><p data-zh="一个型号、一版手册、一种配置，最多五个只读点。核对来源、解码示例和未解决的假设。">One meter model and configuration, up to five read-only points. Get source references, worked examples and open questions.</p><a href="review/index.html?service=device" data-zh="确认范围 →">Check scope →</a></article><article><h3><span data-zh="双版本点表核对">Two-map review</span></h3><p><span data-zh="两版、一个单元，每版最多 20 个寄存器字。交付变更清单、三个模拟读取用例及异常报告。">Two revisions, one unit, up to 20 register words each. Get a change list, three simulated read checks and an exceptions report.</span></p><a class="" href="review/index.html?service=modbus"><span data-zh="450 美元起 ↗">From $450 ↗</span></a></article><article><h3><span data-zh="离线仿真台配置">Offline bench setup</span></h3><p><span data-zh="一版保持寄存器点表，最多 20 个字。三个脚本场景，记录写后读回及故障恢复证据。">One holding-register map, up to 20 words. Three scripted scenarios with readback and recovery evidence.</span></p><a class="" href="review/index.html?service=bench"><span data-zh="300 美元起 ↗">From $300 ↗</span></a></article><article><h3><span data-zh="产测日志核对">Test log review</span></h3><p><span data-zh="同一批次、同一工艺路线。核对两份 CSV 并追溯差异到原始行。">One test route and one reference batch. Reconcile two CSV exports and trace exceptions to their source rows.</span></p><a class="" href="review/index.html?service=yield"><span data-zh="450 美元起 ↗">From $450 ↗</span></a></article><article><h3><span data-zh="电路设计检查">Circuit design check</span></h3><p><span data-zh="一条低压无源分压或 RC 电路。分析负载与元件容差，交付可复算的 SPICE 模型。">One low-voltage passive divider or RC filter. Review loading and component tolerances with a reproducible SPICE model.</span></p><a class="" href="review/index.html?service=analog"><span data-zh="180 美元起 ↗">From $180 ↗</span></a></article></div>
 <p class="fine"><span data-zh="仅限远程分析，不包括现场调试、硬件兼容认证或安全签字。">Remote analysis only. Site commissioning, hardware compatibility certification and safety sign-off are outside scope.</span></p>
-<div class="group request"><a class="btn" href="review/index.html"><span data-zh="申请工程评估 →">Request an engineering review →</span></a></div>
+<div class="group request"><a class="btn" href="review/index.html?service=device"><span data-zh="申请工程评估 →">Request an engineering review →</span></a><a class="btn border" href="sample/index.html" data-zh="查看交付样本 →">See a sample handoff →</a></div>
 </div></section>
-<section class="section wrap" id="experiments"><div class="kicker"><span data-zh="免费工具与研究">Free tools &amp; research</span></div>
-<h2><span data-zh="探索实验室">More lab tools</span></h2><div class="tools"><a class="tool" href="registers/replay/index.html"><small>01</small><b data-zh="Modbus 回放">Modbus replay</b><p data-zh="逐步查看合成写入、读回和故障恢复过程。">Step through a simulated write, readback and recovery.</p><i>↗</i></a><a class="tool" href="yield/index.html#compare"><small>02</small><b><span data-zh="产测对账">Production test reconciliation</span></b><p><span data-zh="逐次核对结果，用名单查出两份日志都漏掉的样件。">Check each attempt and spot units missing from both logs.</span></p><i>↗</i></a><a class="tool" href="circuits/index.html"><small>03</small><b><span data-zh="带负载 RC 设计">Loaded RC designer</span></b><p><span data-zh="检查 16 种容差与负载组合并导出 ngspice 网表。">Check a filter at 16 corners and export an ngspice deck.</span></p><i>↗</i></a><a class="tool" href="town/index.html"><small>04</small><b><span data-zh="Genesis · 青禾镇">Genesis · Qinghe Town</span></b><p><span data-zh="运行百人小镇，对照不同经济政策。">Run a 100-resident economy and compare policy scenarios.</span></p><i>↗</i></a></div>
+<section class="section wrap" id="experiments"><div class="kicker"><span data-zh="其他工具">Additional tools</span></div>
+<h2><span data-zh="相关工作流">Related tools</span></h2><div class="tools"><a class="tool" href="registers/replay/index.html"><small>01</small><b data-zh="Modbus 回放">Modbus replay</b><p data-zh="逐步查看合成写入、读回和故障恢复过程。">Step through a simulated write, readback and recovery.</p><i>↗</i></a><a class="tool" href="yield/index.html#compare"><small>02</small><b><span data-zh="产测对账">Production test reconciliation</span></b><p><span data-zh="逐次核对结果，用名单查出两份日志都漏掉的样件。">Check each attempt and spot units missing from both logs.</span></p><i>↗</i></a><a class="tool" href="circuits/index.html"><small>03</small><b><span data-zh="带负载 RC 设计">Loaded RC designer</span></b><p><span data-zh="检查 16 种容差与负载组合并导出 ngspice 网表。">Check a filter at 16 corners and export an ngspice deck.</span></p><i>↗</i></a><a class="tool" href="town/index.html"><small>04</small><b><span data-zh="Genesis · 青禾镇">Genesis · Qinghe Town</span></b><p><span data-zh="运行百人小镇，对照不同经济政策。">Run a 100-resident economy and compare policy scenarios.</span></p><i>↗</i></a></div>
 <div class="group request"><a class="btn border" href="circuits/lesson.html"><span data-zh="RC 课堂练习 →">RC classroom exercise →</span></a><a class="btn border" href="town/pair.html?lesson=ownership"><span data-zh="15 分钟分配实验 →">15-minute inequality lab →</span></a></div>
 <p class="fine"><span data-zh="工程计算在本机执行。Genesis 为实验性经济模型，不能预测真实政策结果。">Engineering calculations run locally. Genesis is an experimental economic model. It does not predict real policy outcomes.</span></p></section></main>
-<footer><div class="wrap"><b>One-Person Company Lab</b><a href="index.html#experiments"><span data-zh="工程工具与研究">Engineering tools &amp; research</span></a><a href="review/index.html#privacy"><span data-zh="数据处理">Data handling</span></a></div></footer>
+<footer><div class="wrap"><b>Register Bench</b><a href="#experiments"><span data-zh="相关工具">Related tools</span></a><a href="review/index.html#privacy"><span data-zh="数据处理">Data handling</span></a></div></footer>
 </body></html>

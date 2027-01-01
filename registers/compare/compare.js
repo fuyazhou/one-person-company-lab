@@ -294,7 +294,7 @@ $('download').onclick=()=>{
 };
 function translate(){
  document.documentElement.lang=t('en','zh-CN');$('language').textContent=t('中文','English');
- document.title=t('Modbus map comparison','Modbus 点表版本比较')+' · OPC Lab';
+ document.title=t('Modbus map comparison','Modbus 点表版本比较')+' · Register Bench';
  document.querySelectorAll('[data-z]').forEach(el=>{el.dataset.e??=el.textContent;el.textContent=t(el.dataset.e,el.dataset.z)});
  $('find').placeholder=t('Find signal','查找信号');$('find').setAttribute('aria-label',$('find').placeholder);
  $('filters').setAttribute('aria-label',t('Filter signals','筛选信号'));

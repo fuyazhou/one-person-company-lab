@@ -1,0 +1,23 @@
+.intro{font-size:19px;margin-top:16px;max-width:740px}
+.inputs,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px}
+label,.pair>div{background:#fff;border:1px solid var(--edge);border-radius:8px;padding:20px;font-weight:600}
+label span,.links,#limits,dd{font-size:14px;color:var(--muted);font-weight:400}
+input{display:block;width:100%;margin:14px 0 10px;font:14px var(--mono)}
+input::file-selector-button{cursor:pointer;padding:9px 12px;border:0;border-radius:4px;background:var(--soft);margin-right:10px}
+.links button,#clear{color:var(--teal);text-decoration:underline;text-underline-offset:4px}
+.links{gap:20px}
+#error,#issues{color:#9a381c}
+#output,details{margin-top:26px;border-top:1px solid var(--edge);padding-top:20px}
+#output h2{margin:0 0 10px;color:#934116}
+#output[data-result="Matched"] h2{color:var(--teal)}
+#output,#context{overflow-wrap:anywhere}
+.pair{margin-top:12px}
+.pair>div{padding:15px;font-size:15px}
+.pair p{font-weight:400;margin-top:6px}
+.pair code{display:block;margin-top:4px;background:var(--soft)}
+#limits{margin-top:20px}
+summary{cursor:pointer;font-weight:600}
+dt{font:600 14px var(--mono);margin-top:18px}
+dd{margin:4px 0 15px}
+@media(max-width:680px){.inputs,.pair{grid-template-columns:minmax(0,1fr);gap:8px}.links{gap:12px}}
+@media print{.pair{grid-template-columns:1fr 1fr;gap:6px}.pair>div{padding:6px}.pair code,.pair p,#limits{font-size:9pt}article{break-inside:avoid}#output,.wide article h3{margin-top:10px;padding-top:0}}

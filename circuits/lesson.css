@@ -1,6 +1,6 @@
 main, footer {max-width: 760px}
 .heading {margin-bottom: 18px}
-svg {display: block; width: 100%; max-height: 224px; color: #b4f3de; background: #15313a; border-radius: 8px; font: 15px ui-monospace, monospace}
+main svg {display: block; width: 100%; max-height: 224px; color: #b4f3de; background: #15313a; border-radius: 8px; font: 15px ui-monospace, monospace}
 h2 {margin: 22px 0 6px}
 p {margin: 8px 0}
 table {margin: 12px 0}
@@ -28,7 +28,7 @@ form button {min-height: 44px}
     h1 {font-size: 18pt; margin: 4px 0}
     h2 {font-size: 14pt; margin: 10px 0 2px}
     p {margin: 6px 0; color: black}
-    svg {max-height: 33mm; background: white; color: black}
+    main svg {max-height: 33mm; background: white; color: black}
     td, th {border: 1px solid #999; width: 25%; height: 8mm; text-align: center !important}
     .answer {padding-bottom: 11mm; border-bottom: 1px solid #999}
     footer {border: 0; font-size: 9pt}

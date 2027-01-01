@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Ignition tag audit · Register Bench</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../studio.css">
+<link rel="stylesheet" href="tags.css">
+</head>
+<body>
+<header><div class="wrap top">
+<a class="brand" href="../../index.html"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#102e3a"/><path d="M5 17H10L13 9L18 23L21 15H27" stroke="#6cf2d7" stroke-width="2.3" stroke-linejoin="round"/></svg>Register Bench</a>
+<nav><a href="../index.html">Register Studio</a><a href="index.html" class="active" aria-current="page">Tag audit</a></nav>
+<span class="push local">Local only · No uploads</span>
+</div></header>
+<main class="wrap">
+<section class="title">
+<div><h1>Audit Ignition Modbus tags</h1>
+<p>Compare a Designer JSON export with a zero-based Register Studio CSV by unique tag name.</p></div>
+<div class="actions inline"><button id="example">Load sample</button><button id="download" class="primary" disabled>Download report</button></div>
+</section>
+<section class="sheet">
+<div class="files">
+<label>Ignition 8.1 / 8.3 JSON<input id="json" type="file" accept=".json,application/json"></label>
+<label>Zero-based map CSV<input id="map" type="file" accept=".csv,text/csv"></label>
+<div><strong id="source">Synthetic sample</strong><p>UTF-8 · 1 MB each · 512 tags and 512 points</p></div>
+</div>
+<div class="settings">
+<label>Device name<input id="device" maxlength="128" autocomplete="off" spellcheck="false" placeholder="Inside [ ]"></label>
+<label>Map unit ID<input id="unit" maxlength="3" inputmode="numeric" placeholder="0–255"></label>
+<label>Path to offset<select id="subtract"><option value="">Choose rule</option><option value="1">HR1 → 0 (subtract 1)</option><option value="0">HR0 → 0 (as written)</option></select></label>
+<label>32-bit word order<select id="order"><option value="">Choose order</option><option>ABCD</option><option>CDAB</option></select></label>
+<label class="check"><input id="implicit" type="checkbox">Assume map unit for paths without a unit</label>
+</div>
+<div class="note">Confirm the effective offset and word order in your driver. ABCD puts the high word first. CDAB puts the low word first. Every result depends on these settings.</div>
+<div class="tools"><strong role="status" id="status"></strong><label class="inline push"><input type="checkbox" id="attention">Hide aligned</label></div>
+<div class="scroller" tabindex="0">
+<table aria-label="Tag comparison"><thead><tr><th>Finding</th><th>Tag / item path</th><th>Decoded offset</th><th>Map point / offset</th><th>Review</th></tr></thead><tbody id="rows"></tbody></table>
+</div>
+</section>
+<p class="scope" id="scope">Aligned means the selected path layout agrees with the map. No device was contacted. Verify actual values, scaling, permissions and write behavior separately.</p>
+<details>
+<summary>Export instructions, supported paths and limits</summary>
+<p>In Designer, choose a folder in the Tag Browser and use Export Tags → JSON. In Register Studio, download the zero-based CSV with name, area, address, type and order. Select both local files above. Reports contain tag names and paths. Keep them private.</p>
+<p>Use a root tags array inside an object, with Folder and AtomicTag entries. Each direct tag needs valueSource “opc”, opcServer “Ignition OPC UA Server”, a literal opcItemPath and an explicit dataType. Names must match exactly across files. Repeated leaf names across folders require review.</p>
+<p>Examples include [Pump]7.HR1 and ns=1;s=[Pump]7.IRF3. The latter assumes namespace 1. C and DI use Boolean. HR and IR use Int2. Append US for unsigned 16-bit (Int4), I for signed 32-bit (Int4), UI for unsigned 32-bit (Int8), or F for float (Float4). Other tag conversions require review.</p>
+<p>Only decoded paths on the chosen device and unit count toward tag overlaps. Bit suffixes such as HR1.3, mapped aliases, other namespaces, arrays, strings, bindings, missing properties disabled or bound parent folders and inherited UDTs cannot be fully checked. UDT definitions and members absent from the export remain unknown. “Map only” reports a name absent from this file.</p>
+<p>Limits include 2,048 tag nodes and 64 JSON nesting levels. The report shows up to 512 characters of each literal path.</p>
+</details>
+<footer><a href="../index.html">Prepare a map in Register Studio</a><a href="../../review/index.html?service=modbus">Request a Modbus review →</a></footer>
+</main>
+<script src="../map.js"></script>
+<script src="audit.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

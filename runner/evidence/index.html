@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Client evidence comparison · Register Bench</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../bench.css">
+<link rel="stylesheet" href="evidence.css">
+<script defer src="compare.js"></script>
+<script defer src="page.js"></script>
+</head>
+<body>
+<header class="mast"><div class="wrap">
+<a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#c0f697"/><path d="M4 17h6l3-8 5 15 3-9h7" stroke="#0b2132" stroke-width="2.5" stroke-linejoin="round"/></svg>Register Bench</a>
+<nav><a href="../index.html">Offline tools</a><a href="../../review/index.html?service=bench">Request a review ↗</a></nav>
+</div></header>
+<main class="wrap wide">
+<div class="kicker">Register Bench &nbsp; / &nbsp; Modbus TCP</div>
+<h1>Compare client evidence</h1>
+<div class="noprint">
+<p class="intro">Did the client see the same write, exception or timeout as the simulator? Compare two exchanges from one run, including the following read.</p>
+<p>Use authorized, anonymized files only. Comparison runs locally without uploads or browser storage. Keep downloads private.</p>
+<div class="inputs">
+<label>01 &nbsp; Bench report<input type="file" id="bench" accept=".json"><span>Scenario JSON · up to 1 MiB</span></label>
+<label>02 &nbsp; Client observations<input type="file" id="client" accept=".csv"><span>Two ordered rows · up to 16 KiB</span></label>
+</div>
+<div class="group">
+<button class="btn" id="compare">Compare files</button>
+<button class="btn border" id="demo">Try a synthetic timeout</button>
+<button id="clear">Clear</button>
+</div>
+<div class="group links">
+<button id="template">CSV template ↓</button>
+<button id="sampleBench">Example JSON ↓</button>
+<button id="sampleClient">Example CSV ↓</button>
+</div>
+<p id="error" role="alert"></p>
+</div>
+<section id="output" hidden aria-labelledby="verdict">
+<h2 id="verdict" tabindex="-1"></h2>
+<p id="context"></p>
+<ul id="issues"></ul>
+<div id="frames"></div>
+<p id="limits"></p>
+<div class="group">
+<button class="btn" id="save">Export findings JSON ↓</button>
+<button class="btn border" id="print">Print report</button>
+</div>
+<p class="fine noprint">Findings include the run ID, point, timing and frame bytes. Review before sharing.</p>
+</section>
+<div class="noprint">
+<details open>
+<summary>Prepare a matching pair</summary>
+<ol>
+<li>For a synthetic run, use the latest <a href="../index.html#simulator">Register Bench 0.2.0 replay</a>. Choose S1.json with S1-client.csv, S2.json with S2-client.csv or S3.json with S3-client.csv from the same run folder. Use the complete two-event trace with its final ordered acceptance rule. A project, summary or traffic export alone cannot establish this sequence.</li>
+<li>Capture both exchanges independently at the client. Use socket identity, transaction ID and order to map each observation to its bench sequence and connection. If the mapping is uncertain, leave the field empty. Preserve consistent aliases for trace clients and acceptance clients. Never fill missing observations from the simulator.</li>
+<li>Use the template in a text editor to preserve leading zeros. Save UTF-8 comma-separated fields without quotes or spaces, one exchange per line in client order. Blank evidence stays unverified. To try a discrepancy, change the final reply word in the example CSV and compare both example files.</li>
+</ol>
+</details>
+<details>
+<summary>CSV columns and supported exchanges</summary>
+<dl>
+<dt>run_id, seq, connection</dt><dd>Report ID (32 lowercase hex digits), trace sequence and bench connection (positive decimal integers).</dd>
+<dt>socket, point</dt><dd>Independent client socket alias, stable until closed, and final acceptance point on both rows. Use a letter followed by up to 31 letters, digits, underscores or hyphens.</dd>
+<dt>request, reply</dt><dd>Complete Modbus TCP frames in contiguous hex, including transaction and unit IDs. Leave reply empty for a timeout.</dd>
+<dt>outcome</dt><dd><code>ok</code>, <code>exception:N</code> with decimal code 1–255, or <code>timeout</code> for silence on an open socket until the deadline. A disconnect does not count.</dd>
+<dt>start_ms, elapsed_ms, timeout_ms</dt><dd>Start relative to a common monotonic origin, duration until outcome, and configured deadline interval (required only for timeout). Use 0–86,400,000 ms with up to three decimals. Deadline must be positive. Do not infer starts from UTC timestamps in summary.json. Millisecond rounding can give consecutive exchanges the same start time.</dd>
+</dl>
+<p>Supports FC06 write then FC03 read on a different connection, FC03 exception 04 then FC03 read on the same connection, or FC03 timeout then FC03 read on a newly opened connection. Use a unit from 1 to 247 and a single 16-bit holding target. Map the entire requested block, including neighbouring registers. Include the scenario definition, step checks, value snapshots and acceptance limits. Read and write checks must refer to 16-bit holding registers. Map names must be unique and addresses cannot overlap within an area. Extra traffic, failed steps or omitted events prevent a match.</p>
+</details>
+</div>
+</main>
+</body></html>

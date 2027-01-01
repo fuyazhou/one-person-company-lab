@@ -70,32 +70,84 @@ const guides={
   accept:'Reproduce the worst corners and compare against agreed limits in an ideal passive model.'
  }
 };
-const fromURL=new URLSearchParams(location.search).get('service');
+const handoffs={
+ modbus:{
+  free:['Use the sample CSVs to see how a stale tag can return a plausible value. A custom review follows your two revisions.','用示例 CSV 查看旧标签如何读到看似合理的数值。定制核对使用你的两版点表。'],
+  delivery:[['Change list and read checks','变更清单与读数核对'],['Exceptions report for sign-off','验收异常报告']],
+  acceptZh:'将三项读数核对追溯至源行、预期值和原始字，标记未验证的权限。',
+  second:['List each changed tag with its old and new address, supporting row and unresolved questions.','逐项列出变更标签的新旧地址、依据行和待确认问题。']
+ },
+ bench:{
+  free:['Replay a sample transaction. A custom setup uses your map and agreed client responses.','回放示例通信。定制台架采用你的点表与约定的客户端响应。'],
+  delivery:[['Simulator and scenario scripts','模拟器与场景脚本'],['Scenario evidence report','场景证据报告']],
+  acceptZh:'分别记录写入确认和读回，保留每个约定场景的通信记录与结果。',
+  second:['Compare expected and observed responses for three scenarios and identify missing evidence.','对比三个场景的预期与实际响应，指出缺失证据。']
+ },
+ device:{
+  free:['Check sample frames or run the built-in fault cases. A custom profile follows your manual revision and wiring.','核对示例帧或运行内置故障用例。定制配置依据你的手册版本与接线。'],
+  delivery:[['Replay project and CSV map','回放项目与 CSV 点表'],['Point-by-point evidence guide','逐点验收指南']],
+  acceptZh:'离线复现正常与拒绝用例，逐点对照原始字、单位与结果。',
+  second:['Trace each point to a manual reference, zero-based offset, scaling and invalid-value rule. Mark unknowns.','逐点核对手册依据、从零编址的偏移、比例与无效值规则，标明未知项。']
+ },
+ yield:{
+  free:['Compare sample batches in the browser. A custom review reconciles your two exports by serial and step.','在浏览器对比示例批次。定制核对按序列号和步骤比对你的两份导出。'],
+  delivery:[['Attempt reconciliation table','试次对账表'],['Unresolved records report','未决记录报告']],
+  acceptZh:'追溯变更结果至试次与源行，将待核记录从配对良率分母中分开。',
+  second:['List unmatched serials and steps with source rows and reasons for exclusion.','列出未配对的序列号、步骤、源行与排除原因。']
+ },
+ analog:{
+  free:['Try a loaded circuit in the browser. A custom check uses your component ranges and output limits.','在浏览器试用带载电路。定制核对使用你的元件范围与输出限值。'],
+  delivery:[['Reproducible SPICE model','可复算的 SPICE 模型'],['Load and tolerance report','负载与容差报告']],
+  acceptZh:'在理想无源模型中复现最差组合并与约定限值对比。',
+  second:['List the load and component values at each output extreme and the margin to its limit.','列出输出极值对应的负载、元件值和距离限值的裕量。']
+ }
+};
+const milestones=[
+ ['Agree on inputs, acceptance checks, fee, timing and revision terms in writing.','书面确认输入、验收项、费用、交期与修改条款。'],
+ ['Exchange authorized, anonymised inputs privately. Check one reference case before the full review.','私下交换获授权的脱敏资料，先核对一个参考用例。'],
+ ['Review the files against the selected checks. Record gaps and agree on corrections before sign-off.','按所选验收项核对文件，记录差异，约定修正方式后验收。']
+];
+const params=new URLSearchParams(location.search);
+const fromURL=params.get('service');
 el('service').value=Object.hasOwn(details,fromURL)?fromURL:'modbus';
-const fields=['volume','basis','priority','material'];
+const models=['abb-b23','eastron-sdm630'];
+if(fromURL==='device'&&[...models,'other'].includes(params.get('meter')))el('meter').value=params.get('meter');
+const fields=['volume','basis','priority','material','delivery'];
 function configure(keep){
- const spec=details[el('service').value];
+ const kind=el('service').value,spec=details[kind];
+ el('meterField').hidden=kind!=='device';
+ el('milestones').replaceChildren(...milestones.map(pair=>{
+  const item=document.createElement('li');item.textContent=choice(...pair);return item;
+ }));
  for(const key of fields){
   const prev=el(key).value;
-  const opts=key==='material'?guides[el('service').value].material:spec[key];
+  const opts=key==='material'?guides[kind].material:key==='delivery'?
+   ['Requested deliverable and acceptance check','期望交付物与验收项',...handoffs[kind].delivery]:spec[key];
   if(key!=='priority')el(key+'Title').textContent=choice(opts[0],opts[1]);
-  const rows=key==='priority'?opts:opts.slice(2).concat([['To be confirmed','待确认']]);
+  const rows=key==='priority'?opts:opts.slice(2).concat(key==='delivery'?[]:[['To be confirmed','待确认']]);
   el(key).replaceChildren(...rows.map(pair=>new Option(choice(...pair),pair[0])));
   if(keep&&prev)el(key).value=prev;
-  if(!keep && key!=='priority')el(key).selectedIndex=rows.length-1;
+  if(!keep && key!=='priority' && key!=='delivery')el(key).selectedIndex=rows.length-1;
  }
  update();
 }
 function update(){
  const kind=el('service').value,s=details[kind],scope=choice(...s.scope);
  const guide=guides[kind],material=el('material').selectedIndex;
+ const pack=handoffs[kind],meter=kind==='device'?el('meter').value:'';
+ const missing=meter==='other';
+ const accept=el('delivery').selectedIndex===0?[guide.accept,pack.acceptZh]:pack.second;
+ el('free').textContent=choice(...pack.free);
+ el('acceptance').textContent=choice(...accept);
+ el('missingNote').hidden=!missing;
+ el('missing').parentElement.hidden=missing;
  const single=kind==='modbus'&&material===2;
  const physical=(kind==='analog'||kind==='bench'||kind==='device')&&material===2;
  const incompatible=kind==='yield'&&[1,2].includes(el('basis').selectedIndex);
  const multiple=kind==='device'&&el('basis').selectedIndex===1;
  const oversized=el('volume').selectedIndex!==0&&el('volume').value!=='To be confirmed';
  const blocked=single||physical||incompatible||multiple;
- const uncertain=blocked||oversized||el('volume').value==='To be confirmed'||el('basis').value==='To be confirmed'||
+ const uncertain=(kind==='device'&&!meter)||missing||blocked||oversized||el('volume').value==='To be confirmed'||el('basis').value==='To be confirmed'||
   material!==0;
  const price=s.price?choice('From USD '+s.price,'参考价 '+s.price+' 美元起'):'';
  const reason=single?['Two revisions are required. For one holding-register map, consider an offline bench.','双版本核对需要两版点表。只有一版保持寄存器点表时，可改看离线台架。','Can one map support a bench test?']:
@@ -113,13 +165,17 @@ function update(){
  }
  const example=el('example');
  example.href=single?'?service=bench':guide.example[0];
+ if(models.includes(meter))example.href+='?meter='+meter;
  example.textContent=single?choice('See offline bench scope ↗','查看离线台架范围 ↗'):choice(...guide.example.slice(1));
- const brief=['Hello OPC Lab,','',blocked?'Could you suggest a feasible offline alternative to the '+s.name.toLowerCase()+'?':'I would like to discuss '+(kind==='bench'?'an ':'a ')+s.name.toLowerCase()+'.','',
+ const brief=['Hello Register Bench team,','',blocked?'Could you suggest a feasible offline alternative to the '+s.name.toLowerCase()+'?':
+  missing?'My meter is missing from the Device Library. Could you assess whether an offline profile is feasible?':
+  'I would like to discuss '+(kind==='bench'?'an ':'a ')+s.name.toLowerCase()+'.','',
+  ...(kind==='device'?['Meter: '+(missing?'Unlisted model':meter?el('meter').selectedOptions[0].textContent:'To be confirmed')]:[]),
   s.volume[0]+': '+el('volume').value,s.basis[0]+': '+el('basis').value,guide.material[0]+': '+el('material').value,
   'Goal: '+el('priority').value,'Timing: '+el('window').value,'Purchasing: '+el('terms').value,'',
-  reason?'Scope question: '+reason[2]:
-   s.price?'Standard pilot reference: from USD '+s.price+' (subject to scope).':'Proposed scope: '+s.scope[0],
-  !blocked?'Proposed acceptance: '+guide.accept:'Please identify any requirements that cannot be checked offline.','',
+  ...(reason?['Scope question: '+reason[2]]:s.price?['Standard pilot reference: from USD '+s.price+' (subject to scope).']:[]),
+  ...(!blocked?['Proposed scope: '+s.scope[0],'Requested deliverable: '+el('delivery').value,'Proposed acceptance: '+accept[0]]:
+   ['Please identify any requirements that cannot be checked offline.']),'',
   'Could you confirm required inputs, fee, timing and revision terms before we exchange files?'].join('\n');
  el('brief').textContent=brief;
  el('email').href='mailto:'+el('address').textContent+'?subject='+encodeURIComponent('Scope enquiry - '+s.name)+'&body='+encodeURIComponent(brief.replaceAll('\n','\r\n'));
@@ -137,10 +193,16 @@ function setIssue(){
  button.href='https://github.com/fuyazhou/one-person-company-lab/issues/new?'+params;
 }
 el('service').onchange=()=>{
+ el('meter').selectedIndex=0;
  el('terms').selectedIndex=el('window').selectedIndex=0;
  configure(false);
 };
-el('window').onchange=el('terms').onchange=update;
+el('missing').onclick=()=>{
+ el('meter').value='other';
+ update();
+ el('preview').focus();
+};
+el('meter').onchange=el('window').onchange=el('terms').onchange=update;
 for(const key of fields)el(key).onchange=update;
 el('public').onchange=setIssue;
 el('copy').onclick=async()=>{
@@ -150,8 +212,32 @@ el('copy').onclick=async()=>{
   selection.removeAllRanges();selection.addRange(range);el('copyMessage').textContent=choice('Selected. Use Copy on your device.','已选中，请使用系统复制命令。')
  }
 };
-el('save').onclick=()=>{
- const a=document.createElement('a');a.download='opc-'+el('service').value+'-brief.txt';a.href=URL.createObjectURL(new Blob([el('brief').textContent],{type:'text/plain;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1200)
+function downloadBrief(ext,type,body){
+ const a=document.createElement('a');
+ a.download='register-bench-'+el('service').value+'-brief.'+ext;
+ a.href=URL.createObjectURL(new Blob([body],{type:type+';charset=utf-8'}));
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),1200);
+}
+el('save').onclick=()=>downloadBrief('txt','text/plain',el('brief').textContent);
+el('handoff').onclick=()=>{
+ const doc=document.implementation.createHTMLDocument('Register Bench | Engineering inquiry');
+ const style=doc.createElement('style');
+ style.textContent='@page{size:auto;margin:16mm}body{max-width:46rem;margin:auto;font:11pt/1.38 Arial,sans-serif;color:#102837}h1{font-size:20pt}h2{font-size:13pt;border-top:1px solid #94afa8;padding-top:10pt}article{white-space:pre-wrap}section{break-inside:avoid}ol{padding-left:1.5em}@media screen{body{padding:5vw}}';
+ doc.head.append(style);
+ const add=(tag,text,parent=doc.body)=>{
+  const node=doc.createElement(tag);node.textContent=text;parent.append(node);return node;
+ };
+ add('header','Register Bench  /  Engineering inquiry  /  '+el('address').textContent);
+ add('h1',details[el('service').value].name);
+ add('article',el('brief').textContent);
+ const section=add('section','');
+ add('h2','Proposed delivery milestones',section);
+ const list=add('ol','',section);
+ for(const pair of milestones)add('li',pair[0],list);
+ add('h2','Limits and data handling',section);
+ add('p','For discussion only. No order is placed. Live equipment access, commissioning and certification are excluded. Agree on a private transfer method before exchanging project data.',section);
+ downloadBrief('html','text/html','<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+doc.head.innerHTML+'</head>'+doc.body.outerHTML+'</html>');
 };
 document.addEventListener('localechange',()=>configure(true));
 configure(false);

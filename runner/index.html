@@ -2,22 +2,22 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
-<title>Register Bench · Modbus regression tools · OPC Lab</title>
+<title>Register Bench · Modbus regression tools</title>
 <meta name="description" content="Check Modbus map revisions, replay synthetic reads and scope an independent engineering review. Your files stay in your browser.">
-<link rel="icon" href="data:,"><link rel="stylesheet" href="../bench.css?v=6">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="../bench.css?v=7">
 <script defer src="../bench.js"></script></head><body>
-<header class="mast"><div class="wrap"><a class="brand" href="../index.html"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#c0f697"/><path d="M4 17h6l3-8 5 15 3-9h7" stroke="#0b2132" stroke-width="2.5" stroke-linejoin="round"/></svg>OPC Lab</a>
+<header class="mast"><div class="wrap"><a class="brand" href="../index.html"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#c0f697"/><path d="M4 17h6l3-8 5 15 3-9h7" stroke="#0b2132" stroke-width="2.5" stroke-linejoin="round"/></svg>Register Bench</a>
 <nav aria-label="Products">
 <a href="../device-library/index.html" data-zh="设备库">Device Library</a>
 <a href="../registers/index.html" data-zh="点表编辑">Register Studio</a>
-<a href="../runner/index.html" data-zh="离线复测">Register Bench</a>
+<a href="../runner/index.html" data-zh="离线复测">Offline tools</a>
 <a href="../index.html#experiments" data-zh="更多工具">More tools</a>
 </nav><div class="group utilities"><button id="language" type="button">中文</button><a class="btn border" href="../review/index.html"><span data-zh="申请评估 ↗">Request a review ↗</span></a></div>
 </div></header>
 <main>
 <div class="wide wrap">
 <div class="kicker"><span data-zh="Register Bench   /   Python 3.10+">Register Bench   /   Python 3.10+</span></div>
-<h1>Register Bench</h1>
+<h1 data-zh="离线回归工具">Offline regression tools</h1>
 <p data-zh="用 Python 3.10 或更高版本在本地运行三种检查。无需额外依赖或硬件。">Run all three tools locally with Python 3.10 or later. They use the standard library and run without connected hardware.</p>
 <div class="group"><a class="btn" href="#batch" data-zh="批量检查 RTU 帧 ↓">RTU batch ↓</a><a class="btn border" href="#maps" data-zh="复测点表变更 ↓">Map replay ↓</a><a class="btn border" href="#simulator" data-zh="本机模拟器 ↓">TCP simulator ↓</a></div>
 <h2 id="batch" data-zh="批量检查电表报文">Check a batch of meter readings</h2>
@@ -28,7 +28,7 @@
 <h2 id="maps" data-zh="复测两版点表">Replay two map revisions</h2>
 <p><span data-zh="用独立 Python 实现复算点表结果。脚本依据初值构建寄存器，再在内存中解码读取结果。无需网络、硬件或其他依赖。">Cross-check a map comparison with a separate Python implementation. It builds register words from initial values and decodes the requested reads in memory. No network, hardware or dependencies beyond Python.</span></p>
 <div class="group"><a class="btn" download href="../sample/register-bench-kit.zip"><span data-zh="下载示例包 ↓">Download example kit ↓</span></a><a class="btn" download href="retest.py"><span data-zh="下载 retest.py ↓">Download retest.py ↓</span></a><a class="btn border" href="../registers/compare/index.html"><span data-zh="比较点表 →">Compare maps →</span></a></div>
-<p><small>register-bench-kit.zip · SHA-256 &nbsp; <code>2aaab7eb5caa9e9d61df7e8a85ca8717da4171f7f8b2961c3a840361c7de0c36</code></small></p><p><small>retest.py · SHA-256 &nbsp; <code>1e5dc6405074fd25fd88dc8c8d92be4d363f938f167191eb4916c8731d21871d</code></small></p>
+<p><small>register-bench-kit.zip · SHA-256 &nbsp; <code>faea3b00626ef505847c817b4ec0cd11324bea513fab83e24d5a9a94217c3ffa</code></small></p><p><small>retest.py · SHA-256 &nbsp; <code>1e5dc6405074fd25fd88dc8c8d92be4d363f938f167191eb4916c8731d21871d</code></small></p>
 <details><summary><span data-zh="查看 Python 源码">Inspect the Python source</span></summary><pre id="runnerSource" dir="ltr">&quot;&quot;&quot;Offline cross-check for Register Bench vector plans. Standard library, Python 3.10+.
 
 This runs an in-memory read model, never a PLC or physical serial port. No files
@@ -160,8 +160,9 @@ if __name__ == &quot;__main__&quot;:
 <pre>python3 -I replay.py</pre>
 <p data-zh="打开本机工作台，导入设备库导出的工程 JSON。仅供本机使用，其他本机用户也可能访问端口。按 Ctrl+C 停止。">To explore the local panel, run the command below and import a project JSON exported from Device Library. Other local users may access the loopback ports. Stop with Ctrl+C.</p>
 <pre>python3 -I RegisterBench.pyz --data ./trial --open</pre>
+<div class="inset"><h3 data-zh="核对客户端实际记录">Check the client side</h3><p data-zh="把两次交换的仿真报告与客户端记录对照，复核写后读回、异常及超时恢复。用新版下载包回放后，可选择同一文件夹内的 S3.json 与 S3-client.csv。">Reconcile a two-exchange simulator report with recorded client observations. After replay, select S3.json and S3-client.csv from the same run folder to check a synthetic timeout. Use the latest download for paired files.</p><a class="link" href="evidence/index.html" data-zh="打开客户端对账 →">Compare client evidence →</a></div>
 <h2><span data-zh="需要客户端测试？">Need a client test?</span></h2>
-<p><span data-zh="离线台架服务包含本地 TCP 模拟器、脚本写入、读回及故障恢复核对。确认客户端收包与超时时长还需客户端日志。">An offline bench setup adds a local TCP simulator, scripted writes, readback and fault recovery checks. Client logs are required to confirm actual receipt and timeout duration.</span></p>
+<p><span data-zh="仿真器可免费使用。定制服务包含复核点表、设计场景、核对写后读回及故障恢复。确认客户端收包与超时时长还需客户端日志。">The simulator is free. A custom setup includes a review of your map, tailored scenarios and an independent assessment of readback and recovery. Actual receipt and timeout duration require client evidence.</span></p>
 <div class="group"><a class="btn border" href="../registers/replay/index.html"><span data-zh="查看测试回放">Watch a recorded test</span></a><a class="btn" href="../review/index.html?service=bench"><span data-zh="评估台架服务 →">Scope a bench test →</span></a></div></div></main>
-<footer><div class="wrap"><b>One-Person Company Lab</b><a href="../index.html#experiments"><span data-zh="工程工具与研究">Engineering tools &amp; research</span></a><a href="../review/index.html#privacy"><span data-zh="数据处理">Data handling</span></a></div></footer>
+<footer><div class="wrap"><b>Register Bench</b><a href="../index.html#experiments"><span data-zh="工具目录">Tool directory</span></a><a href="../review/index.html#privacy"><span data-zh="数据处理">Data handling</span></a></div></footer>
 </body></html>

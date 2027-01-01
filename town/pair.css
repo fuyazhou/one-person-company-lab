@@ -91,3 +91,5 @@ details{margin:12px 0;padding:12px 0;border-block:1px solid var(--line)}
  .classroom td,.classroom th{padding:3px}
  .classroom .stats{display:none}
 }
+
+@media(max-width:440px){header .brand{display:none}header a:last-of-type{border-right:none}}

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Match inventory IDs across two spreadsheets · Register Bench</title>
+<meta name="description" content="Reproduce an exact text ID match with two synthetic inventory files. Check pasted ID columns locally for missing and duplicate keys.">
+<link rel="stylesheet" href="../../sample/parser/report.css">
+<link rel="stylesheet" href="screen.css">
+<script defer src="inspect.js"></script>
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="../../index.html"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#c0f697"/><path d="M4 17h6l3-8 5 15 3-9h7" stroke="#0b2132" stroke-width="2.5" stroke-linejoin="round"/></svg>Register Bench</a>
+<a href="#preflight">Check two ID columns ↓</a>
+</div></header>
+<main class="wrap">
+<p class="label">Worked example / Synthetic inventory</p>
+<h1>Match inventory by ID</h1>
+<p class="lead">The second spreadsheet has 100 more rows. Which items moved in or out of the list? Matching IDs reveals <strong>250 missing from B</strong> and <strong>350 missing from A</strong>.</p>
+<dl class="counts">
+<div><dt>In both</dt><dd>5,250</dd></div>
+<div><dt>Only A · Before</dt><dd>250</dd></div>
+<div><dt>Only B · After</dt><dd>350</dd></div>
+</dl>
+<p>A has 5,500 rows (5,250 + 250). B has 5,600 (5,250 + 350). Each ID occurs once per file, so every row belongs to exactly one group.</p>
+<nav aria-label="Download synthetic spreadsheets">
+<a href="BEFORE.xlsx" download>A · BEFORE.xlsx</a>
+<a href="AFTER.xlsx" download>B · AFTER.xlsx</a>
+<a href="id-match.xlsx" download>Result · id-match.xlsx</a>
+</nav>
+<section>
+<h2>Follow one item across the sheets</h2>
+<p>Find <code>00420001</code> in both files. Coupling 168 moved from row 2 to row 2,102. Its bin changed and its stock rose by 12 units.</p>
+<table aria-label="Coupling 168 with ID 00420001">
+<thead><tr><th scope="col">Source</th><th scope="col">Row</th><th scope="col">Bin</th><th scope="col">Stock</th></tr></thead>
+<tbody>
+<tr><th scope="row">A · Before</th><td>2</td><td>A-01-01</td><td>157</td></tr>
+<tr><th scope="row">B · After</th><td>2,102</td><td>Z-01-01</td><td>169</td></tr>
+</tbody>
+</table>
+<p>Of the 5,250 matched pairs, <strong>2,535</strong> differ in at least one other field. Matching establishes which rows to compare. It cannot tell you which values are correct.</p>
+</section>
+<section>
+<h2>Reproduce the counts</h2>
+<ol>
+<li>Open the two source files. Copy <code>Data!A2:A5501</code> from A and <code>Data!A2:A5601</code> from B into the checker below. Keep the IDs as text so leading zeros survive.</li>
+<li>Check the totals against <b>Summary</b> in the result workbook. Trace unmatched IDs in <b>Only A</b> and <b>Only B</b>. Add one to a pasted line number to find its source row when copying these ranges.</li>
+<li>In <b>Matches</b>, enter <code>=OR(NOT(EXACT(D2,H2)),NOT(EXACT(E2,I2)),F2&lt;&gt;J2)</code> in K2. Fill down to K5251. Count TRUE values with <code>=COUNTIF(K2:K5251,TRUE)</code>. Each changed pair counts once, even if several fields differ.</li>
+</ol>
+<p class="note">The example compares literal cell values. It does not validate fields or preserve source formulas or formatting.</p>
+</section>
+<section class="scope" id="preflight">
+<h2>Check two ID columns</h2>
+<p>Paste one text ID per line, without headers. Use synthetic or masked IDs only. Leave out personal data and full records. The checker runs locally and never uploads or saves your input.</p>
+<p>Matching is exact. Case, spaces and leading zeros matter. Blank or duplicate IDs within either column stop the check. One final line break is ignored.</p>
+<div class="inputs">
+<label>A · Before<textarea id="before" rows="5" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" wrap="off" aria-describedby="limits"></textarea></label>
+<label>B · After<textarea id="after" rows="5" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" wrap="off" aria-describedby="limits"></textarea></label>
+</div>
+<p class="note" id="limits">Each column allows 10,000 lines and 500,000 text units (UTF-16). Only ID membership is checked. Line numbers start at 1 in each box.</p>
+<div class="actions">
+<button type="button" id="check">Check IDs</button>
+<button type="button" id="example">Load small example</button>
+<button type="button" id="reset">Clear both</button>
+</div>
+<div id="result" role="status" aria-atomic="true"></div>
+<noscript>Enable JavaScript for the local checker.</noscript>
+</section>
+</main>
+<footer class="wrap"><a href="../index.html">Station review</a><a href="../../review/index.html#desk-general">General questions</a></footer>
+</body>
+</html>

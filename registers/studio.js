@@ -65,7 +65,7 @@ let rawMode=false,records=[],selected=0,summary=[],lines=[],history=[],rawDirty=
 const isBit=p=>['discrete','coil'].includes(p.area);
 const canWrite=p=>['holding','coil'].includes(p.area);
 function orders(p){return isBit(p)?['AB']:cellField('type',p).endsWith('32')?['ABCD','BADC','CDAB','DCBA']:['AB','BA']}
-function snapshot(){return {text:$('source').value,basis:$('basis').value,name:$('project').value,unit:$('units').value,index:selected}}
+function snapshot(){return {text:$('source').value,basis:$('basis').value,name:$('project').value,unit:$('units').value,index:selected,meter:!$('meterNote').hidden}}
 function remember(snap=snapshot()){
  if(!history.length||JSON.stringify(snap)!==JSON.stringify(history.at(-1)))history.push(snap);
  if(history.length>24)history.shift();
@@ -248,6 +248,7 @@ function load(s,table=true){
 }
 function reset(broken=false,initial=false){
  if(!initial)remember();
+ $('meterNote').hidden=true;
  $('basis').value='zero';$('units').value='1';$('project').value='Tank station';
  load(sample+(broken?'\nSpare,input,3,uint16,AB,1,,52,false\nOffset,holding,5,uint16,AB,1,,-5,true':''));
  if(broken){selectRow(8);$('grid').children[8].scrollIntoView({block:'nearest'})}
@@ -286,6 +287,7 @@ for(const k of ['scale','order','writable']){
 }
 $('undo').onclick=()=>{
  const s=history.pop();if(!s)return;
+ $('meterNote').hidden=!s.meter;
  $('project').value=s.name;$('units').value=s.unit;$('basis').value=s.basis;selected=s.index;
  $('source').value=s.text;parseInput(!rawMode);$('undo').disabled=!history.length
 };
@@ -309,7 +311,12 @@ $('upload').onchange=async e=>{
  try{
   requireTrue(f.size<=1000000,'CSV exceeds 1 MB');
   const text=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());
-  remember();load(text)
+  remember();
+  if(!$('meterNote').hidden){
+   $('meterNote').hidden=true;
+   if($('project').value===meter.name)$('project').value='Imported map'
+  }
+  load(text)
  }catch(error){
   remember();
   showWarning(error instanceof TypeError?'Invalid UTF-8. File not imported.':error.message);
@@ -325,8 +332,43 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('exports').hidde
 $('print').onclick=()=>{$('preview').open=true;window.print()};
 $('json').onclick=()=>{if(checked)file('project.json',JSON.stringify(checked,null,2))};
 $('download').onclick=()=>{if(checked)file('zero-based.csv',[fields.join(','),...checked.points.map(p=>fields.map(k=>'"'+String(p[k]).replaceAll('"','""')+'"').join(','))].join('\r\n'))};
-translate();reset(false,true);
-if(new URLSearchParams(location.search).get('example')==='cooler'){
+// Keep these v1 samples inline so the studio works from a local HTML copy.
+const meterExamples=new Map([
+ ['abb-b23',{
+  name:'ABB B23 Modbus v1',
+  en:'Use L1–N only with 3P4W. If every word of a reading is FFFF, discard it before scaling.',
+  zh:'本示例仅在 3P4W 下使用 L1–N。若某读数的所有寄存器字均为 FFFF，该读数无效，请在换算前剔除。',
+  csv:`name,area,address,type,order,scale,unit,initial,writable
+L1-N voltage,holding,23296,uint32,ABCD,0.1,V,230.5,False
+L1 current,holding,23308,uint32,ABCD,0.01,A,12.5,False
+Frequency,holding,23340,uint16,AB,0.01,Hz,50.0,False`
+ }],
+ ['eastron-sdm630',{
+  name:'Eastron SDM630-Modbus v1',
+  en:'Use L1–N with 1P2W or 3P4W. In 3P3W, zero means L1–N is unavailable. Confirm word order (ABCD or CDAB).',
+  zh:'L1–N 适用于 1P2W 或 3P4W。在 3P3W 下，零值表示 L1–N 不可用。请确认字序（ABCD 或 CDAB）。',
+  csv:`name,area,address,type,order,scale,unit,initial,writable
+L1-N voltage,input,0,float32,ABCD,1.0,V,230.5,False
+L1 current,input,6,float32,ABCD,1.0,A,12.5,False
+Frequency,input,70,float32,ABCD,1.0,Hz,50.0,False`
+ }]
+]);
+const params=new URLSearchParams(location.search),slug=params.get('meter');
+const meter=params.get('example')==='cooler'?null:meterExamples.get(slug);
+if(meter){
+ $('meterBack').href='../device-library/index.html?meter='+slug;
+ $('meterName').textContent=meter.name;
+ $('meterRules').textContent=meter.en;
+ $('meterRules').dataset.z=meter.zh
+}
+translate();
+if(meter){
+ $('meterNote').hidden=false;
+ $('project').value=meter.name;
+ $('basis').value='zero';$('units').value='1';
+ load(meter.csv)
+}else reset(false,true);
+if(params.get('example')==='cooler'){
  const example={
   "name": "Synthetic cooler R1",
   "unit": 7,

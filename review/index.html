@@ -4,10 +4,15 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Request an engineering review · OPC Lab</title>
 <meta name="description" content="Check Modbus map revisions, replay synthetic reads and scope an independent engineering review. Your files stay in your browser.">
-<link rel="icon" href="data:,"><link rel="stylesheet" href="../bench.css">
-<script defer src="../bench.js"></script><script defer src="intake.js"></script></head><body>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="../bench.css?v=6">
+<script defer src="../bench.js"></script><script defer src="intake.js?v=2"></script></head><body>
 <header class="mast"><div class="wrap"><a class="brand" href="../index.html"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#c0f697"/><path d="M4 17h6l3-8 5 15 3-9h7" stroke="#0b2132" stroke-width="2.5" stroke-linejoin="round"/></svg>OPC Lab</a>
-<nav><a class="" href="../index.html#work"><span data-zh="服务">Services</span></a><a class="" href="../index.html#experiments"><span data-zh="工具">Tools</span></a><a class="" href="../runner/index.html"><span data-zh="离线复测">Offline runner</span></a><button id="language" type="button">中文</button><a class="btn border" href="#send"><span data-zh="联系">Contact</span></a></nav>
+<nav aria-label="Products">
+<a href="../device-library/index.html" data-zh="设备库">Device Library</a>
+<a href="../registers/index.html" data-zh="点表编辑">Register Studio</a>
+<a href="../runner/index.html" data-zh="离线复测">Register Bench</a>
+<a href="../index.html#experiments" data-zh="更多工具">More tools</a>
+</nav><div class="group utilities"><button id="language" type="button">中文</button><a class="btn border" href="#send"><span data-zh="联系">Contact</span></a></div>
 </div></header>
 <main>
 <div class="wrap section review-page">
@@ -16,7 +21,7 @@
 <p class="intro"><span data-zh="先核对服务范围，再生成私下询价邮件。无需注册或上传文件。">Check the scope and prepare a private email. No account or files needed.</span></p>
 <div class="intake">
 <div>
-<label for="service"><span data-zh="服务类型">Service</span></label><select id="service"><option value="modbus" data-zh="双版本点表核对">Two-map review</option><option value="bench" data-zh="离线仿真台配置">Offline bench setup</option><option value="yield" data-zh="产测日志核对">Test log review</option><option value="analog" data-zh="电路设计检查">Circuit design check</option></select>
+<label for="service"><span data-zh="服务类型">Service</span></label><select id="service"><option value="modbus" data-zh="双版本点表核对">Two-map review</option><option value="bench" data-zh="离线仿真台配置">Offline bench setup</option><option value="device" data-zh="只读电表配置核对">Read-only meter profile review</option><option value="yield" data-zh="产测日志核对">Test log review</option><option value="analog" data-zh="电路设计检查">Circuit design check</option></select>
 <label for="volume" id="volumeTitle"></label><select id="volume"></select>
 <label for="basis" id="basisTitle"></label><select id="basis"></select>
 <label for="priority" id="priorityTitle"><span data-zh="最关心的问题">Main question</span></label><select id="priority"></select>

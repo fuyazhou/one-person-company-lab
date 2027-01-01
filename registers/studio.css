@@ -24,3 +24,9 @@ button i{pointer-events:none}
 :is(.replayLink,.compareLink):hover{text-decoration:underline}
 .actions{flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:880px){.actions{justify-content:flex-start}:is(.replayLink,.compareLink){order:3}}
+
+#meterNote{margin-bottom:18px;padding:12px 16px;border-left:3px solid var(--teal);background:var(--soft);line-height:1.6}
+#meterBack{display:inline-block;margin-right:12px;text-decoration:underline}
+#meterName{margin-right:6px}
+@media(max-width:720px){header .top nav{gap:6px;height:auto;flex-wrap:wrap;padding:5px 0}header .top nav a{font-size:12px;min-height:33px}}
+@media(max-width:440px){header .top nav{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}header .top nav a{font-size:13px}}

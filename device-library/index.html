@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Modbus Device Library · OPC Lab</title>
+<style>:root{--ink:#121f36;--muted:#52627a;--edge:#dce3ec;--blue:#1e54cb;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--side:246px}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#fff;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button,a{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:550;text-decoration:none}
+button{border:1px solid var(--edge);border-radius:7px;padding:8px 13px;background:white;transition:background .13s,border-color .13s}
+button:hover{background:#f2f6fc;border-color:#b1c2da}
+button:disabled{cursor:default;opacity:.45}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #7ca2ff;outline-offset:1px}
+button.link,a{color:var(--blue);border:none;background:none;padding:0}
+a:hover,.link:hover{text-decoration:underline}
+svg{flex:none;vertical-align:middle}
+i{display:inline-flex}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,2.8vw,38px);line-height:1.22;letter-spacing:-1.25px;margin:5px 0 8px}
+h2{font-size:19px;letter-spacing:-.45px}
+h3{font-size:15px}
+p{line-height:1.55;color:var(--muted)}
+.eyebrow,.labels,.formtop>span:first-child{font-size:11px;line-height:1.5;font-weight:650;text-transform:uppercase;letter-spacing:1.2px}
+aside{position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;width:var(--side);background:#101e35;color:white;padding:0 18px 24px;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;height:75px;min-height:75px;font-size:20px;font-weight:650;letter-spacing:-.6px}
+.sideTitle{color:#aebed5;margin:26px 4px 13px}
+.search{display:flex;align-items:center;background:#1b2c47;border-radius:7px;border:1px solid #32445f;padding-left:11px;color:#b8c7dd}
+.search input{min-width:0;color:white;border:0;background:none;font-weight:400}
+.search input::placeholder{color:#afc0d6}
+nav{margin:17px -5px 20px}
+nav button,.sideEnd button{display:flex;width:100%;background:transparent;border:1px solid transparent;color:#cad6e8;justify-content:flex-start;text-align:left}
+nav button{gap:12px;padding:13px 10px;margin-bottom:5px;font-weight:600;line-height:1.4}
+nav button svg{color:#99b1ce}
+nav button[aria-pressed=true]{background:#233d68;color:white;border-color:#355688;box-shadow:inset 3px 0 #74a5ff}
+nav button[aria-pressed=true] svg{color:#a7caff}
+nav button span small{display:block;font-size:12px;letter-spacing:.1px;color:#b4c8e4;margin-bottom:2px;font-weight:450}
+nav button:hover,.sideEnd button:hover{background:#213450;border-color:#354d71}
+nav p,.sideEnd p{color:#b0c0d7;font-size:13px}
+.sideEnd{margin-top:auto;border-top:1px solid #32415a;padding:20px 6px 0}
+.sideEnd b{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:550}
+.sideEnd b i{color:#78d6bb}
+.sideEnd p{margin:7px 0 14px}
+.sideEnd button{padding:7px 0}
+main{margin-left:var(--side)}
+.top,.bar,header,footer,.formtop{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.top{border-bottom:1px solid var(--edge);padding:13px clamp(24px,4vw,64px)}
+.top span,header #details,footer{font-size:13px;color:var(--muted)}
+.top span{display:flex;align-items:center;gap:11px}
+.top b{color:#a9b7cd;font-weight:400}
+article{max-width:1160px;margin:0 auto;padding:0 clamp(24px,4vw,64px) 22px}
+header{margin:28px 0 21px}
+header .eyebrow{color:var(--blue)}
+header a{font-size:13px}
+.sheet{border:1px solid var(--edge);border-radius:9px;overflow:hidden}
+.row{display:grid;width:100%;grid-template-columns:1.48fr 1fr .8fr 1fr .7fr .94fr 16px;text-align:left;align-items:center;column-gap:8px;padding:12px 17px}
+.labels{background:#f6f8fb;color:var(--muted);font-size:10.5px;letter-spacing:.95px;padding-block:10px}
+#points button{border:none;border-radius:0;border-top:1px solid var(--edge);font-weight:400;font-size:13.5px}
+#points button:focus-visible{outline-offset:-3px}
+#points button span:not(:first-child){font:13px var(--mono)}
+#points button span:first-child,.row span:nth-child(6){font-weight:600}
+#points button[aria-pressed=true]{background:#eff5ff;color:#164cb9;box-shadow:inset 3px 0 var(--blue)}
+#points button:not([aria-pressed=true]) svg{color:#91a1ba}
+.tabs{display:flex;gap:26px;border-bottom:1px solid var(--edge);margin:21px 0}
+.tabs button{padding:12px 0;color:var(--muted);border:0;border-radius:0;background:none;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button:hover,.tabs button[aria-pressed=true]{color:var(--blue);border-color:currentColor}
+.bar{margin:0 0 15px}
+select,input{display:block;width:100%;height:38px;min-width:0;border:1px solid #cbd5e3;border-radius:6px;background-color:#fff;padding:7px 10px;font-size:14px;font-weight:400}
+select{padding-right:24px;text-overflow:ellipsis}
+label{font-size:13px;font-weight:550;display:block;min-width:0}
+label small{font:11px var(--mono);color:var(--muted);margin-left:4px}
+.case{max-width:54%}
+.case select{font-size:13px}
+.workspace{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);border:1px solid var(--edge);border-radius:10px;overflow:hidden}
+form,.reading{padding:21px 23px}
+.formtop{margin-bottom:13px;min-height:22px;color:var(--muted);font-size:13px}
+form label{margin-bottom:11px}
+label>input,label>select{margin-top:4px}
+.hex{font:15px var(--mono);letter-spacing:.25px;background:#fafbfd}
+.hex::placeholder{font:13px Arial,sans-serif;letter-spacing:0}
+.settings{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px}
+.settings select{padding:5px;font-size:13px}
+.fine{font-size:12px}
+.primary{padding:10px 18px;color:white;background:var(--blue);border:none;margin-top:15px}
+.primary:hover{background:#133e9e}
+.reading{display:flex;flex-direction:column;min-width:0;background:#f6f8fc;border-left:1px solid var(--edge)}
+#status{display:flex;align-items:center;font-weight:600;gap:6px}
+#status:before{content:"";background:currentColor;border-radius:50%;width:7px;height:7px}
+.pass{color:#007557}.fail{color:#b0322c}.unverified,.not_applicable{color:#8c5400}
+#value{font:600 clamp(32px,3vw,46px)/1.2 var(--mono);letter-spacing:-2px;overflow-wrap:anywhere;margin-bottom:6px}
+#value small{font:500 21px var(--mono);color:var(--muted);letter-spacing:0}
+#value.long{font-size:26px;letter-spacing:-.7px}
+#message,#meta{font-size:13px;overflow-wrap:anywhere}
+#packet{display:flex;gap:4px;margin:20px 0;flex-wrap:wrap}
+.byte{display:flex;flex-direction:column;text-align:center;gap:6px}
+.byte b{background:#e6ebf3;padding:8px 9px;font:550 14px var(--mono);border-radius:4px;white-space:pre}
+.byte.data b{background:#dbe7ff;color:#174db6}
+.byte small{font-size:11px;color:var(--muted)}
+#meta{color:var(--muted);margin-bottom:16px}
+.actions{display:flex;gap:11px;margin-top:auto}
+.actions button{font-size:13px}
+footer{margin-top:23px;padding-top:16px;border-top:1px solid var(--edge)}
+dialog{width:min(92vw,500px);color:var(--ink);border:none;border-radius:12px;padding:26px;box-shadow:0 18px 60px #0b21432b}
+dialog::backdrop{background:#0c1c3677}
+dialog p,#proof p,#matrix p{margin:9px 0 17px}
+#content button{width:100%;margin:5px 0;padding:12px;justify-content:flex-start}
+#content small,#proof small{display:block;overflow-wrap:anywhere;color:var(--muted);margin-top:13px}
+.caseRow{width:100%;justify-content:space-between;text-align:left;padding:12px 4px;border-radius:0;border:none;border-bottom:1px solid var(--edge);font-size:13px}
+.caseRow span{display:block;flex:1}
+.caseRow span small{display:block;font-weight:400;color:var(--muted)}
+.caseRow strong{font-weight:550}
+#proof{max-width:780px}
+#proof h3{margin-top:21px}
+#proof code,#matrix code{overflow-wrap:anywhere}
+#panel0,#panel1,#panel2{animation:arrive .16s ease-out}
+@keyframes arrive{from{opacity:.5;transform:translateY(4px)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+[hidden]{display:none!important}
+@media(max-width:1160px){:root{--side:214px}form,.reading{padding:18px 15px}.settings{grid-template-columns:1fr 1fr}.byte b{padding:8px 6px}.row{padding-inline:10px}}
+@media(max-width:980px){:root{--side:0px}aside{position:static;width:auto;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:10px;padding-bottom:12px}.brand{height:54px;min-height:54px}.sideTitle,.sideEnd{display:none}nav{grid-column:1/-1;display:flex;gap:8px;margin:0}nav button{margin:0;padding:7px 10px}nav button svg{width:22px}nav button small{display:inline}article{padding-inline:20px}.top{padding:10px 20px}}
+@media(max-width:760px){.workspace{display:block}.reading{border:0;border-top:1px solid var(--edge)}.row{grid-template-columns:1.35fr 1fr 1fr 14px}.row span:nth-child(n+3):nth-child(-n+5){display:none}header{margin-top:18px}header a{font-size:12px;gap:3px}.case{max-width:100%}.bar{flex-wrap:wrap;gap:8px}.bar .case{width:100%}.brand{font-size:16px}.top span{font-size:12px;gap:6px}.tabs{margin:14px 0;gap:21px}.sideEnd{display:none}#details{max-width:260px}footer{align-items:start;flex-direction:column}.search{min-width:0}.search input{font-size:13px}article,.top{padding-inline:14px}aside{padding-inline:12px}nav button{font-size:13px;gap:6px}.settings{grid-template-columns:1fr 1fr}.row{gap:3px}.hex{font-size:14px;letter-spacing:0}.caseRow{font-size:12px}.caseRow strong{max-width:95px}}
+@media(max-width:460px){aside{grid-template-columns:1.2fr 1fr}.brand{font-size:15px;gap:5px}.brand svg{width:23px}nav button svg,.top span i,header a svg{display:none}.top button{font-size:12px;padding:7px 9px}header{align-items:start;flex-direction:column;gap:7px}h1{font-size:26px}.labels{letter-spacing:.4px}#points button,#points button span:not(:first-child){font-size:12px}.row{padding:10px 6px;grid-template-columns:1.4fr .88fr .96fr 12px}.tabs button{font-size:13px}.tabs{gap:16px}.byte b{font-size:12px}.hex{font-size:12.5px}.formtop .link{font-size:12px}.settings{gap:6px}.reading,form{padding:14px 10px}}
+@media print{aside,.top,.tabs,button,.case,footer,.actions,.primary,.link{display:none!important}main{margin:0}article{padding:0}.workspace{display:grid;grid-template-columns:1.1fr 1fr;break-inside:avoid}#edit input{font-size:12px}.reading{border-left:1px solid var(--edge)}.settings{grid-template-columns:1fr 1fr}}
+#printNote{display:none}
+@media print{#edit{display:none}#printNote{display:block;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;font:11px/1.7 var(--mono)}.sheet .row{display:grid!important}#points button[aria-pressed=true]{font-weight:700}.top,.tabs,.actions,.case,.sideEnd,aside,footer{display:none}.reading{min-width:0}.byte b{padding:4px}.row span{display:block!important}.row{grid-template-columns:1.4fr 1fr .85fr 1fr .7fr 1fr 16px}}
+.batchActions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:17px 0 10px}
+.batchActions .primary{margin:0}
+#summary{margin-top:20px;overflow-wrap:anywhere}
+#rows .caseRow{display:flex;gap:16px;align-items:center;overflow-wrap:anywhere}
+#rows .caseRow span{min-width:0}
+#rows .caseRow b{font-weight:500}
+@media(max-width:460px){.tabs{justify-content:space-between;gap:4px}.tabs button{font-size:12px}#details{max-width:none}.caseRow{gap:7px}#rows .caseRow{gap:9px}.batchActions button{font-size:12px;padding:8px}.batchActions{gap:6px}}
+@media(min-width:980px) and (max-height:850px){header{margin:16px 0}.tabs{margin:12px 0}.row{padding-block:8px}.bar{margin-bottom:10px}form,.reading{padding-block:14px}.top{padding-block:8px}.formtop{margin-bottom:7px}.primary{margin-top:10px}}
+
+:root{--blue:#00685b}
+aside{background:#0b2132}
+a.brand{justify-content:flex-start;color:white}
+.sideTitle{margin-top:10px}
+nav button[aria-pressed=true]{background:#1a3d46;border-color:#396266;box-shadow:inset 3px 0 #c0f697}
+nav button[aria-pressed=true] svg{color:#c0f697}
+.top em{font-style:normal}
+.suite,.offline{display:flex;gap:16px;flex-wrap:wrap;font-size:13px}
+.suite{padding:18px 4px 24px;border-top:1px solid #ffffff28;flex-direction:column;align-items:flex-start}
+.suite a{color:#d5e2eb}.suite a:first-child{color:#c0f697}
+.offline{margin:20px 0 32px}
+@media(max-width:980px){.suite{grid-column:1/-1;flex-direction:row;gap:8px 18px;padding:10px 0 0;font-size:12px}}
+@media(max-width:520px){.top em,.top b{display:none}.suite{gap:8px 12px}.offline{gap:12px}}
+@media print{.offline,.suite{display:none}}
+</style>
+</head>
+<body>
+<aside>
+
+  <a href="../index.html" class="brand" aria-label="OPC Lab home"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#c0f697"/><path d="M4 17h6l3-8 5 15 3-9h7" stroke="#0b2132" stroke-width="2.5" stroke-linejoin="round"/></svg>OPC Lab</a>
+  <div class="eyebrow sideTitle">Device library</div>
+  <label class="search"><i data-icon="search"></i><input id="query" type="search" aria-label="Filter meters" placeholder="Filter meters" autocomplete="off"></label>
+  <nav id="devices" aria-label="Electricity meters"></nav>
+  <div class="suite">
+  <a id="openStudio" target="_blank" rel="noopener noreferrer" href="../registers/index.html">Edit sample in Studio ↗</a>
+  <a href="../runner/index.html" target="_blank" rel="noopener noreferrer">Register Bench ↗</a>
+  <a href="../review/index.html?service=device" target="_blank" rel="noopener noreferrer">Request a profile ↗</a>
+  </div>
+  <div class="sideEnd"><b><i data-icon="lock"></i>Local processing</b><p>Read-only checks. Frames stay in this browser tab.</p><button id="help"><i data-icon="book"></i>Quick guide</button></div>
+</aside>
+<main>
+  <div class="top"><span><i data-icon="layers"></i> Device Library <b>/</b> <em>Electricity meters</em></span><button id="exports"><i data-icon="download"></i>Export kit</button></div>
+  <article>
+    <header><div><div class="eyebrow" id="vendor"></div><h1 id="model"></h1><div id="details"></div></div><a id="manual" target="_blank" rel="noopener noreferrer">Register map <i data-icon="external"></i></a></header>
+    <div class="sheet"><div class="row labels"><span>Measurement</span><span>Reference</span><span>Offset</span><span>Format</span><span>Scale</span><span>Sample</span><span></span></div>
+    <div id="points" role="group" aria-label="Read-only measurements"></div></div>
+    <div class="tabs" role="group" aria-label="Workspace view"><button id="tab0" aria-pressed="true">Frame check</button><button id="tab1">Test suite</button><button id="tab2">Evidence</button><button id="tab3">Batch CSV</button></div>
+    <section id="panel0">
+      <div class="bar"><h2 id="pointName"></h2><label class="case"><select id="case" aria-label="Load a test case"></select></label></div>
+      <div class="workspace">
+        <pre id="printNote"></pre><form id="edit" autocomplete="off">
+          <div class="formtop"><span id="origin"></span><button id="custom" class="link" type="button">Enter my frames</button></div>
+          <label>Request <small>HEX</small><input id="request" class="hex" type="text" spellcheck="false" placeholder="Optional · needed to verify offset"></label>
+          <label>Reply <small>HEX</small><input id="reply" class="hex" type="text" spellcheck="false" placeholder="Paste one RTU response including CRC"></label>
+          <div class="settings">
+            <label>Wiring<select id="wiring"></select></label><label>Order<select id="order"></select></label>
+            <label>Expected<input id="expected" type="text" inputmode="decimal" placeholder="Optional"></label>
+            <label>± Tolerance<input id="tolerance" type="text" inputmode="decimal" placeholder="0"></label>
+          </div>
+          <p class="fine" id="hint">Use one request and reply from unit 1, including CRC.</p>
+          <button type="submit" class="primary"><i data-icon="play"></i>Check frames</button>
+        </form>
+        <section class="reading" aria-label="Frame check result">
+          <div class="formtop"><span class="eyebrow">Decoded value</span><span id="status"></span></div>
+          <div aria-live="polite" aria-atomic="true"><div id="value"></div><p id="message"></p></div>
+          <div id="packet"></div>
+          <div id="meta"></div>
+          <div class="actions"><button id="save"><i data-icon="download"></i>Result JSON</button><button id="print"><i data-icon="print"></i>Print</button></div>
+        </section>
+      </div>
+    </section>
+    <section id="panel1" hidden>
+      <div class="bar"><h2>Offline regression</h2><button id="rerun"><i data-icon="play"></i>Run all cases</button></div>
+      <div id="matrix"></div>
+    </section>
+    <section id="panel2" hidden><div id="proof"></div></section>
+    <section id="panel3" hidden>
+      <div class="bar"><h2>Check both meters from a CSV</h2><button id="sampleCSV"><i data-icon="download"></i>Template</button></div>
+      <p>One row per RTU exchange. Use the template to compare saved readings after a driver or configuration change. Include independent expected values. Only supplied rows are checked.</p>
+      <div class="batchActions"><button class="primary" id="openCSV"><i data-icon="file"></i>Open CSV</button><input type="file" hidden id="file" accept=".csv,text/csv">
+      <button id="tryCSV">Run example</button><button id="saveCSV" disabled>Result JSON</button><button id="clearCSV" class="link">Clear</button></div>
+      <p class="fine">Local only · UTF-8 · Up to 2,000 rows or 1 MiB · The zero-based points export uses a different format.</p>
+      <div id="summary" aria-live="polite"></div><div id="rows"></div>
+    </section>
+    <footer><span>Modbus RTU · Unit 1 · No hardware tested</span><button class="link" id="how">How checks work <i data-icon="arrow"></i></button></footer>
+    <div class="offline"><a href="DeviceLibrary.zip" download>Offline library ↓</a>
+      <a href="BatchRunner.zip" download>Python batch runner ↓</a>
+      <a href="SHA256SUMS.txt">SHA-256</a>
+      <a href="../runner/index.html#batch">Batch instructions →</a>
+    </div>
+  </article>
+</main>
+<dialog id="modal"><div class="bar"><h2 id="heading"></h2><button id="close" aria-label="Close"><i data-icon="close"></i></button></div><div id="content"></div></dialog>
+<noscript>This offline workbench requires JavaScript. The individual guide.html files work without it.</noscript>
+<script id="catalog" type="application/json">[{"profile": {"slug": "eastron-sdm630", "vendor": "Eastron", "model": "SDM630-Modbus", "revision": "v1", "hardware": "unknown", "firmware": "unknown", "source": {"title": "Eastron SDM630Modbus Smart Meter Modbus Protocol Implementation", "version": "V1.8", "url": "https://www.eastroneurope.com/images/uploads/products/protocol/SDM630_MODBUS_Protocol.pdf", "sha256": "3968e14300023271c4dcd1acf450b8a1bc06cf961b2231d2b448e8e8c1fc57ee", "accessed": "2027-01-01", "sections": "PDF pp. 1-3, 7, 16, 18-19. FC04 reads two input registers per Float32. Register Order defaults to ABCD and can be changed to CDAB. Confirm the setting."}, "points": [{"id": "voltage", "name": "L1-N voltage", "page": 2, "reference": "30001", "address_rule": "Subtract 30001", "address": 0, "fc": 4, "area": "input", "count": 2, "type": "float32", "order": "ABCD", "orders": ["ABCD", "CDAB"], "scale": 1, "unit": "V", "initial": 230.5, "writable": false, "invalid": [], "wiring": ["1P2W", "3P4W"], "applicability": "In 3P3W a zero denotes an unavailable measurement."}, {"id": "current", "name": "L1 current", "page": 2, "reference": "30007", "address_rule": "Subtract 30001", "address": 6, "fc": 4, "area": "input", "count": 2, "type": "float32", "order": "ABCD", "orders": ["ABCD", "CDAB"], "scale": 1, "unit": "A", "initial": 12.5, "writable": false, "invalid": [], "wiring": [], "applicability": "Available in 1P2W, 3P3W and 3P4W."}, {"id": "frequency", "name": "Frequency", "page": 3, "reference": "30071", "address_rule": "Subtract 30001", "address": 70, "fc": 4, "area": "input", "count": 2, "type": "float32", "order": "ABCD", "orders": ["ABCD", "CDAB"], "scale": 1, "unit": "Hz", "initial": 50, "writable": false, "invalid": [], "wiring": [], "applicability": "Available in 1P2W, 3P3W and 3P4W."}]}, "vectors": [{"id": "voltage", "point": "voltage", "label": "L1\u2013N voltage \u00b7 230.5 V", "kind": "synthetic", "request": "01 04 00 00 00 02 71 CB", "reply": "01 04 04 43 66 80 00 6F DF", "wiring": "3P4W", "order": "ABCD", "expected": 230.5, "tolerance": 0, "status": "pass", "code": "ok", "pages": [2]}, {"id": "current", "point": "current", "label": "L1 current \u00b7 12.5 A", "kind": "synthetic", "request": "01 04 00 06 00 02 91 CA", "reply": "01 04 04 41 48 00 00 6F AE", "wiring": "3P4W", "order": "ABCD", "expected": 12.5, "tolerance": 0, "status": "pass", "code": "ok", "pages": [2]}, {"id": "frequency", "point": "frequency", "label": "Frequency \u00b7 50 Hz", "kind": "synthetic", "request": "01 04 00 46 00 02 90 1E", "reply": "01 04 04 42 48 00 00 6F EA", "wiring": "3P4W", "order": "ABCD", "expected": 50, "tolerance": 0, "status": "pass", "code": "ok", "pages": [3]}, {"id": "voltage-manual", "point": "voltage", "label": "Manual \u00a73.8.1 \u00b7 230.2 V at one decimal", "kind": "manual", "request": "01 04 00 00 00 02 71 CB", "reply": "01 04 04 43 66 33 34 1B 38", "wiring": "3P4W", "order": "ABCD", "expected": 230.2, "tolerance": 0.05, "status": "pass", "code": "ok", "pages": [18, 19]}, {"id": "voltage-cdab", "point": "voltage", "label": "Low word first \u00b7 configured CDAB", "kind": "synthetic", "request": "01 04 00 00 00 02 71 CB", "reply": "01 04 04 80 00 43 66 63 5E", "wiring": "3P4W", "order": "CDAB", "expected": 230.5, "tolerance": 0, "status": "pass", "code": "ok", "pages": [2, 7]}, {"id": "voltage-reply-only", "point": "voltage", "label": "Reply without request", "kind": "negative", "request": "", "reply": "01 04 04 43 66 80 00 6F DF", "wiring": "3P4W", "order": "ABCD", "expected": 230.5, "tolerance": 0, "status": "unverified", "code": "request_missing", "pages": [2]}, {"id": "voltage-offset", "point": "voltage", "label": "Plausible voltage at offset 2", "kind": "negative", "request": "01 04 00 02 00 02 D0 0B", "reply": "01 04 04 43 66 80 00 6F DF", "wiring": "3P4W", "order": "ABCD", "expected": 230.5, "tolerance": 0, "status": "fail", "code": "offset", "pages": [2]}, {"id": "voltage-swapped", "point": "voltage", "label": "Reversed words with ABCD selected", "kind": "negative", "request": "01 04 00 00 00 02 71 CB", "reply": "01 04 04 80 00 43 66 63 5E", "wiring": "3P4W", "order": "ABCD", "expected": 230.5, "tolerance": 0, "status": "fail", "code": "order", "pages": [2, 7]}, {"id": "voltage-unknown-order", "point": "voltage", "label": "Word order unknown", "kind": "negative", "request": "01 04 00 00 00 02 71 CB", "reply": "01 04 04 43 66 80 00 6F DF", "wiring": "3P4W", "order": "unknown", "expected": 230.5, "tolerance": 0, "status": "unverified", "code": "order_unknown", "pages": [2, 7]}, {"id": "voltage-three-wire", "point": "voltage", "label": "Zero in three-wire mode", "kind": "negative", "request": "01 04 00 00 00 02 71 CB", "reply": "01 04 04 00 00 00 00 FB 84", "wiring": "3P3W", "order": "ABCD", "expected": 0, "tolerance": 0, "status": "not_applicable", "code": "wiring", "pages": [2]}, {"id": "voltage-unknown-wiring", "point": "voltage", "label": "Zero with unknown wiring", "kind": "negative", "request": "01 04 00 00 00 02 71 CB", "reply": "01 04 04 00 00 00 00 FB 84", "wiring": "unknown", "order": "ABCD", "expected": 0, "tolerance": 0, "status": "unverified", "code": "wiring_unknown", "pages": [2]}, {"id": "voltage-crc", "point": "voltage", "label": "Corrupt reply CRC", "kind": "negative", "request": "01 04 00 00 00 02 71 CB", "reply": "01 04 04 43 66 80 00 6F DE", "wiring": "3P4W", "order": "ABCD", "expected": 230.5, "tolerance": 0, "status": "fail", "code": "crc", "pages": [2]}, {"id": "voltage-unit", "point": "voltage", "label": "Reply from unit 2", "kind": "negative", "request": "01 04 00 00 00 02 71 CB", "reply": "02 04 04 43 66 80 00 5C DF", "wiring": "3P4W", "order": "ABCD", "expected": 230.5, "tolerance": 0, "status": "fail", "code": "unit", "pages": [2]}, {"id": "voltage-exception", "point": "voltage", "label": "Exception 02 \u00b7 illegal data address", "kind": "negative", "request": "01 04 00 00 00 02 71 CB", "reply": "01 84 02 C2 C1", "wiring": "3P4W", "order": "ABCD", "expected": 230.5, "tolerance": 0, "status": "fail", "code": "exception", "pages": [2, 21]}, {"id": "voltage-truncated", "point": "voltage", "label": "Incomplete reply", "kind": "negative", "request": "01 04 00 00 00 02 71 CB", "reply": "01 04 04 43", "wiring": "3P4W", "order": "ABCD", "expected": 230.5, "tolerance": 0, "status": "fail", "code": "length", "pages": [2]}, {"id": "current-swapped", "point": "current", "label": "Reversed current words", "kind": "negative", "request": "01 04 00 06 00 02 91 CA", "reply": "01 04 04 00 00 41 48 CB E2", "wiring": "3P4W", "order": "ABCD", "expected": 12.5, "tolerance": 0, "status": "fail", "code": "order", "pages": [2, 7]}, {"id": "current-no-reference", "point": "current", "label": "Current without an expected value", "kind": "negative", "request": "01 04 00 06 00 02 91 CA", "reply": "01 04 04 41 48 00 00 6F AE", "wiring": "3P4W", "order": "ABCD", "expected": null, "tolerance": 0, "status": "unverified", "code": "expected_missing", "pages": [2]}, {"id": "frequency-nonfinite", "point": "frequency", "label": "Non-finite frequency", "kind": "negative", "request": "01 04 00 46 00 02 90 1E", "reply": "01 04 04 7F C0 00 00 E2 6C", "wiring": "3P4W", "order": "ABCD", "expected": 50, "tolerance": 0, "status": "fail", "code": "nonfinite", "pages": [3]}], "tcp": [{"point": "voltage", "status": "pass", "vector_id": "voltage", "host": "127.0.0.1", "transaction": 1, "bench_version": "0.2.0", "request_tcp": "00 01 00 00 00 06 01 04 00 00 00 02", "reply_tcp": "00 01 00 00 00 07 01 04 04 43 66 80 00", "request_pdu": "04 00 00 00 02", "reply_pdu": "04 04 43 66 80 00", "expected": 230.5, "words": [17254, 32768], "value": 230.5, "unit": "V", "message": "TCP simulation matched both PDUs and the expected reading."}, {"point": "current", "status": "pass", "vector_id": "current", "host": "127.0.0.1", "transaction": 2, "bench_version": "0.2.0", "request_tcp": "00 02 00 00 00 06 01 04 00 06 00 02", "reply_tcp": "00 02 00 00 00 07 01 04 04 41 48 00 00", "request_pdu": "04 00 06 00 02", "reply_pdu": "04 04 41 48 00 00", "expected": 12.5, "words": [16712, 0], "value": 12.5, "unit": "A", "message": "TCP simulation matched both PDUs and the expected reading."}, {"point": "frequency", "status": "pass", "vector_id": "frequency", "host": "127.0.0.1", "transaction": 3, "bench_version": "0.2.0", "request_tcp": "00 03 00 00 00 06 01 04 00 46 00 02", "reply_tcp": "00 03 00 00 00 07 01 04 04 42 48 00 00", "request_pdu": "04 00 46 00 02", "reply_pdu": "04 04 42 48 00 00", "expected": 50, "words": [16968, 0], "value": 50.0, "unit": "Hz", "message": "TCP simulation matched both PDUs and the expected reading."}], "at": "2027-01-01T00:16:56+00:00", "zip": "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", "sha256": "7f3c0ac045f60f2086a98426cd65116e50426be68663dde16f29718b09b35524", "guide": "\u003c!doctype html>\n\u003chtml lang=\"en\">\n\u003chead>\n\u003cmeta charset=\"utf-8\">\n\u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\u003cmeta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'\">\n\u003ctitle>Eastron SDM630-Modbus \u00b7 Modbus read checks\u003c/title>\n\u003cstyle>\n*{box-sizing:border-box}\nbody{margin:0;background:#e9edf3;color:#17253d;font:15px/1.5 system-ui,sans-serif}\nmain{max-width:960px;margin:auto}\nsection{background:white;margin:2rem auto;padding:4% 6%;box-shadow:0 3px 14px #12224010}\nheader,footer{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}\nheader{border-top:4px solid #174eca;padding-top:10px;color:#184cc0;font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase}\nfooter{border-top:1px solid #cbd3e0;padding-top:10px;margin-top:1.8em;color:#485970;font-size:.85em}\nh1,h2,h3{line-height:1.15;letter-spacing:-.025em}\nh1,h2{font-size:2.35em;margin:.8em 0 .25em}\nh3{font-size:1.23em;margin:1.6em 0 .6em}\np{margin:.6em 0}\na{color:#1249bd;text-underline-offset:3px}\nsmall{display:block;font-size:.87em;color:#485970}\ndiv,pre{overflow-x:auto}\ntable{border-collapse:collapse;width:100%;font-size:.9em;font-variant-numeric:tabular-nums;white-space:nowrap}\nth,td{text-align:left;border-bottom:1px solid #d7dfeb;padding:.65em .52em}\nth{background:#edf3fe;color:#284679;font-size:.92em}\ntd:first-child{font-weight:600}\ncode,.frames td,.readings td:nth-child(2){font-family:ui-monospace,Menlo,Consolas,monospace}\ncode{overflow-wrap:anywhere}\npre{border-left:3px solid #174eca;background:#f4f7fc;padding:1.15em;font-size:13px;line-height:1.4}\naside{display:flex;flex-wrap:wrap;gap:1.4em;padding:.75em 0;color:#1c417c;font-weight:600}\naside code:last-child{color:#963b0a}\n@media(max-width:720px){section{margin:0;padding:6%}h1,h2{font-size:1.8em}body{font-size:14px}}\n@page{margin:13mm}\n@media print{\n body{font-size:9.75pt;background:white}\n main{max-width:none}\n section{box-shadow:none;margin:0;padding:0;break-after:page}\n section:last-child{break-after:auto}\n header{font-size:8pt}\n h1,h2{font-size:22pt;margin-top:.6em}\n h3{margin-top:1.2em}\n pre{font-size:8.6pt;line-height:1.25;padding:.85em}\n div,pre{overflow:visible}\n table{font-size:8.5pt}\n th,td{padding:.5em}\n .frames{font-size:8pt}\n footer{margin-top:1.2em}\n}\n\u003c/style>\n\u003c/head>\n\u003cbody>\n\u003cmain>\n\u003csection>\n\u003cheader>\u003cspan>Register Bench &nbsp; / &nbsp; Modbus read checks\u003c/span>\u003cspan>Profile v1 &nbsp; \u00b7 &nbsp; 01 / 02\u003c/span>\u003c/header>\n\u003ch1>Eastron SDM630-Modbus\u003c/h1>\n\u003cp>Three read-only input measurements &nbsp;\u00b7&nbsp; Unit 1 &nbsp;\u00b7&nbsp; 3P4W sample configuration\u003c/p>\n\u003csmall>Hardware revision and firmware unknown. No physical meter, serial port or gateway was tested.\u003c/small>\n\u003ch3>Register map\u003c/h3>\n\u003cdiv>\u003ctable>\n\u003cthead>\u003ctr>\u003cth>Measurement\u003c/th>\u003cth>Reference\u003c/th>\u003cth>Offset\u003c/th>\u003cth>FC / words\u003c/th>\u003cth>Type\u003c/th>\u003cth>Order\u003c/th>\u003cth>Scale\u003c/th>\u003cth>PDF\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\u003ctr>\u003ctd>L1-N voltage\u003c/td>\u003ctd>30001\u003c/td>\u003ctd>0\u003c/td>\u003ctd>04 / 2\u003c/td>\u003ctd>float32\u003c/td>\u003ctd>ABCD\u003c/td>\u003ctd>\u00d7 1\u003c/td>\u003ctd>p. 2\u003c/td>\u003c/tr>\u003ctr>\u003ctd>L1 current\u003c/td>\u003ctd>30007\u003c/td>\u003ctd>6\u003c/td>\u003ctd>04 / 2\u003c/td>\u003ctd>float32\u003c/td>\u003ctd>ABCD\u003c/td>\u003ctd>\u00d7 1\u003c/td>\u003ctd>p. 2\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Frequency\u003c/td>\u003ctd>30071\u003c/td>\u003ctd>70\u003c/td>\u003ctd>04 / 2\u003c/td>\u003ctd>float32\u003c/td>\u003ctd>ABCD\u003c/td>\u003ctd>\u00d7 1\u003c/td>\u003ctd>p. 3\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\n\u003cp>Subtract 30001 from each printed reference. Confirm the configured word order. ABCD is the default. CDAB swaps the two words. L1\u2013N requires 1P2W or 3P4W. In 3P3W, zero here means this measurement does not apply.\u003c/p>\n\u003csmall>Offsets are zero-based decimal addresses. FC identifies the read function. Each word holds two bytes, most significant byte first.\u003c/small>\n\u003ch3>Simulation and evidence\u003c/h3>\n\u003cdiv>\u003ctable class=\"readings\">\n\u003cthead>\u003ctr>\u003cth>Measurement\u003c/th>\u003cth>TCP words\u003c/th>\u003cth>Reading\u003c/th>\u003cth>Manual\u003c/th>\u003cth>RTU tests\u003c/th>\u003cth>TCP\u003c/th>\u003cth>Hardware\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\u003ctr>\u003ctd>L1-N voltage\u003c/td>\u003ctd>4366 8000\u003c/td>\u003ctd>230.5 V\u003c/td>\u003ctd>reviewed\u003c/td>\u003ctd>pass\u003c/td>\u003ctd>pass\u003c/td>\u003ctd>unverified\u003c/td>\u003c/tr>\u003ctr>\u003ctd>L1 current\u003c/td>\u003ctd>4148 0000\u003c/td>\u003ctd>12.5 A\u003c/td>\u003ctd>reviewed\u003c/td>\u003ctd>pass\u003c/td>\u003ctd>pass\u003c/td>\u003ctd>unverified\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Frequency\u003c/td>\u003ctd>4248 0000\u003c/td>\u003ctd>50 Hz\u003c/td>\u003ctd>reviewed\u003c/td>\u003ctd>pass\u003c/td>\u003ctd>pass\u003c/td>\u003ctd>unverified\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\n\u003cp>\u003cstrong>18 of 18 offline RTU cases matched their expected outcomes.\u003c/strong> A test passes when a deliberate fault is correctly rejected. The reading itself still fails.\u003c/p>\n\u003csmall>Register Bench read the simulated words on 127.0.0.1. The TCP check compares request and reply payloads and decoded values. It cannot confirm RTU timing, wiring or field behavior.\u003c/small>\n\u003ch3>Import and handover\u003c/h3>\n\u003cp>Import \u003ccode>project.json\u003c/code> into a separate Register Bench workspace, or select zero-based addressing and unit 1 for \u003ccode>points.csv\u003c/code>. Check all three offsets and read-only permissions before activation.\u003c/p>\n\u003cp>Keep \u003ccode>evidence.json\u003c/code> with the map. Neither import enforces wiring conditions or device-specific invalid codes. \u003ccode>results.json\u003c/code> records the test inputs, expected outcomes and actual responses.\u003c/p>\n\u003ch3>Source record\u003c/h3>\n\u003cp>\u003ca href=\"https://www.eastroneurope.com/images/uploads/products/protocol/SDM630_MODBUS_Protocol.pdf\" rel=\"noreferrer\">Eastron SDM630Modbus Smart Meter Modbus Protocol Implementation\u003c/a> \u00b7 V1.8 \u00b7 PDF pp. 1-3, 7, 16, 18-19\u003c/p>\n\u003csmall>Accessed 2027-01-01. Recheck affected points if the manual, configuration or firmware changes.\u003cbr>SHA-256 &nbsp;\u003ccode>3968e14300023271c4dcd1acf450b8a1bc06cf961b2231d2b448e8e8c1fc57ee\u003c/code>\u003c/small>\n\u003cfooter>\u003cspan>Generated 2027-01-01T00:16:56+00:00\u003c/span>\u003cspan>Next &nbsp; / &nbsp; Reproduce two reads \u2192\u003c/span>\u003c/footer>\n\u003c/section>\n\u003csection>\n\u003cheader>\u003cspan>Eastron SDM630-Modbus &nbsp; / &nbsp; Profile v1\u003c/span>\u003cspan>Offline exercise &nbsp; \u00b7 &nbsp; 02 / 02\u003c/span>\u003c/header>\n\u003ch2>Reproduce the voltage check\u003c/h2>\n\u003cp>Use the two synthetic RTU pairs below. Both assume 3P4W wiring and ABCD byte order. The first three reply bytes identify the unit, function and byte count. The last two carry the CRC.\u003c/p>\n\u003cdiv>\u003ctable class=\"frames\">\n\u003cthead>\u003ctr>\u003cth>Case ID\u003c/th>\u003cth>Request \u00b7 hex\u003c/th>\u003cth>Reply \u00b7 hex\u003c/th>\u003cth>Reading\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\u003ctr>\u003ctd>voltage\u003c/td>\u003ctd>01 04 00 00 00 02 71 CB\u003c/td>\u003ctd>01 04 04 43 66 80 00 6F DF\u003c/td>\u003ctd>pass\u003c/td>\u003c/tr>\u003ctr>\u003ctd>voltage-offset\u003c/td>\u003ctd>01 04 00 02 00 02 D0 0B\u003c/td>\u003ctd>01 04 04 43 66 80 00 6F DF\u003c/td>\u003ctd>fail\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\n\u003cp>\u003cstrong>Normal.\u003c/strong> Read 43 66 80 00 as an IEEE 754 big-endian float to obtain 230.5 V.\u003c/p>\n\u003cp>\u003cstrong>Fault.\u003c/strong> The second request starts at offset 2 instead of 0. The reply still looks like 230.5 V, but it carries no address. Reject the pair before interpreting the data.\u003c/p>\n\u003ch3>Check the bytes independently\u003c/h3>\n\u003cp>Save this code as \u003ccode>check.py\u003c/code>. In the same folder run \u003ccode>python3 check.py\u003c/code> with Python 3.10 or later. This example uses only the two supplied cases and opens no connection.\u003c/p>\n\u003cpre>\u003ccode>import struct\npairs = [\n    (&#x27;01 04 00 00 00 02 71 CB&#x27;, &#x27;01 04 04 43 66 80 00 6F DF&#x27;),\n    (&#x27;01 04 00 02 00 02 D0 0B&#x27;, &#x27;01 04 04 43 66 80 00 6F DF&#x27;),\n]\n\ndef frame(text):\n    raw = bytes.fromhex(text)\n    crc = 0xFFFF\n    for byte in raw:\n        crc ^= byte\n        for _ in range(8):\n            crc = (crc &gt;&gt; 1) ^ (0xA001 if crc &amp; 1 else 0)\n    assert crc == 0\n    return raw[:-2]\n\nfor request, reply in pairs:\n    q, r = frame(request), frame(reply)\n    unit, fc, start, count = struct.unpack(&quot;&gt;BBHH&quot;, q)\n    assert (unit, fc, count) == (1, 4, 2)\n    assert r[:3] == bytes([unit, fc, 4]) and len(r) == 7\n    data = r[3:]\n    if start != 0:\n        print(&quot;FAIL offset&quot;)\n        continue\n    value = struct.unpack(&quot;&gt;f&quot;, data)[0]\n    assert value == 230.5\n    print(&quot;PASS&quot;, value, &quot;V&quot;)\u003c/code>\u003c/pre>\n\u003caside>\u003cspan>Expected output\u003c/span>\u003ccode>PASS 230.5 V\u003c/code>\u003ccode>FAIL offset\u003c/code>\u003c/aside>\n\u003cfooter>\u003cspan>Only a paired request identifies the start address.\u003c/span>\u003cspan>Unit 1 &nbsp; / &nbsp; Read only\u003c/span>\u003c/footer>\n\u003c/section>\n\u003c/main>\n\u003c/body>\n\u003c/html>\n", "csv": "name,area,address,type,order,scale,unit,initial,writable\r\nL1-N voltage,input,0,float32,ABCD,1.0,V,230.5,False\r\nL1 current,input,6,float32,ABCD,1.0,A,12.5,False\r\nFrequency,input,70,float32,ABCD,1.0,Hz,50.0,False\r\n", "project": {"name": "Eastron SDM630-Modbus v1", "unit": 1, "points": [{"name": "L1-N voltage", "area": "input", "address": 0, "type": "float32", "order": "ABCD", "scale": 1.0, "unit": "V", "initial": 230.5, "writable": false}, {"name": "L1 current", "area": "input", "address": 6, "type": "float32", "order": "ABCD", "scale": 1.0, "unit": "A", "initial": 12.5, "writable": false}, {"name": "Frequency", "area": "input", "address": 70, "type": "float32", "order": "ABCD", "scale": 1.0, "unit": "Hz", "initial": 50.0, "writable": false}], "presets": [], "scenarios": []}}, {"profile": {"slug": "abb-b23", "vendor": "ABB", "model": "B23 Modbus", "revision": "v1", "hardware": "unknown", "firmware": "unknown", "source": {"title": "B23/B24 User Manual", "version": "2CMC485003M0201 Rev E (2025-11-07)", "url": "https://search.abb.com/library/Download.aspx?DocumentID=2CMC485003M0201&LanguageCode=en&DocumentPartId=&Action=Launch", "sha256": "84e7a340ae82f9765c257508e74ed976d96d93ec677ac888c9623f52310e5f88", "accessed": "2027-01-01", "sections": "PDF pp. 3, 31, 66, 75, 80-81, 84. Sections 4.1.2 and 7.1.2 cover wiring. Sections 9.1.1, 9.2 and 9.3 cover FC03, most significant byte first, all-FFFF unsigned invalid values and direct bus addresses."}, "points": [{"id": "voltage", "name": "L1-N voltage", "page": 84, "reference": "0x5B00", "address_rule": "Use hexadecimal address directly", "address": 23296, "fc": 3, "area": "holding", "count": 2, "type": "uint32", "order": "ABCD", "orders": ["ABCD"], "scale": 0.1, "unit": "V", "initial": 230.5, "writable": false, "invalid": [65535, 65535], "wiring": ["3P4W"], "applicability": "This profile requires a neutral for L1-N. In 3P3W the meter uses L2 as its voltage reference."}, {"id": "current", "name": "L1 current", "page": 84, "reference": "0x5B0C", "address_rule": "Use hexadecimal address directly", "address": 23308, "fc": 3, "area": "holding", "count": 2, "type": "uint32", "order": "ABCD", "orders": ["ABCD"], "scale": 0.01, "unit": "A", "initial": 12.5, "writable": false, "invalid": [65535, 65535], "wiring": ["3P3W", "3P4W"], "applicability": "B23 Modbus with three or four wires. Check for an unavailable reading before scaling."}, {"id": "frequency", "name": "Frequency", "page": 84, "reference": "0x5B2C", "address_rule": "Use hexadecimal address directly", "address": 23340, "fc": 3, "area": "holding", "count": 1, "type": "uint16", "order": "AB", "orders": ["AB"], "scale": 0.01, "unit": "Hz", "initial": 50, "writable": false, "invalid": [65535], "wiring": ["3P3W", "3P4W"], "applicability": "B23 Modbus with three or four wires. Check for an unavailable reading before scaling."}]}, "vectors": [{"id": "voltage", "point": "voltage", "label": "L1\u2013N voltage \u00b7 230.5 V", "kind": "synthetic", "request": "01 03 5B 00 00 02 D7 2F", "reply": "01 03 04 00 00 09 01 3D A3", "wiring": "3P4W", "order": "ABCD", "expected": 230.5, "tolerance": 0, "status": "pass", "code": "ok", "pages": [84]}, {"id": "current", "point": "current", "label": "L1 current \u00b7 12.5 A", "kind": "synthetic", "request": "01 03 5B 0C 00 02 17 2C", "reply": "01 03 04 00 00 04 E2 78 BA", "wiring": "3P4W", "order": "ABCD", "expected": 12.5, "tolerance": 0, "status": "pass", "code": "ok", "pages": [84]}, {"id": "frequency", "point": "frequency", "label": "Frequency \u00b7 50 Hz", "kind": "synthetic", "request": "01 03 5B 2C 00 01 56 E7", "reply": "01 03 02 13 88 B5 12", "wiring": "3P4W", "order": "AB", "expected": 50, "tolerance": 0, "status": "pass", "code": "ok", "pages": [84]}, {"id": "voltage-zero", "point": "voltage", "label": "Valid zero voltage", "kind": "synthetic", "request": "01 03 5B 00 00 02 D7 2F", "reply": "01 03 04 00 00 00 00 FA 33", "wiring": "3P4W", "order": "ABCD", "expected": 0, "tolerance": 0, "status": "pass", "code": "ok", "pages": [80, 84]}, {"id": "voltage-invalid", "point": "voltage", "label": "Invalid voltage \u00b7 all bits set", "kind": "negative", "request": "01 03 5B 00 00 02 D7 2F", "reply": "01 03 04 FF FF FF FF FB A7", "wiring": "3P4W", "order": "ABCD", "expected": 230.5, "tolerance": 0, "status": "fail", "code": "invalid", "pages": [80, 84]}, {"id": "current-zero", "point": "current", "label": "Valid zero current", "kind": "synthetic", "request": "01 03 5B 0C 00 02 17 2C", "reply": "01 03 04 00 00 00 00 FA 33", "wiring": "3P4W", "order": "ABCD", "expected": 0, "tolerance": 0, "status": "pass", "code": "ok", "pages": [80, 84]}, {"id": "current-invalid", "point": "current", "label": "Invalid current \u00b7 all bits set", "kind": "negative", "request": "01 03 5B 0C 00 02 17 2C", "reply": "01 03 04 FF FF FF FF FB A7", "wiring": "3P4W", "order": "ABCD", "expected": 12.5, "tolerance": 0, "status": "fail", "code": "invalid", "pages": [80, 84]}, {"id": "frequency-zero", "point": "frequency", "label": "Valid zero frequency", "kind": "synthetic", "request": "01 03 5B 2C 00 01 56 E7", "reply": "01 03 02 00 00 B8 44", "wiring": "3P4W", "order": "AB", "expected": 0, "tolerance": 0, "status": "pass", "code": "ok", "pages": [80, 84]}, {"id": "frequency-invalid", "point": "frequency", "label": "Invalid frequency \u00b7 all bits set", "kind": "negative", "request": "01 03 5B 2C 00 01 56 E7", "reply": "01 03 02 FF FF B9 F4", "wiring": "3P4W", "order": "AB", "expected": 50, "tolerance": 0, "status": "fail", "code": "invalid", "pages": [80, 84]}, {"id": "voltage-offset", "point": "voltage", "label": "Address reduced by one", "kind": "negative", "request": "01 03 5A FF 00 02 E6 E3", "reply": "01 03 04 00 00 09 01 3D A3", "wiring": "3P4W", "order": "ABCD", "expected": 230.5, "tolerance": 0, "status": "fail", "code": "offset", "pages": [81, 84]}, {"id": "voltage-function", "point": "voltage", "label": "FC04 instead of FC03", "kind": "negative", "request": "01 04 5B 00 00 02 62 EF", "reply": "01 04 04 00 00 09 01 3C 14", "wiring": "3P4W", "order": "ABCD", "expected": 230.5, "tolerance": 0, "status": "fail", "code": "function", "pages": [75, 84]}, {"id": "voltage-scale", "point": "voltage", "label": "Voltage ten times the reference", "kind": "negative", "request": "01 03 5B 00 00 02 D7 2F", "reply": "01 03 04 00 00 5A 0A 40 94", "wiring": "3P4W", "order": "ABCD", "expected": 230.5, "tolerance": 0, "status": "fail", "code": "scale", "pages": [84]}, {"id": "current-scale", "point": "current", "label": "Current ten times the reference", "kind": "negative", "request": "01 03 5B 0C 00 02 17 2C", "reply": "01 03 04 00 00 30 D4 EE 6C", "wiring": "3P4W", "order": "ABCD", "expected": 12.5, "tolerance": 0, "status": "fail", "code": "scale", "pages": [84]}, {"id": "frequency-scale", "point": "frequency", "label": "Frequency ten times the reference", "kind": "negative", "request": "01 03 5B 2C 00 01 56 E7", "reply": "01 03 02 C3 50 E8 88", "wiring": "3P4W", "order": "AB", "expected": 50, "tolerance": 0, "status": "fail", "code": "scale", "pages": [84]}], "tcp": [{"point": "voltage", "status": "pass", "vector_id": "voltage", "host": "127.0.0.1", "transaction": 1, "bench_version": "0.2.0", "request_tcp": "00 01 00 00 00 06 01 03 5B 00 00 02", "reply_tcp": "00 01 00 00 00 07 01 03 04 00 00 09 01", "request_pdu": "03 5B 00 00 02", "reply_pdu": "03 04 00 00 09 01", "expected": 230.5, "words": [0, 2305], "value": 230.5, "unit": "V", "message": "TCP simulation matched both PDUs and the expected reading."}, {"point": "current", "status": "pass", "vector_id": "current", "host": "127.0.0.1", "transaction": 2, "bench_version": "0.2.0", "request_tcp": "00 02 00 00 00 06 01 03 5B 0C 00 02", "reply_tcp": "00 02 00 00 00 07 01 03 04 00 00 04 E2", "request_pdu": "03 5B 0C 00 02", "reply_pdu": "03 04 00 00 04 E2", "expected": 12.5, "words": [0, 1250], "value": 12.5, "unit": "A", "message": "TCP simulation matched both PDUs and the expected reading."}, {"point": "frequency", "status": "pass", "vector_id": "frequency", "host": "127.0.0.1", "transaction": 3, "bench_version": "0.2.0", "request_tcp": "00 03 00 00 00 06 01 03 5B 2C 00 01", "reply_tcp": "00 03 00 00 00 05 01 03 02 13 88", "request_pdu": "03 5B 2C 00 01", "reply_pdu": "03 02 13 88", "expected": 50, "words": [5000], "value": 50.0, "unit": "Hz", "message": "TCP simulation matched both PDUs and the expected reading."}], "at": "2027-01-01T00:16:56+00:00", "zip": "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", "sha256": "e7d6541ac92d440508b10e5004b505a175cf91a9b20a8c8a7d343358bffa5356", "guide": "\u003c!doctype html>\n\u003chtml lang=\"en\">\n\u003chead>\n\u003cmeta charset=\"utf-8\">\n\u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\u003cmeta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'\">\n\u003ctitle>ABB B23 Modbus \u00b7 Modbus read checks\u003c/title>\n\u003cstyle>\n*{box-sizing:border-box}\nbody{margin:0;background:#e9edf3;color:#17253d;font:15px/1.5 system-ui,sans-serif}\nmain{max-width:960px;margin:auto}\nsection{background:white;margin:2rem auto;padding:4% 6%;box-shadow:0 3px 14px #12224010}\nheader,footer{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}\nheader{border-top:4px solid #174eca;padding-top:10px;color:#184cc0;font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase}\nfooter{border-top:1px solid #cbd3e0;padding-top:10px;margin-top:1.8em;color:#485970;font-size:.85em}\nh1,h2,h3{line-height:1.15;letter-spacing:-.025em}\nh1,h2{font-size:2.35em;margin:.8em 0 .25em}\nh3{font-size:1.23em;margin:1.6em 0 .6em}\np{margin:.6em 0}\na{color:#1249bd;text-underline-offset:3px}\nsmall{display:block;font-size:.87em;color:#485970}\ndiv,pre{overflow-x:auto}\ntable{border-collapse:collapse;width:100%;font-size:.9em;font-variant-numeric:tabular-nums;white-space:nowrap}\nth,td{text-align:left;border-bottom:1px solid #d7dfeb;padding:.65em .52em}\nth{background:#edf3fe;color:#284679;font-size:.92em}\ntd:first-child{font-weight:600}\ncode,.frames td,.readings td:nth-child(2){font-family:ui-monospace,Menlo,Consolas,monospace}\ncode{overflow-wrap:anywhere}\npre{border-left:3px solid #174eca;background:#f4f7fc;padding:1.15em;font-size:13px;line-height:1.4}\naside{display:flex;flex-wrap:wrap;gap:1.4em;padding:.75em 0;color:#1c417c;font-weight:600}\naside code:last-child{color:#963b0a}\n@media(max-width:720px){section{margin:0;padding:6%}h1,h2{font-size:1.8em}body{font-size:14px}}\n@page{margin:13mm}\n@media print{\n body{font-size:9.75pt;background:white}\n main{max-width:none}\n section{box-shadow:none;margin:0;padding:0;break-after:page}\n section:last-child{break-after:auto}\n header{font-size:8pt}\n h1,h2{font-size:22pt;margin-top:.6em}\n h3{margin-top:1.2em}\n pre{font-size:8.6pt;line-height:1.25;padding:.85em}\n div,pre{overflow:visible}\n table{font-size:8.5pt}\n th,td{padding:.5em}\n .frames{font-size:8pt}\n footer{margin-top:1.2em}\n}\n\u003c/style>\n\u003c/head>\n\u003cbody>\n\u003cmain>\n\u003csection>\n\u003cheader>\u003cspan>Register Bench &nbsp; / &nbsp; Modbus read checks\u003c/span>\u003cspan>Profile v1 &nbsp; \u00b7 &nbsp; 01 / 02\u003c/span>\u003c/header>\n\u003ch1>ABB B23 Modbus\u003c/h1>\n\u003cp>Three read-only holding measurements &nbsp;\u00b7&nbsp; Unit 1 &nbsp;\u00b7&nbsp; 3P4W sample configuration\u003c/p>\n\u003csmall>Hardware revision and firmware unknown. No physical meter, serial port or gateway was tested.\u003c/small>\n\u003ch3>Register map\u003c/h3>\n\u003cdiv>\u003ctable>\n\u003cthead>\u003ctr>\u003cth>Measurement\u003c/th>\u003cth>Reference\u003c/th>\u003cth>Offset\u003c/th>\u003cth>FC / words\u003c/th>\u003cth>Type\u003c/th>\u003cth>Order\u003c/th>\u003cth>Scale\u003c/th>\u003cth>PDF\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\u003ctr>\u003ctd>L1-N voltage\u003c/td>\u003ctd>0x5B00\u003c/td>\u003ctd>23296\u003c/td>\u003ctd>03 / 2\u003c/td>\u003ctd>uint32\u003c/td>\u003ctd>ABCD\u003c/td>\u003ctd>\u00d7 0.1\u003c/td>\u003ctd>p. 84\u003c/td>\u003c/tr>\u003ctr>\u003ctd>L1 current\u003c/td>\u003ctd>0x5B0C\u003c/td>\u003ctd>23308\u003c/td>\u003ctd>03 / 2\u003c/td>\u003ctd>uint32\u003c/td>\u003ctd>ABCD\u003c/td>\u003ctd>\u00d7 0.01\u003c/td>\u003ctd>p. 84\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Frequency\u003c/td>\u003ctd>0x5B2C\u003c/td>\u003ctd>23340\u003c/td>\u003ctd>03 / 1\u003c/td>\u003ctd>uint16\u003c/td>\u003ctd>AB\u003c/td>\u003ctd>\u00d7 0.01\u003c/td>\u003ctd>p. 84\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\n\u003cp>Use each hexadecimal address directly. For example, 0x5B00 equals 23296. Use 3P4W for L1\u2013N. Reject an all-FFFF field before scaling. Zero remains a valid value.\u003c/p>\n\u003csmall>Offsets are zero-based decimal addresses. FC identifies the read function. Each word holds two bytes, most significant byte first.\u003c/small>\n\u003ch3>Simulation and evidence\u003c/h3>\n\u003cdiv>\u003ctable class=\"readings\">\n\u003cthead>\u003ctr>\u003cth>Measurement\u003c/th>\u003cth>TCP words\u003c/th>\u003cth>Reading\u003c/th>\u003cth>Manual\u003c/th>\u003cth>RTU tests\u003c/th>\u003cth>TCP\u003c/th>\u003cth>Hardware\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\u003ctr>\u003ctd>L1-N voltage\u003c/td>\u003ctd>0000 0901\u003c/td>\u003ctd>230.5 V\u003c/td>\u003ctd>reviewed\u003c/td>\u003ctd>pass\u003c/td>\u003ctd>pass\u003c/td>\u003ctd>unverified\u003c/td>\u003c/tr>\u003ctr>\u003ctd>L1 current\u003c/td>\u003ctd>0000 04E2\u003c/td>\u003ctd>12.5 A\u003c/td>\u003ctd>reviewed\u003c/td>\u003ctd>pass\u003c/td>\u003ctd>pass\u003c/td>\u003ctd>unverified\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Frequency\u003c/td>\u003ctd>1388\u003c/td>\u003ctd>50 Hz\u003c/td>\u003ctd>reviewed\u003c/td>\u003ctd>pass\u003c/td>\u003ctd>pass\u003c/td>\u003ctd>unverified\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\n\u003cp>\u003cstrong>14 of 14 offline RTU cases matched their expected outcomes.\u003c/strong> A test passes when a deliberate fault is correctly rejected. The reading itself still fails.\u003c/p>\n\u003csmall>Register Bench read the simulated words on 127.0.0.1. The TCP check compares request and reply payloads and decoded values. It cannot confirm RTU timing, wiring or field behavior.\u003c/small>\n\u003ch3>Import and handover\u003c/h3>\n\u003cp>Import \u003ccode>project.json\u003c/code> into a separate Register Bench workspace, or select zero-based addressing and unit 1 for \u003ccode>points.csv\u003c/code>. Check all three offsets and read-only permissions before activation.\u003c/p>\n\u003cp>Keep \u003ccode>evidence.json\u003c/code> with the map. Neither import enforces wiring conditions or device-specific invalid codes. \u003ccode>results.json\u003c/code> records the test inputs, expected outcomes and actual responses.\u003c/p>\n\u003ch3>Source record\u003c/h3>\n\u003cp>\u003ca href=\"https://search.abb.com/library/Download.aspx?DocumentID=2CMC485003M0201&amp;LanguageCode=en&amp;DocumentPartId=&amp;Action=Launch\" rel=\"noreferrer\">B23/B24 User Manual\u003c/a> \u00b7 2CMC485003M0201 Rev E (2025-11-07) \u00b7 PDF pp. 3, 31, 66, 75, 80-81, 84\u003c/p>\n\u003csmall>Accessed 2027-01-01. Recheck affected points if the manual, configuration or firmware changes.\u003cbr>SHA-256 &nbsp;\u003ccode>84e7a340ae82f9765c257508e74ed976d96d93ec677ac888c9623f52310e5f88\u003c/code>\u003c/small>\n\u003cfooter>\u003cspan>Generated 2027-01-01T00:16:56+00:00\u003c/span>\u003cspan>Next &nbsp; / &nbsp; Reproduce two reads \u2192\u003c/span>\u003c/footer>\n\u003c/section>\n\u003csection>\n\u003cheader>\u003cspan>ABB B23 Modbus &nbsp; / &nbsp; Profile v1\u003c/span>\u003cspan>Offline exercise &nbsp; \u00b7 &nbsp; 02 / 02\u003c/span>\u003c/header>\n\u003ch2>Reproduce the voltage check\u003c/h2>\n\u003cp>Use the two synthetic RTU pairs below. Both assume 3P4W wiring and ABCD byte order. The first three reply bytes identify the unit, function and byte count. The last two carry the CRC.\u003c/p>\n\u003cdiv>\u003ctable class=\"frames\">\n\u003cthead>\u003ctr>\u003cth>Case ID\u003c/th>\u003cth>Request \u00b7 hex\u003c/th>\u003cth>Reply \u00b7 hex\u003c/th>\u003cth>Reading\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\u003ctr>\u003ctd>voltage\u003c/td>\u003ctd>01 03 5B 00 00 02 D7 2F\u003c/td>\u003ctd>01 03 04 00 00 09 01 3D A3\u003c/td>\u003ctd>pass\u003c/td>\u003c/tr>\u003ctr>\u003ctd>voltage-invalid\u003c/td>\u003ctd>01 03 5B 00 00 02 D7 2F\u003c/td>\u003ctd>01 03 04 FF FF FF FF FB A7\u003c/td>\u003ctd>fail\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\n\u003cp>\u003cstrong>Normal.\u003c/strong> 0x00000901 = 2305. Multiply by 0.1 to obtain 230.5 V.\u003c/p>\n\u003cp>\u003cstrong>Fault.\u003c/strong> The second reply contains FF FF FF FF. This reserved value has no voltage. Scaling it as a number would produce a false 429,496,729.5 V.\u003c/p>\n\u003ch3>Check the bytes independently\u003c/h3>\n\u003cp>Save this code as \u003ccode>check.py\u003c/code>. In the same folder run \u003ccode>python3 check.py\u003c/code> with Python 3.10 or later. This example uses only the two supplied cases and opens no connection.\u003c/p>\n\u003cpre>\u003ccode>import struct\npairs = [\n    (&#x27;01 03 5B 00 00 02 D7 2F&#x27;, &#x27;01 03 04 00 00 09 01 3D A3&#x27;),\n    (&#x27;01 03 5B 00 00 02 D7 2F&#x27;, &#x27;01 03 04 FF FF FF FF FB A7&#x27;),\n]\n\ndef frame(text):\n    raw = bytes.fromhex(text)\n    crc = 0xFFFF\n    for byte in raw:\n        crc ^= byte\n        for _ in range(8):\n            crc = (crc &gt;&gt; 1) ^ (0xA001 if crc &amp; 1 else 0)\n    assert crc == 0\n    return raw[:-2]\n\nfor request, reply in pairs:\n    q, r = frame(request), frame(reply)\n    unit, fc, start, count = struct.unpack(&quot;&gt;BBHH&quot;, q)\n    assert (unit, fc, count) == (1, 3, 2)\n    assert r[:3] == bytes([unit, fc, 4]) and len(r) == 7\n    data = r[3:]\n    if start != 0x5B00:\n        print(&quot;FAIL offset&quot;)\n        continue\n    if data == bytes([255]) * 4:\n        print(&quot;FAIL invalid&quot;)\n        continue\n    value = int.from_bytes(data, &quot;big&quot;) / 10\n    assert value == 230.5\n    print(&quot;PASS&quot;, value, &quot;V&quot;)\u003c/code>\u003c/pre>\n\u003caside>\u003cspan>Expected output\u003c/span>\u003ccode>PASS 230.5 V\u003c/code>\u003ccode>FAIL invalid\u003c/code>\u003c/aside>\n\u003cfooter>\u003cspan>Only a paired request identifies the start address.\u003c/span>\u003cspan>Unit 1 &nbsp; / &nbsp; Read only\u003c/span>\u003c/footer>\n\u003c/section>\n\u003c/main>\n\u003c/body>\n\u003c/html>\n", "csv": "name,area,address,type,order,scale,unit,initial,writable\r\nL1-N voltage,holding,23296,uint32,ABCD,0.1,V,230.5,False\r\nL1 current,holding,23308,uint32,ABCD,0.01,A,12.5,False\r\nFrequency,holding,23340,uint16,AB,0.01,Hz,50.0,False\r\n", "project": {"name": "ABB B23 Modbus v1", "unit": 1, "points": [{"name": "L1-N voltage", "area": "holding", "address": 23296, "type": "uint32", "order": "ABCD", "scale": 0.1, "unit": "V", "initial": 230.5, "writable": false}, {"name": "L1 current", "area": "holding", "address": 23308, "type": "uint32", "order": "ABCD", "scale": 0.01, "unit": "A", "initial": 12.5, "writable": false}, {"name": "Frequency", "area": "holding", "address": 23340, "type": "uint16", "order": "AB", "scale": 0.01, "unit": "Hz", "initial": 50.0, "writable": false}], "presets": [], "scenarios": []}}]</script>
+<script>// Standalone offline RTU checks. No browser APIs or network access required.
+(() => {
+  'use strict';
+
+  // The builder verifies SHA-256 before embedding the reviewed profiles.
+  // These FNV-1a checksums only detect accidental changes to the in-memory
+  // v1 objects. They are not authentication or a substitute for build review.
+  const reviewed = new Map([['eastron-sdm630', 0x7eaf3a79], ['abb-b23', 0xbf90e7b7]]);
+  function reviewedProfile(profile) {
+    if (!reviewed.has(profile?.slug) || !Array.isArray(profile.points)) return false;
+    let text;
+    try {
+      text = JSON.stringify(profile, (_, value) =>
+        value && typeof value === 'object' && !Array.isArray(value)
+          ? Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]])) : value);
+    } catch {
+      return false;
+    }
+    let hash = 0x811c9dc5;
+    for (let i = 0; i < text.length; i++) {
+      hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193);
+    }
+    return (hash >>> 0) === reviewed.get(profile.slug);
+  }
+
+  function crcValid(frame) {
+    let crc = 0xffff;
+    for (const byte of frame) {
+      crc ^= byte;
+      for (let i = 0; i < 8; i++) {
+        crc = (crc >>> 1) ^ ((crc & 1) ? 0xa001 : 0);
+      }
+    }
+    // The low byte followed by the high byte yields a zero residue.
+    return crc === 0;
+  }
+
+  const word = (frame, offset) => (frame[offset] << 8) | frame[offset + 1];
+
+  function decode(point, words, order) {
+    const view = new DataView(new ArrayBuffer(4));
+    const data = order === 'CDAB' ? [...words].reverse() : words;
+    data.forEach((value, index) => view.setUint16(2 * index, value));
+    const raw = point.type === 'float32' ? view.getFloat32(0)
+      : point.type === 'uint32' ? view.getUint32(0) : view.getUint16(0);
+    // The v1 scale factors are reciprocals of integers. Divide once so,
+    // for example, ABB raw 3 at scale 0.1 agrees with an exact input of 0.3.
+    return raw / (1 / point.scale);
+  }
+
+  // Compare the shortest decimal representations at one common power of ten.
+  // Subtracting binary floats first would move some inclusive boundaries.
+  function decimalParts(value) {
+    const [mantissa, exponent = '0'] = String(value).split('e');
+    const [whole, fraction = ''] = mantissa.split('.');
+    return {digits: BigInt(whole + fraction), power: Number(exponent) - fraction.length};
+  }
+
+  function withinTolerance(value, expected, tolerance) {
+    if (!Number.isFinite(value)) return false;
+    const parts = [value, expected, tolerance].map(decimalParts);
+    const base = Math.min(...parts.map(part => part.power));
+    const [actual, target, limit] = parts.map(({digits, power}) => digits * 10n ** BigInt(power - base));
+    const difference = actual - target;
+    return -limit <= difference && difference <= limit;
+  }
+
+  function parseFrame(input) {
+    if (typeof input !== 'string' || input.length > 1024) return null;
+    // Match bytes.fromhex: only ASCII whitespace between whole bytes.
+    if (!/^[ \t\n\r\f\v]*(?:[a-fA-F0-9]{2}[ \t\n\r\f\v]*)+$/.test(input)) return null;
+    const compact = input.replace(/\s/g, '');
+    if (compact.length > 512) return null;
+    return Uint8Array.from(compact.match(/../g), pair => parseInt(pair, 16));
+  }
+
+  globalThis.verifyPair = (profile, pointId, request, reply, options = {}) => {
+    let unit = '';
+    let words = [];
+    const result = (status, code, message, value = null) =>
+      ({status, code, message, value, words, unit});
+    const fail = (code, message) => result('fail', code, message);
+    const pending = (code, message, value) => result('unverified', code, message, value);
+
+    if (!reviewedProfile(profile)) {
+      return fail('profile', 'Select a supported device profile and reviewed revision.');
+    }
+    const point = profile.points.find(p => p.id === pointId);
+    if (!point) return fail('point', 'Select a measurement in this device profile.');
+    unit = point.unit;
+    if (!options || typeof options !== 'object') return fail('options', 'Check the settings.');
+    const {expected = null, tolerance = 0, order = 'unknown', wiring = 'unknown'} = options;
+    if (expected !== null && !Number.isFinite(expected)) return fail('expected', 'Enter a finite expected value.');
+    if (!Number.isFinite(tolerance) || tolerance < 0) return fail('tolerance', 'Enter a finite, nonnegative absolute tolerance.');
+
+    // Python str.strip also treats the four ASCII separators as whitespace.
+    const missing = request == null || (typeof request === 'string' && /^[\p{White_Space}\x1c-\x1f]*$/u.test(request));
+    const tx = missing ? null : parseFrame(request);
+    const rx = parseFrame(reply);
+    if (!missing && !tx) return fail('hex', 'Enter the request as hexadecimal byte pairs.');
+    if (!rx) return fail('hex', 'Enter the reply as hexadecimal byte pairs.');
+    if (tx && tx.length !== 8) return fail('length', `Request contains ${tx.length} bytes. Expected 8.`);
+    const exception = rx[1] & 0x80;
+    const length = exception ? 5 : 5 + 2 * point.count;
+    if (rx.length !== length) return fail('length', `Reply contains ${rx.length} bytes. Expected ${length}.`);
+    const frames = tx ? [['Request', tx], ['Reply', rx]] : [['Reply', rx]];
+    for (const [name, frame] of frames) {
+      if (!crcValid(frame)) return fail('crc', `${name} CRC is incorrect. Check the complete RTU frame.`);
+    }
+    for (const [name, frame] of frames) {
+      if (frame[0] !== 1) return fail('unit', `${name} uses station ${frame[0]}. Expected station 1.`);
+    }
+    const hex = n => '0x' + n.toString(16).toUpperCase().padStart(2, '0');
+    if (tx && tx[1] !== point.fc) {
+      return fail('function', `Request uses FC${String(tx[1]).padStart(2, '0')}. Expected FC0${point.fc}.`);
+    }
+    if ((rx[1] & 0x7f) !== point.fc) {
+      return fail('function', `Reply function ${hex(rx[1])} does not match FC0${point.fc}.`);
+    }
+    if (exception) return fail('exception', `Meter returned Modbus exception ${hex(rx[2])} for FC0${point.fc}.`);
+    if (rx[2] !== 2 * point.count) {
+      return fail('byte_count', `Reply declares ${rx[2]} data bytes but contains ${2 * point.count}.`);
+    }
+    if (tx && word(tx, 2) !== point.address) {
+      return fail('offset', `Request offset ${word(tx, 2)} differs from expected offset ${point.address}.`);
+    }
+    if (tx && word(tx, 4) !== point.count) return fail('count', `Request reads ${word(tx, 4)} registers. Expected ${point.count}.`);
+    words = Array.from({length: point.count}, (_, index) => word(rx, 3 + 2 * index));
+    if (point.invalid.length === words.length && words.every((w, i) => w === point.invalid[i])) {
+      return fail('invalid', 'All words are FFFF. The meter marks this reading as invalid.');
+    }
+    if (!['unknown', '1P2W', '3P3W', '3P4W'].includes(wiring)) {
+      return fail('wiring', 'Select a listed wiring mode or unknown.');
+    }
+    if (order !== 'unknown' && !point.orders.includes(order)) {
+      return fail('order', 'The selected word order is unsupported for this point.');
+    }
+    if (point.wiring.length && wiring === 'unknown') {
+      return pending('wiring_unknown', 'Confirm the wiring mode before using this reading.');
+    }
+    if (point.wiring.length && !point.wiring.includes(wiring)) {
+      let message = `${point.name} does not apply to ${wiring} in this profile.`;
+      if (pointId === 'voltage' && wiring === '3P3W') message += ' A zero cannot establish a loss of supply.';
+      return result('not_applicable', 'wiring', message);
+    }
+    if (order === 'unknown' && point.orders.length > 1) {
+      return pending('order_unknown', 'Confirm the meter word order before decoding.');
+    }
+    const selected = order === 'unknown' ? point.order : order;
+    const value = decode(point, words, selected);
+    if (!Number.isFinite(value)) return fail('nonfinite', 'The words decode to a non-finite Float32 value.');
+    if (!tx) return pending('request_missing', 'Candidate only. Provide the request to verify the starting address.', value);
+    if (expected === null) return pending('expected_missing', 'Provide an independent expected reading.', value);
+    const matches = x => withinTolerance(x, expected, tolerance);
+    if (matches(value)) return result('pass', 'ok', 'The paired frames and expected reading agree.', value);
+    if (words.length === 2 && matches(decode(point, [...words].reverse(), selected))) {
+      return result('fail', 'order', 'Reversing the words matches the expectation. Check word order.', value);
+    }
+    if (matches(value / 10) || matches(value * 10)) {
+      return result('fail', 'scale', 'A factor of ten accounts for the difference. Check scaling.', value);
+    }
+    return result('fail', 'mismatch', `Expected ${expected} ± ${tolerance} ${unit}. Decoded ${value} ${unit}.`, value);
+  };
+})();
+</script>
+<script>// Offline CSV counterpart of batch.py. Keep RTU decisions in verifyPair.
+(() => {
+  'use strict';
+
+  const fields = ['slug', 'revision', 'point', 'wiring', 'order', 'request', 'reply',
+    'expected', 'tolerance'];
+  const maxBytes = 1024 * 1024;
+  const maxRows = 2000;
+
+  // Yield each record with its final physical line, like csv.reader.line_num.
+  function* records(text) {
+    let cells = [], field = '', line = 1, quoted = false, closed = false;
+    for (let i = 0; i <= text.length; i++) {
+      const ch = text[i];
+      const newline = ch === '\n' || ch === '\r';
+      const crlf = ch === '\r' && text[i + 1] === '\n';
+      if (quoted) {
+        if (ch === undefined) throw new Error(`Unclosed quote on line ${line}`);
+        if (ch === '"') {
+          if (text[i + 1] === '"') field += text[++i];
+          else {
+            quoted = false;
+            closed = true;
+          }
+        } else {
+          field += ch;
+          if (crlf) field += text[++i];
+          if (newline) line++;
+        }
+      } else if (ch === ',' || newline || ch === undefined) {
+        if (ch === undefined && !cells.length && !field && !closed) break;
+        // One extra column suffices to detect a malformed, comma-heavy row.
+        if (cells.length <= fields.length) cells.push(field);
+        field = '';
+        closed = false;
+        if (ch !== ',') {
+          yield {line, cells};
+          cells = [];
+          if (crlf) i++;
+          line++;
+        }
+      } else if (closed) {
+        throw new Error(`Expected a comma or line break after the quote on line ${line}`);
+      } else if (ch === '"' && !field) {
+        quoted = true;
+      } else {
+        field += ch;
+      }
+    }
+  }
+
+  function number(raw) {
+    const token = raw.trim();
+    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(token)) return null;
+    const value = Number(token);
+    if (!Number.isFinite(value)) return null;
+    // Compare normalized decimal digits before allowing a binary conversion.
+    // Do not silently turn a close miss into a match at zero tolerance.
+    function parts(text) {
+      const [digits, exponent='0'] = text.toLowerCase().split('e');
+      const [whole, fraction=''] = digits.replace(/^[+-]/,'').split('.');
+      const all = (whole+fraction).replace(/^0+/,'');
+      if (!all) return '0';
+      const core = all.replace(/0+$/,'');
+      return core+'e'+(Number(exponent)-fraction.length+all.length-core.length);
+    }
+    if (parts(token)!==parts(String(value))) return null;
+    return value;
+  }
+
+  globalThis.readDecimal = number;
+
+  function evaluate({line, cells}, profiles) {
+    const row = {line};
+    const error = message => ({...row, status: 'error', code: 'input', message});
+    if (cells.length !== fields.length) return error(`Expected ${fields.length} columns`);
+    const [slug, revision, point, wiring, order, request, reply, reading, margin] = cells;
+    Object.assign(row, {slug, revision, point, wiring, order});
+    const profile = profiles.find(p => p.slug === slug);
+    if (!profile) return error('Unknown profile slug');
+    if (revision !== profile.revision) return error(`Installed revision is ${profile.revision}`);
+    if (!profile.points.some(p => p.id === point)) return error('Unknown measurement');
+    if (!['unknown', '1P2W', '3P3W', '3P4W'].includes(wiring)) return error('Unknown wiring token');
+    if (!['unknown', 'AB', 'ABCD', 'CDAB'].includes(order)) return error('Unknown order token');
+    const expected = number(reading);
+    const tolerance = number(margin);
+    if (reading !== '' && expected === null) return error('expected must be finite and retain its decimal precision');
+    if (tolerance === null) return error('tolerance must be finite and retain its decimal precision');
+    if (tolerance < 0) return error('Tolerance must be nonnegative');
+    const result = globalThis.verifyPair(profile, point, request, reply, {wiring, order, expected, tolerance});
+    return {...row, expected, tolerance, ...result};
+  }
+
+  globalThis.reviewCSV = (text, profiles) => {
+    const reject = error => ({ok: false, error, counts: {}, rows: [], coverage: 0});
+    if (typeof text !== 'string') return reject('Provide CSV text');
+    if (text.length > maxBytes || new TextEncoder().encode(text).length > maxBytes) {
+      return reject('CSV exceeds 1 MiB');
+    }
+    const rows = [], counts = {}, passed = new Set();
+    try {
+      const input = records(text.replace(/^\uFEFF/, ''));
+      const header = input.next().value?.cells;
+      if (header?.length !== fields.length || fields.some((key, i) => key !== header[i])) {
+        return reject('Expected header ' + fields.join(','));
+      }
+      for (const record of input) {
+        if (rows.length === maxRows) return reject(`CSV exceeds ${maxRows} readings`);
+        const row = evaluate(record, profiles);
+        rows.push(row);
+        counts[row.status] = (counts[row.status] || 0) + 1;
+        if (row.status === 'pass') passed.add(row.slug + '/' + row.point);
+      }
+    } catch (error) {
+      return reject(error.message);
+    }
+    if (!rows.length) return reject('No readings supplied');
+    return {ok: counts.pass === rows.length, counts, rows, coverage: passed.size};
+  };
+})();
+</script>
+<script>(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const meters = JSON.parse($('catalog').textContent);
+const paths = {
+ search:'M17 17l5 5 M19 11a8 8 0 1 1-16 0 8 8 0 1 1 16 0',
+ book:'M3 4h6l3 2 3-2h6v15h-6l-3 2-3-2H3zM12 6v15',
+ layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+ download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+ external:'M10 5H4v15h15v-6M13 3h8v8m0-8L10 14',
+ play:'M6 4l13 8-13 8z', close:'M5 5l14 14M5 19L19 5',
+ print:'M6 9V3h12v6M6 17H2V9h20v8h-4M6 14h12v7H6z',
+ arrow:'M5 12h14m-6-6 6 6-6 6', next:'M9 6l6 6-6 6',
+ lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 15v1',
+ meter:'M2 3h20v18H2zM5 6h14v7H5zM6 17h1m4 0h1m4 0h1M8 1v2m8-2v2M8 21v2m8-2v2',
+ file:'M5 2h10l4 4v16H5zM14 2v5h5M9 12h6m-6 4h6'
+};
+function icon(name,n=16) {
+ return '<svg aria-hidden="true" width="'+n+'" height="'+n+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[name]+'"/></svg>';
+}
+document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const labels={pass:'Pass',fail:'Fail',unverified:'Unverified',not_applicable:'Not applicable',pending:'Not checked'};
+const kinds={synthetic:'Synthetic',manual:'Manual',negative:'Fault case'};
+let meter,p,point,record,selected,fixture;
+const edited=new Set();
+const fields=['request','reply','wiring','order','expected','tolerance'];
+const setText=(id,x)=>{$(id).textContent=x};
+const number=x=>x===null?'—':String(x);
+function deviceList() {
+ const filter=$('query').value.trim().toLowerCase();
+ $('devices').replaceChildren();
+ meters.forEach(item=>{
+   const spec=item.profile;
+   if(![spec.vendor,spec.slug,spec.model,...spec.points.map(x=>x.reference)].join(' ').toLowerCase().includes(filter))return;
+   const b=document.createElement('button');
+   b.innerHTML=icon('meter',26)+'<span><small>'+esc(spec.vendor)+'</small>'+esc(spec.model)+'</span>';
+   b.setAttribute('aria-pressed',item===meter);
+   b.onclick=()=>choose(item);
+   $('devices').append(b);
+ });
+ if(!$('devices').children.length)$('devices').innerHTML='<p>No matches. Try a model or reference.</p>';
+}
+$('query').oninput=deviceList;
+function choose(item) {
+ meter=item;p=meter.profile;deviceList();
+ $('openStudio').href='../registers/index.html?meter='+encodeURIComponent(p.slug);
+ if(location.protocol==='https:'||location.protocol==='http:'){
+   history.replaceState(null,'',location.pathname+'?meter='+encodeURIComponent(p.slug));
+ }else if(location.protocol==='file:'){
+   history.replaceState(null,'','#meter='+encodeURIComponent(p.slug));
+ }
+ setText('vendor',p.vendor+'    /    '+p.revision);
+ setText('model',p.model);
+ setText('details','Modbus RTU   ·   RS-485   ·   Unit 1   ·   '+p.points.length+' read-only points');
+ $('points').replaceChildren();
+ p.points.forEach(x=>{
+   const b=document.createElement('button');b.className='row';
+   b.dataset.point=x.id;
+   b.innerHTML=[x.name,x.reference,x.address,x.type,'× '+x.scale,x.initial+' '+x.unit].map(t=>'<span>'+esc(t)+'</span>').join('')+icon('next',15);
+   b.onclick=()=>loadCase(x.id);
+   $('points').append(b);
+ });
+ loadCase('voltage');
+}
+function tab(i) {
+ [0,1,2,3].forEach(n=>{
+   $('tab'+n).setAttribute('aria-pressed',n===i);
+   $('panel'+n).hidden=n!==i;
+ });
+ if(i===1) suite();
+ if(i===2) evidence();
+}
+[0,1,2,3].forEach(i=>$('tab'+i).onclick=()=>tab(i));
+function options(id,values) {
+ $(id).replaceChildren(...values.map(k=>new Option(k==='unknown'?'Unknown':k,k)));
+}
+function loadCase(id) {
+ const v=meter.vectors.find(x=>x.id===id);
+ point=p.points.find(x=>x.id===v.point);
+ $('manual').href=p.source.url.split('#')[0]+'#page='+point.page;
+ [...$('points').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.point===point.id));
+ setText('pointName',point.name+'  ·  '+point.unit);
+ const cases=meter.vectors.filter(x=>x.point===point.id);
+ $('case').replaceChildren(...cases.map(x=>new Option(x.id===point.id?'Normal reading':x.label,x.id)),new Option('Custom frames',''));
+ $('case').value=id;
+ options('wiring',['unknown','1P2W','3P3W','3P4W']);
+ options('order',Array.from(new Set(['unknown',...(point.type==='float32'?['ABCD','CDAB']:[point.order]),v.order])));
+ fields.forEach(k=>$(k).value=v[k]??'');
+ selected=v;fixture=v;edited.clear();
+ setText('origin',(kinds[v.kind]||v.kind)+' · FC0'+point.fc);
+ setText('hint','Offset '+point.address+' · '+point.count+' × 16 bits · '+point.type+' × '+point.scale+' · Include CRC.');
+ tab(0);verify();
+}
+$('case').onchange=()=>$('case').value?loadCase($('case').value):manual();
+function dirty(key){
+ selected=null;
+ if(key)edited.add(key);
+ if(fixture && (key==='request'||key==='reply')){
+   // A pasted reply cannot inherit the synthetic request or test expectation.
+   for(const field of fields){
+     if(edited.has(field))continue;
+     $(field).value=({wiring:'unknown',order:point.orders.length>1?'unknown':point.order,tolerance:'0'})[field]??'';
+   }
+   fixture=null;
+   setText('hint','Other sample inputs cleared. Confirm wiring, order and an independent reading.');
+ }
+ $('case').value='';
+ setText('origin',(fixture?'Edited example':'Custom')+' · FC0'+point.fc);
+ render(null);
+}
+function manual(){
+ fixture=null;edited.clear();
+ setText('hint','Unit 1 · Include CRC. Enter both frames and an independent expected value.');
+ fields.forEach(k=>$(k).value='');
+ $('order').value=point.type==='float32'?'unknown':point.order;
+ $('wiring').value='unknown';$('tolerance').value='0';
+ dirty();$('request').focus();
+}
+$('custom').onclick=manual;
+fields.forEach(k=>$(k).oninput=()=>dirty(k));
+function decimal(text,empty) {
+ if(!text.trim())return empty;
+ return readDecimal(text)??NaN;
+}
+function verify(){
+ const args=Object.fromEntries(fields.map(k=>[k,$(k).value]));
+ args.expected=decimal(args.expected,null);args.tolerance=decimal(args.tolerance,0);
+ const result=verifyPair(p,point.id,args.request,args.reply,args);
+ if(Number.isNaN(args.expected)||Number.isNaN(args.tolerance)){
+   result.message='Check the expected value and tolerance. Use a finite decimal without excess precision.';
+ }
+ record={created_at:new Date().toISOString(),profile:p.slug,revision:p.revision,firmware:p.firmware,
+   source:p.source,measurement:point,case_id:fixture?.id||null,origin:selected?.kind||(fixture?'edited_example':'custom'),
+   scope:'Offline RTU comparison only. No hardware tested.',input:args,result};
+ if(!Number.isFinite(args.tolerance)||!(args.expected===null||Number.isFinite(args.expected))){
+    record.input.expected=$('expected').value;record.input.tolerance=$('tolerance').value;
+ }
+ render(result);
+}
+$('edit').onsubmit=e=>{e.preventDefault();verify()};
+function render(result) {
+ if(!result)record=null;
+ $('save').disabled=$('print').disabled=!record;
+ const status=result?.status||'pending';
+ setText('status',labels[status]);$('status').className=status;
+ const value=number(result?.value??null);
+ $('value').classList.toggle('long',value.length>10);
+ $('value').innerHTML=esc(value)+' <small>'+esc(point.unit)+'</small>';
+ setText('message',result?.message||'Check the updated frames to see a new result.');
+ $('packet').replaceChildren();
+ if(!result){setText('meta','');return}
+ const hex=$('reply').value.replace(/\s/g,'').toUpperCase();
+ if(/^[A-F0-9]+$/.test(hex) && [10,14,18].includes(hex.length)){
+   const bytes=hex.match(/../g);
+   const parts=[['Unit',bytes[0]],['FC',bytes[1]]];
+   if(bytes.length===5)parts.push(['Code',bytes[2]]);
+   else parts.push(['Size',bytes[2]],['Data',bytes.slice(3,-2).join(' ')]);
+   parts.push(['CRC',bytes.slice(-2).join(' ')]);
+   $('packet').innerHTML=parts.map(([label,text])=>'<div class="byte '+(label==='Data'?'data':'')+'"><b>'+text+'</b><small>'+label+'</small></div>').join('');
+ }
+ const {expected,tolerance}=record.input;
+ setText('meta',Number.isFinite(expected)&&Number.isFinite(tolerance)?
+    'Expected '+expected+' '+point.unit+'  ± '+tolerance+' '+point.unit+'  ·  Offset '+point.address:
+    'Offset '+point.address+'  ·  '+point.type+' × '+point.scale);
+}
+function suite() {
+ const cases=meter.vectors.map(v=>{
+   const r=verifyPair(p,v.point,v.request,v.reply,v);
+   const numeric=v.status==='pass'||v.code==='request_missing';
+   const valueOK=numeric?Number.isFinite(r.value)&&Math.abs(r.value-v.expected)<=v.tolerance:v.code!=='invalid'||r.value===null;
+   return {v,r,ok:valueOK&&r.status===v.status&&r.code===v.code};
+ });
+ const count=cases.filter(x=>x.ok).length;
+ $('matrix').innerHTML='<h2 class="'+(count===cases.length?'pass':'fail')+'">'+count+' of '+cases.length+' outcomes reproduced</h2><p>Each test runs in this tab. A fault case matches when the checker catches the intended error. Select a row to inspect its frames.</p>';
+ cases.forEach(({v,r,ok})=>{
+   const btn=document.createElement('button');btn.className='caseRow';
+   const q=p.points.find(x=>x.id===v.point);
+   btn.innerHTML='<span>'+esc(v.label)+'<small>'+esc(q.name)+' · '+esc(kinds[v.kind]||v.kind)+' · Expected '+esc(labels[v.status])+'</small></span><strong class="'+(ok?'pass':'fail')+'">'+(ok?'Matched':'Mismatch')+'</strong>'+icon('next');
+   btn.onclick=()=>{loadCase(v.id);$('panel0').scrollIntoView({block:'nearest'})};
+   $('matrix').append(btn);
+ });
+}
+$('rerun').onclick=()=>{suite();$('matrix').animate?.([{opacity:.45},{opacity:1}],220)};
+function evidence(){
+ const t=meter.tcp.find(x=>x.point===point.id);
+ $('proof').innerHTML='<h2>'+esc(point.name)+' · evidence</h2>'+
+ '<h3>Manufacturer reference</h3><p><a target="_blank" rel="noopener noreferrer" href="'+esc($('manual').href)+'">'+esc(p.source.title)+' · PDF p. '+point.page+icon('external')+'</a><br>'+esc(p.source.version)+' · Retrieved '+esc(p.source.accessed)+'</p>'+
+ '<p>'+esc(point.applicability)+'</p><p>FC0'+point.fc+' · '+esc(point.reference)+' → offset '+point.address+' · '+point.count+' register(s) · '+esc(point.type)+' × '+point.scale+' '+esc(point.unit)+' · '+esc(point.order)+' default · read only.</p>'+
+ (point.wiring.length?'<p>Supported wiring for this point: '+esc(point.wiring.join(', '))+'.</p>':'')+
+ (point.invalid.length?'<p>All words FFFF indicate an unavailable reading. Scaling is skipped.</p>':'')+
+ '<h3>Register Bench · TCP loopback</h3><p>Built '+esc(meter.at)+'. The local simulator returned '+esc(t.value)+' '+esc(t.unit)+' for the synthetic input. The two PDUs below exclude TCP headers. They do not contain RTU checksums.</p><code>TX &nbsp; '+esc(t.request_pdu)+'<br>RX &nbsp; '+esc(t.reply_pdu)+'</code>'+
+ '<h3>Physical meter · Unverified</h3><p>Firmware is unknown. Confirm the exact model, meter settings and display separately. A successful frame comparison cannot establish serial communication or field compatibility.</p>'+
+ '<small>Manual SHA-256 &nbsp; '+esc(p.source.sha256)+'</small>';
+}
+function download(name,raw,type='application/json'){
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([raw],{type}));
+ a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+$('save').onclick=()=>{if(record)download(p.slug+'-'+point.id+'-check.json',JSON.stringify(record,null,2))};
+$('print').onclick=()=>window.print();
+window.addEventListener('beforeprint',()=>{
+ const note=$('printNote');
+ if(!record){note.textContent='Unverified · No current frame comparison.';return}
+ const v=record.input;
+ note.textContent=[
+   record.scope,
+   'Source: '+p.source.title+' · '+p.source.version+' · p. '+point.page,
+   'Order: '+v.order+'  /  Wiring: '+v.wiring+'  /  Case: '+(record.case_id||'custom'),
+   'Origin: '+record.origin, 'Checked: '+record.created_at+'  /  Firmware: '+p.firmware,
+   'Request: '+(v.request||'missing'), 'Reply: '+(v.reply||'missing')
+ ].join('\n');
+});
+function dialog(title,html) {
+ setText('heading',title);$('content').innerHTML=html;$('modal').showModal();
+}
+$('close').onclick=()=>$('modal').close();
+$('exports').onclick=()=>{
+ dialog('Export '+p.model,'<p>These downloads contain the three reference points and built-in tests. To save your own check, use Result JSON.</p>');
+ const prefix=p.slug+'-'+p.revision;
+ const files=[
+   ['Complete meter kit · ZIP',prefix+'.zip',()=>Uint8Array.from(atob(meter.zip),c=>c.charCodeAt(0)),'application/zip'],
+   ['Engineering guide · HTML',prefix+'-guide.html',()=>meter.guide,'text/html'],
+   ['Register Bench project · JSON',prefix+'-project.json',()=>JSON.stringify(meter.project,null,2),'application/json'],
+   ['Zero-based points · CSV',prefix+'-points.csv',()=>meter.csv,'text/csv']];
+ for(const [label,file,get,type] of files){
+   const b=document.createElement('button');b.innerHTML=icon('download')+label;
+   b.onclick=()=>download(file,get(),type);$('content').append(b);
+ }
+ const info=document.createElement('small');
+ info.textContent='Kit SHA-256 · '+meter.sha256;$('content').append(info);
+};
+$('help').onclick=$('how').onclick=()=>dialog('Check a meter reading',
+ '<h3>1 · Pick a point</h3><p>Select the exact meter and measurement. Check the source page and wiring. The initial frames are synthetic.</p>'+
+ '<h3>2 · Inspect one exchange</h3><p>Choose Enter my frames. Paste a single unit 1 RTU request and its reply, including CRC. Enter the wiring, byte order and independent expected value in engineering units. Tolerance is absolute. The reply alone cannot prove the starting address.</p>'+
+ '<h3>3 · Interpret the result</h3><p>Pass compares your frames to the declared settings and expectation. Unverified means evidence is missing. Not applicable indicates a wiring limitation. Fail identifies a mismatch or malformed frame.</p>'+
+ '<p>This offline tool never polls a meter. Only manufacturer links open external pages. The CSV and project omit device-specific validity rules. Keep the guide with them.</p>');
+const csvExample="slug,revision,point,wiring,order,request,reply,expected,tolerance\neastron-sdm630,v1,voltage,3P4W,ABCD,01 04 00 00 00 02 71 CB,01 04 04 43 66 80 00 6F DF,230.5,0\neastron-sdm630,v1,current,3P4W,ABCD,01 04 00 06 00 02 91 CA,01 04 04 41 48 00 00 6F AE,12.5,0\neastron-sdm630,v1,frequency,3P4W,ABCD,01 04 00 46 00 02 90 1E,01 04 04 42 48 00 00 6F EA,50,0\nabb-b23,v1,voltage,3P4W,ABCD,01 03 5B 00 00 02 D7 2F,01 03 04 00 00 09 01 3D A3,230.5,0\nabb-b23,v1,current,3P4W,ABCD,01 03 5B 0C 00 02 17 2C,01 03 04 00 00 04 E2 78 BA,12.5,0\nabb-b23,v1,frequency,3P4W,AB,01 03 5B 2C 00 01 56 E7,01 03 02 13 88 B5 12,50,0\n";
+let batchReport=null, epoch=0;
+function clearBatch(message='') {
+ epoch++;
+ batchReport=null;
+ $('saveCSV').disabled=true;
+ $('file').value='';
+ setText('summary',message);
+ $('rows').replaceChildren();
+}
+function processCSV(data,origin) {
+ const r=reviewCSV(data,meters.map(x=>x.profile));
+ batchReport={created_at:new Date().toISOString(),scope:'Offline RTU comparisons only. No hardware tested.',origin,...r};
+ $('saveCSV').disabled=false;
+ if(r.error){setText('summary',r.error);return}
+ const n=r.counts.pass||0;
+ const title=document.createElement('h3');
+ title.className=r.ok?'pass':'fail';
+ title.textContent=n+' of '+r.rows.length+' supplied rows passed';
+ const detail=document.createElement('p');
+ detail.textContent=r.coverage+' of 6 distinct measurements have a passing row. '+(origin==='example'?'Synthetic example.':'Local file.');
+ $('summary').replaceChildren(title,detail);
+ const items=document.createDocumentFragment();
+ for(const row of r.rows){
+    const el=document.createElement('div');
+    el.className='caseRow';
+    const name=document.createElement('b');
+    name.textContent='Line '+row.line;
+    const body=document.createElement('span');
+    body.textContent=[row.slug,row.point,Number.isFinite(row.value)?row.value+' '+row.unit:''].filter(Boolean).join(' · ');
+    const detail=document.createElement('small');
+    detail.textContent=row.message;
+    const verdict=document.createElement('strong');
+    verdict.className=row.status==='error'?'fail':row.status;
+    verdict.textContent=labels[row.status]||'Input error';
+    body.append(detail);el.append(name,body,verdict);items.append(el);
+ }
+ $('rows').replaceChildren(items);
+}
+$('openCSV').onclick=()=>$('file').click();
+$('file').onchange=async()=>{
+ const f=$('file').files[0];if(!f)return;
+ clearBatch('Checking…');const task=epoch;
+ if(f.size>1048576){clearBatch('CSV exceeds 1 MiB.');return}
+ try{
+   const text=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());
+   if(task===epoch)processCSV(text,'local_file');
+ }catch{if(task===epoch)clearBatch('Use a readable UTF-8 CSV file.')}
+};
+$('clearCSV').onclick=()=>clearBatch();
+$('tryCSV').onclick=()=>{clearBatch();processCSV(csvExample,'example')};
+$('sampleCSV').onclick=()=>download('checks.csv',csvExample,'text/csv');
+$('saveCSV').onclick=()=>{if(batchReport)download('checks-result.json',JSON.stringify(batchReport,null,2))};
+const requested = new URLSearchParams(location.protocol==='file:'&&location.hash.startsWith('#meter=')?location.hash.slice(1):location.search).get('meter');
+choose(meters.find(m=>m.profile.slug===requested)||meters[0]);
+})();
+</script>
+</body></html>

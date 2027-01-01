@@ -2,7 +2,15 @@
 
 [Open the lab](https://fuyazhou.github.io/one-person-company-lab/) · [Sample report](sample/index.html) · [Offline example kit](sample/register-bench-kit.zip)
 
-## Register Bench
+## Modbus Device Library
+
+[Open the workbench](device-library/index.html) or [download the offline library](device-library/DeviceLibrary.zip). Select an [Eastron SDM630-Modbus](device-library/index.html?meter=eastron-sdm630) or [ABB B23](device-library/index.html?meter=abb-b23). Check a synthetic RTU exchange, run fault cases or test an anonymized CSV. Each profile covers three read-only measurements at unit 1. Public register maps and simulated responses cannot establish physical compatibility.
+
+**Edit sample in Studio** opens the selected model’s built-in point map. User frames and CSV files stay in the original tab. Use the profile guide for wiring limits and invalid readings. [Request a profile review](review/index.html?service=device) for another model.
+
+## Register Studio and Register Bench
+
+[Register Bench](runner/index.html) includes an offline [batch runner](runner/index.html#batch), [map comparison replay](runner/index.html#maps) and [local TCP simulator](runner/index.html#simulator). All three require Python 3.10 or later.
 
 1. [Check a register map](registers/index.html) in the editable grid, inspect raw words and export zero-based offsets.
 2. [Compare revisions](registers/compare/index.html) to find changes by name and reused addresses. [See a three-signal handover](sample/index.html) and download its CSV or PDF. Confirm conventions, units, mapping and initial values before exporting read vectors. Unresolved rows need manual review.

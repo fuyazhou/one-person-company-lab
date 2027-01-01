@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>A unit change with identical bytes · Register Bench</title>
+<meta name="description" content="Reproduce a unit-only change to SunSpec model 122 with one synthetic RTU reply and a control point. Compare both directions in Modbus Proof.">
+<link rel="stylesheet" href="../parser/report.css">
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="../../"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#c0f697"/><path d="M4 17h6l3-8 5 15 3-9h7" stroke="#0b2132" stroke-width="2.5" stroke-linejoin="round"/></svg>Register Bench</a>
+<a href="paired.csv" download>Download paired CSV ↓</a>
+</div></header>
+<main class="wrap">
+<p class="label">Model 122 / Public definitions / Synthetic readings</p>
+<h1>Same bytes, different unit</h1>
+<p class="lead">Both runs return 1234.5. One labels it <strong>var</strong>, the other <strong>W</strong>. A test that checks numbers alone would miss the difference between reactive and active power.</p>
+<section class="scope">
+<h2>What the reference changed</h2>
+<p>On August 20, 2026, the SunSpec Alliance merged a <a href="https://github.com/sunspec/models/pull/278">correction to model 122</a>. The available active power point <code>WAval</code> changed from var to W. The adjacent reactive power point <code>VArAval</code> kept var.</p>
+<p>We checked relative offset, size, type, scale factor reference and unit for 20 data points in both the JSON and XML definitions. The only difference in these fields was the unit on <code>WAval</code>.</p>
+</section>
+<section>
+<h2>Try the regression in either direction</h2>
+<ol>
+<li>Download the paired CSV above. Open <a target="_blank" rel="noopener noreferrer" href="https://fuyazhou.github.io/modbus-proof/revisions.html">Modbus Proof</a> in a fresh tab and choose <b>Open paired CSV</b>.</li>
+<li>Select the downloaded file. The reference uses W for <code>WAval</code>. Expect <strong>PASS</strong> with one recovered point. The control remains within tolerance at −30.5 var.</li>
+<li>Choose <b>Swap runs</b>. Expect <strong>FAIL</strong> with one regression. Check the reason under the new result. No numeric value changed.</li>
+</ol>
+</section>
+<section>
+<h2>Check the arithmetic</h2>
+<p>We invented one FC03 read at unit 1 with the model data block starting at zero-based offset 1000. The four words at relative offsets 27–30 are <code>FE CF · FF FF · 30 39 · FF FF</code>. Both signed scale factors are −1, so each reading uses a fixed multiplier of 0.1.</p>
+<p><b>Control.</b> Signed <code>FE CF</code> gives −305 × 0.1 = −30.5 var.</p>
+<p><b>Disputed point.</b> Unsigned <code>30 39</code> gives 12345 × 0.1 = 1234.5 W under the corrected definition. A numeric tolerance cannot resolve a unit mismatch.</p>
+<p class="note">The two labels come from a local reader using each public definition. No physical device, commercial driver or firmware was tested. The addresses belong to this exercise only. This is an independent example with no certification or endorsement.</p>
+</section>
+<section>
+<h2>Compare the source files</h2>
+<p>Before · <a href="https://github.com/sunspec/models/blob/7abdf8982d5364f8ae916deee18aac86c11be36d/json/model_122.json#L161-L167">JSON</a> and <a href="https://github.com/sunspec/models/blob/7abdf8982d5364f8ae916deee18aac86c11be36d/smdx/smdx_00122.xml#L26-L29">SMDX</a></p>
+<p>After · <a href="https://github.com/sunspec/models/blob/90b4a331dcca1d6eac69c1bead952fddcc5852e0/json/model_122.json#L161-L167">JSON</a> and <a href="https://github.com/sunspec/models/blob/90b4a331dcca1d6eac69c1bead952fddcc5852e0/smdx/smdx_00122.xml#L26-L29">SMDX</a></p>
+</section>
+<footer><a href="../decoder/">Five-point decoder example</a><a href="../../review/#desk-custom">Discuss a multi-point review</a><a href="../../products/">All tools</a></footer>
+</main>
+</body>
+</html>

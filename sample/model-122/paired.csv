@@ -1,0 +1,3 @@
+id,name,transport,unitId,fc,start,count,address,type,order,scale,unit,expected,tolerance,request,reply,beforeRun,beforeValue,beforeUnit,afterRun,afterValue,afterUnit
+WAval,WAval,rtu,1,3,1027,4,1029,uint16,AB,0.1,W,1234.5,0,01 03 04 03 00 04 B5 39,01 03 08 FE CF FF FF 30 39 FF FF FA B5,Old metadata,1234.5,var,New metadata,1234.5,W
+VArAval,VArAval,rtu,1,3,1027,4,1027,int16,AB,0.1,var,-30.5,0,01 03 04 03 00 04 B5 39,01 03 08 FE CF FF FF 30 39 FF FF FA B5,Old metadata,-30.5,var,New metadata,-30.5,var

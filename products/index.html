@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Find a Modbus register, test a saved exchange and document the result. A directory of local-first tools for industrial integration.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Engineering tools · Register Bench</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="tools.css"><script src="tools.js" defer></script>
+</head><body>
+<header><div class="width"><a href="../" class="logo"><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#c0f697"/><path d="M4 17h6l3-8 5 15 3-9h7" fill="none" stroke="#0b2132" stroke-width="2.5" stroke-linejoin="round"/></svg>Register Bench</a><nav><a href="#tools">All tools</a><a href="https://fuyazhou.github.io/engineering-desk/">Plan a review ↗</a></nav></div></header>
+<main>
+<section class="hero"><div class="width">
+<article><small>Modbus &nbsp; / &nbsp; Field integration</small>
+<h1>Can you trust<br>the reading?</h1>
+<p>Look up a register, check the byte order and replay the same read after a configuration change.</p>
+<div class="buttons"><a class="go" href="https://fuyazhou.github.io/modbus-atlas/">Find a device →</a><a href="https://fuyazhou.github.io/integration-examples/">Try a fault case ↗</a></div>
+</article>
+<figure><img src="../meter.svg" alt="Illustrative meter showing the value 230.5 volts and its four bytes" width="640" height="490"></figure>
+</div></section>
+<section class="example"><div class="width">
+<div><small>Synthetic example &nbsp; / &nbsp; Float32</small><p>Same four bytes. Switch the word order.</p></div>
+<div class="reading"><code>43 66 80 00</code><span>→</span><output id="value" aria-live="polite">230.5 V</output></div>
+<div class="modes" aria-label="Word order" role="group"><button aria-pressed="true">ABCD</button><button aria-pressed="false">CDAB</button></div>
+</div></section>
+<section id="tools" class="width"><h2>Engineering tools</h2>
+<div id="filter" role="group" aria-label="Filter by task" hidden><button aria-pressed="true" data-filter="all">All</button><button data-filter="map">Find &amp; map</button><button data-filter="check">Verify &amp; replay</button><button data-filter="report">Plan &amp; hand off</button><button data-filter="lab">Other labs</button></div>
+<div class="tools">
+<a data-tag="map" href="https://fuyazhou.github.io/modbus-atlas/"><b>Modbus Atlas</b><span>Search 263 device profiles. Check one synthetic reading on 215 of them.</span></a>
+<a data-tag="check" href="https://fuyazhou.github.io/integration-examples/"><b>Integration Examples</b><span>Diagnose 21 cases, from a stale measurement to a swapped feedback tag.</span></a>
+<a data-tag="check report" href="https://fuyazhou.github.io/modbus-proof/"><b>Modbus Proof</b><span>Replay saved RTU reads and export a regression report.</span></a>
+<a data-tag="report" href="https://fuyazhou.github.io/engineering-desk/"><b>Engineering Desk</b><span>Define the evidence, scope and acceptance checks for a review.</span></a>
+<a data-tag="map check" href="../device-library/"><b>Device Library</b><span>Inspect three readings on an SDM630 or ABB B23, with RTU and TCP frames.</span></a>
+<a data-tag="map" href="../registers/"><b>Register Studio</b><span>Validate a point list, compare revisions or audit tag addresses.</span></a>
+<a data-tag="check" href="../field-checks/"><b>Field Checks</b><span>Catch station, scaling and channel mistakes in saved configurations.</span></a>
+<a data-tag="check report" href="../runner/"><b>Offline Bench</b><span>Download the local simulator or compare recorded client evidence.</span></a>
+<a data-tag="report lab" href="../yield/"><b>Production Reconcile</b><span>Find missing units or inconsistent results across two production logs.</span></a>
+<a data-tag="lab" href="../circuits/"><b>Passive Circuits</b><span>Model a voltage divider or an RC filter and export a SPICE deck.</span></a>
+<a data-tag="lab" href="../town/"><b>Genesis Town</b><span>Explore a simulated local economy with paired experiments.</span></a>
+</div></section>
+</main><footer><div class="width"><p>Examples use synthetic data. Confirm the device revision and configuration before drawing field conclusions.</p><a href="../">Register Bench ↗</a></div></footer>
+</body></html>

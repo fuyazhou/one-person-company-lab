@@ -28,6 +28,13 @@ const details={
   priority:[['Check byte and word order','核对字节序和字序'],['Verify scaling and units','核对比例和单位'],['Detect invalid readings','识别无效读数']],
   scope:['One meter model, one manual revision and one configuration for up to five read-only measurements. Repeat normal and fault cases offline with a Register Bench project, a zero-based CSV map and an English guide.','限一种电表型号、一个手册版本和一种配置，最多 5 个只读测量点。使用 Register Bench 项目、从零编址的 CSV 点表和英文指南，离线复测正常和异常情况。']
  },
+ measurements:{
+  name:'Station measurement review',
+  volume:['Measurements per station','每个工站的测量记录数',['Up to 25,000','不超过 25,000 条'],['Over 25,000','超过 25,000 条']],
+  basis:['Matching trials','试次匹配',['Same batch and aligned trial IDs','同一批次，试次已对齐'],['Different batches or unpaired trials','不同批次或未配对']],
+  priority:[['Find readings outside tolerance','识别实测偏差'],['Trace a single unit','核对单件记录'],['Check missing trials','核对缺失试次']],
+  scope:['Two numeric CSVs from one batch, a roster and an approved plan of steps, units, trial counts and absolute tolerances. Up to 25,000 planned trials. No calibration or production release.','同批次两份数值 CSV、样件名单及确认的测项、单位、试次数与绝对容差。最多 25,000 个计划试次，不含校准和生产放行。']
+ },
  yield:{
   name:'Test log review',price:450,
   volume:['Rows per export','每份文件行数',['Up to 25,000','不超过 25,000'],['More than 25,000','超过 25,000']],
@@ -62,6 +69,12 @@ const guides={
   need:['Confirm the manual revision, wiring, firmware, byte and word order and expected readings. Keep credentials and production traffic out of the inquiry.','确认手册版本、接线、固件、字节序、字序和预期读数。请勿提供登录凭据或生产流量。'],
   accept:'Replay a normal reading and a rejected case offline. Compare raw words, units and outcomes with the recorded results for each point.'
  },
+ measurements:{
+  material:['Available evidence','已有资料',['Numeric CSVs, roster and approved plan','数值 CSV、名单与确认的计划'],['ATML or another format','ATML 或其他格式'],['No approved plan','没有确认的计划']],
+  example:['../yield/measurements.html','Try the measurement example ↗','查看实测值示例 ↗'],
+  need:['Confirm trial pairing and tolerance ownership. Describe the file types only. Do not attach logs.','请核对试次匹配与容差审批人。仅说明文件类型，勿附原始数据。'],
+  accept:'Trace each expected trial to the source lines. Show the signed difference or explain the hold. Flag every absolute difference above the approved tolerance.'
+ },
  yield:{
   material:['Attempt history','试次记录',['Complete, aligned attempts','完整且可对齐'],['Incomplete or interrupted tests','缺失或中止的测试'],['Attempt order unknown','试次顺序未知']],
   example:['../yield/index.html#compare','Try the batch comparison ↗','试用批次对账 ↗'],
@@ -93,6 +106,12 @@ const handoffs={
   delivery:[['Replay project and CSV map','回放项目与 CSV 点表'],['Point-by-point evidence guide','逐点验收指南']],
   acceptZh:'离线复现正常与拒绝用例，逐点对照原始字、单位与结果。',
   second:['Trace each point to a manual reference, zero-based offset, scaling and invalid-value rule. Mark unknowns.','逐点核对手册依据、从零编址的偏移、比例与无效值规则，标明未知项。']
+ },
+ measurements:{
+  free:['Try the free local comparison first. A separate review can document one batch for your customer.','先在本机免费对账。也可单独委托复核一批数据，整理成客户报告。'],
+  delivery:[['Measurement comparison and exceptions','测量值对账及异常清单'],['One unit report','单件复核报告']],
+  acceptZh:'每个计划试次追溯至原始行，显示带符号的差值或待核原因，并标出超差项。',
+  second:['For one agreed serial, include all required steps, source lines, tolerances and unresolved trials. Exclude other serials. Limit each unit report to 2,000 trial rows and 4 MiB.','仅列约定样件的全部测项、来源行、容差与待核试次，不含其他样件编号。每份单件报告最多 2,000 行试次记录且不超过 4 MiB。']
  },
  yield:{
   free:['Compare sample batches in the browser. A custom review reconciles your two exports by serial and step.','在浏览器对比示例批次。定制核对按序列号和步骤比对你的两份导出。'],
@@ -176,15 +195,16 @@ function update(){
  const incompatible=kind==='yield'&&[1,2].includes(el('basis').selectedIndex);
  const multiple=kind==='device'&&el('basis').selectedIndex===1;
  const oversized=!tooSmall&&el('volume').selectedIndex!==0&&el('volume').value!=='To be confirmed';
- const blocked=single||physical||incompatible||multiple;
+ const valuesGap=kind==='measurements'&&(el('basis').selectedIndex!==0||material!==0||el('volume').selectedIndex!==0);
+ const blocked=single||physical||incompatible||multiple||valuesGap;
  const uncertain=(kind==='device'&&!meter)||missing||blocked||oversized||tooSmall||differentBasis||el('volume').value==='To be confirmed'||el('basis').value==='To be confirmed'||
   material!==0;
  const pendingMaps=kind==='modbus'&&uncertain;
- for(const id of ['deliveryTitle','delivery','acceptance'])el(id).hidden=pendingMaps;
- el('acceptance').textContent=pendingMaps?'':choice(...accept);
+ for(const id of ['deliveryTitle','delivery','acceptance'])el(id).hidden=pendingMaps||valuesGap;
+ el('acceptance').textContent=(pendingMaps||valuesGap)?'':choice(...accept);
  const scope=choice(...(pendingMaps?s.requirements:s.scope));
  const price=s.price&&!pendingMaps?choice('From USD '+s.price,'参考价 '+s.price+' 美元起'):'';
- const reason=single?['Two revisions are required. To check a single map, choose Register map check. For simulated writes, choose Offline bench setup.','双版本核对需要两版点表。单表请选择单版点表检查，模拟写入请用离线台架。','Could you check a single register map instead?']:
+ const reason=valuesGap?['First confirm trial pairing, volumes, input format and the approved plan. File conversion requires separate review.','请先确认试次、规模、文件格式及核准的计划。格式转换需另行评估。','What evidence or conversion is needed before comparison?']:single?['Two revisions are required. To check a single map, choose Register map check. For simulated writes, choose Offline bench setup.','双版本核对需要两版点表。单表请选择单版点表检查，模拟写入请用离线台架。','Could you check a single register map instead?']:
   physical?['Physical testing and live connections are outside this offline service.','离线服务不含实物量测和现场连接。','Which parts could be checked offline?']:
   incompatible?['Both exports must cover the same units and route. Totals alone cannot establish equivalence.','两份导出需对应相同样件和路线。仅凭汇总数无法证明一致。','What would make the two exports comparable?']:
   multiple?['Start with one model and one configuration. Additional profiles need a separate scope.','请先选择一种型号和一种配置。其他配置需另行约定范围。','Could we start with one model and one configuration?']:
@@ -193,7 +213,7 @@ function update(){
   oversized?['The selected volume exceeds this pilot. Choose a smaller subset or request a separate estimate.','所选规模超出试单上限。可先选取一个子集，或单独询价。','Could we start with a subset or get a separate estimate?']:
   pendingMaps?['Confirm the slot count, shared address convention and supporting evidence first.','请先确认地址位总数、共同的地址规则和读数依据。','Could you help me confirm the scope and the independent evidence needed for three reference readings?']:null;
  const title=document.createElement('h3');
- title.textContent=blocked?choice('Outside standard scope','超出标准范围'):uncertain?choice('Scope check needed','需确认范围'):price||choice('Offline meter replay project','电表离线回放项目');
+ title.textContent=valuesGap?choice('Scope check needed','需确认范围'):blocked?choice('Outside standard scope','超出标准范围'):uncertain?choice('Scope check needed','需确认范围'):price||(kind==='measurements'?choice('Station measurement review','工站实测值对账'):choice('Offline meter replay project','电表离线回放项目'));
  el('summary').replaceChildren(title);
  el('summary').classList.toggle('attention',Boolean(reason));
  for(const line of [reason&&choice(...reason),!blocked&&((uncertain&&!oversized&&price?price+' · ':'')+scope),!blocked&&!pendingMaps&&choice(...guide.need)]){
@@ -208,6 +228,7 @@ function update(){
  const brief=['Hello Register Bench team,','',blocked?'Could you suggest a feasible offline alternative to the '+s.name.toLowerCase()+'?':
   missing?'My meter is missing from the Device Library. Could you assess whether an offline meter replay project is feasible?':
   'I would like to discuss '+(kind==='bench'?'an ':'a ')+s.name.toLowerCase()+'.','',
+  ...(kind==='measurements'?['Please confirm the scope and fee separately. No files or identifiers are attached.','']:[]),
   ...(kind==='yield'?['I will retain any private lookup key locally. Please confirm the exchange method before data transfer.','']:[]),
   ...(kind==='device'?['Meter: '+(missing?'Unlisted model':meter?el('meter').selectedOptions[0].textContent:'To be confirmed')]:[]),
   s.volume[0]+': '+el('volume').value,s.basis[0]+': '+el('basis').value,guide.material[0]+': '+el('material').value,

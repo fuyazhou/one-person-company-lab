@@ -45,7 +45,7 @@ const deskPlans = {
 
 // Accept only the category in the fragment. Never use URL text in the brief.
 function deskCategory() {
- const from = location.hash.match(/^#desk-(map|profile|suite|fleet|custom|bench|modbus|device|analog|yield|general)$/);
+ const from = location.hash.match(/^#desk-(map|profile|suite|fleet|custom|bench|modbus|device|analog|yield|measurements|general)$/);
  return from ? from[1] : '';
 }
 const deskSources = {

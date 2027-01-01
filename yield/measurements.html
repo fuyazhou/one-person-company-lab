@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Station measurement comparison · Register Bench</title>
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="measurements.css">
+<script defer src="measurements.js"></script>
+<script defer src="unit-report.js"></script>
+<script defer src="measurements-ui.js"></script>
+</head>
+<body>
+<header><div class="mast">
+  <div class="mark"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#c0f697"/><path d="M4 17h6l3-8 5 15 3-9h7" stroke="#0b2132" stroke-width="2.5" stroke-linejoin="round"/></svg>Register Bench</div>
+  <a href="index.html#compare">← Compare pass/fail logs</a>
+</div></header>
+<main>
+  <div class="heading">
+    <small>03　/　PRODUCTION TEST</small>
+    <h1>Station measurement comparison</h1>
+    <p>Compare paired readings against each step’s absolute tolerance. Files stay in this tab.</p>
+  </div>
+  <noscript>Enable JavaScript to compare measurements locally.</noscript>
+  <section class="surface" id="workspace" aria-labelledby="inputTitle">
+    <div class="row">
+      <h2 id="inputTitle">Comparison inputs</h2>
+      <div class="actions">
+        <button id="sample" hidden>Load example</button>
+        <button id="fresh" class="primary">Use my data</button>
+      </div>
+    </div>
+    <p id="mode"></p>
+  </section>
+  <section class="surface" id="sources" aria-labelledby="sourcesTitle">
+    <h2 id="sourcesTitle">Sample files</h2>
+    <div class="grid" id="inputs">
+      <div>
+        <div class="row">
+          <label for="before">Before station</label>
+          <button id="beforeSample" aria-label="Download before station sample CSV">Sample CSV ↓</button>
+        </div>
+        <input id="beforeFile" type="file" accept=".csv,text/csv" aria-label="Open before station CSV" hidden>
+        <textarea id="before" rows="4" wrap="off" autocomplete="off" autocapitalize="off" spellcheck="false" autocorrect="off" aria-describedby="beforeFormat" readonly></textarea>
+        <code id="beforeFormat">serial,step,attempt,value,unit</code>
+      </div>
+      <div>
+        <div class="row">
+          <label for="after">After station</label>
+          <button id="afterSample" aria-label="Download after station sample CSV">Sample CSV ↓</button>
+        </div>
+        <input id="afterFile" type="file" accept=".csv,text/csv" aria-label="Open after station CSV" hidden>
+        <textarea id="after" rows="4" wrap="off" autocomplete="off" autocapitalize="off" spellcheck="false" autocorrect="off" aria-describedby="afterFormat" readonly></textarea>
+        <code id="afterFormat">serial,step,attempt,value,unit</code>
+      </div>
+      <div>
+        <div class="row">
+          <label for="plan">Test plan</label>
+          <button id="planSample" aria-label="Download test plan sample CSV">Sample CSV ↓</button>
+        </div>
+        <input id="planFile" type="file" accept=".csv,text/csv" aria-label="Open test plan CSV" hidden>
+        <textarea id="plan" rows="3" wrap="off" autocomplete="off" autocapitalize="off" spellcheck="false" autocorrect="off" aria-describedby="planFormat" readonly></textarea>
+        <code id="planFormat">step,unit,tolerance</code> · Optional fourth column <code>attempts</code>
+      </div>
+      <div>
+        <div class="row">
+          <label for="roster">Expected serials</label>
+          <button id="rosterSample" aria-label="Download expected serials sample TXT">Sample TXT ↓</button>
+        </div>
+        <input id="rosterFile" type="file" accept=".txt,text/plain" aria-label="Open expected serials TXT" hidden>
+        <textarea id="roster" rows="3" wrap="off" autocomplete="off" autocapitalize="off" spellcheck="false" autocorrect="off" aria-describedby="rosterFormat" readonly></textarea>
+        <code id="rosterFormat">One serial per line, no header</code>
+      </div>
+    </div>
+    <details>
+      <summary>CSV format and comparison rules</summary>
+      <p>Use UTF-8, up to 4 MiB per input, and the exact headers shown above. Use one line per record and up to 25,000 data rows per input. Serials, step names and units are case-sensitive. List every expected serial and every required step, including ones missing from both logs.</p>
+      <p>For each serial and step, number shared trials from 1 without gaps. Only confirm alignment if the same attempt number identifies the same trial at both stations. Row order and independent retry counts cannot establish this.</p>
+      <p>To catch a final trial omitted from both files, use the plan header <code>step,unit,tolerance,attempts</code> and give the expected number of trials per device at each step. Without counts, shared trailing omissions are invisible.</p>
+      <p>Enter plain decimal readings and nonnegative absolute tolerances in the specified unit. Units must match exactly. There is no conversion or rounding. The limit is 25,000 expected trials.</p>
+    </details>
+    <div class="row controls">
+      <label><input type="checkbox" id="confirmed" autocomplete="off" disabled> I verified both stations used the same batch and matching trial IDs for each serial and step.</label>
+      <button class="primary" id="compare" disabled>Compare readings</button>
+    </div>
+    <p id="status" role="status"></p>
+  </section>
+  <section class="surface" id="report" aria-labelledby="resultTitle" hidden>
+    <div class="row">
+      <h2 id="resultTitle">Comparison <span id="verdict"></span></h2>
+      <button id="download" aria-describedby="privacy" disabled>Private JSON ↓</button>
+    </div>
+    <p id="privacy">The private JSON includes all comparison rows, even when filtered. For duplicate readings it lists source lines only. Keep the original files.</p>
+    <dl>
+      <div><dt>Total rows</dt><dd id="total"></dd></div>
+      <div><dt>On hold</dt><dd id="held"></dd></div>
+      <div><dt>Changed</dt><dd id="changed"></dd></div>
+      <div><dt>Same</dt><dd id="same"></dd></div>
+    </dl>
+    <p id="coverage"></p>
+    <ul id="blockers" hidden></ul>
+    <p>Δ = after − before. SAME includes differences exactly at tolerance. CHANGED means |Δ| exceeds tolerance. Any HOLD takes priority. These results do not establish product acceptance.</p>
+    <div class="row unit">
+      <div class="actions">
+        <label for="oneUnit">One serial</label>
+        <input id="oneUnit" autocomplete="off" placeholder="Exact serial" spellcheck="false">
+        <button id="exportUnit">Save unit report · HTML</button>
+      </div>
+      <p>All steps for this device, regardless of filters. Maximum 2,000 trial rows and 4 MiB per HTML report. Contains identifiers.</p>
+    </div>
+    <p id="unitStatus" role="status"></p>
+    <div class="row filters">
+      <div class="actions">
+        <select id="filter" aria-label="Filter by status">
+          <option value="ALL">All statuses</option><option>HOLD</option><option>CHANGED</option><option>SAME</option>
+        </select>
+        <input type="search" id="search" autocomplete="off" spellcheck="false" placeholder="Find serial or step" aria-label="Find serial or step">
+      </div>
+      <div class="actions">
+        <span id="page" role="status"></span>
+        <button id="prev">Previous</button><button id="next">Next</button>
+      </div>
+    </div>
+    <div class="table" tabindex="0" role="region" aria-label="Comparison rows">
+      <table>
+        <thead><tr>
+          <th>Status</th><th>Serial</th><th>Step</th><th>Attempt</th><th>Plan unit</th>
+          <th>Before</th><th>After</th><th>Δ</th><th>Tolerance</th>
+          <th>Before line</th><th>After line</th><th>Reason</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+<section class="surface"><h2>Need a second review?</h2>
+    <p>Discuss one batch, a fixed measurement plan and a report for one unit. Keep identifiers and files private until the scope is agreed.</p>
+    <a href="../review/index.html#desk-measurements">Discuss measurement review →</a></section>
+</main>
+</body>
+</html>

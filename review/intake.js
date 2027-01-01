@@ -133,7 +133,7 @@ const milestones=[
 ];
 const params=new URLSearchParams(location.search);
 const fromURL=deskCategory()||params.get('service');
-const known=id=>Object.hasOwn(details,id)||Object.hasOwn(deskPlans,id);
+const known=id=>id==='decoder'||Object.hasOwn(details,id)||Object.hasOwn(deskPlans,id);
 let draftTopic='General engineering enquiry';
 el('service').value=known(fromURL)?fromURL:'general';
 const models=['abb-b23','eastron-sdm630'];
@@ -160,7 +160,8 @@ function configure(keep){
   const item=document.createElement('li');item.textContent=choice(...pair);return item;
  }));
  el('deskFields').hidden=!!spec;
- el('deskDetails').hidden=kind==='general';
+ el('decoderFields').hidden=kind!=='decoder';
+ el('deskDetails').hidden=kind==='general'||kind==='decoder';
  el('legacyFields').hidden=!spec;
  if(!keep)resetDesk();else showReadStatus();
  if(!spec){update();return}

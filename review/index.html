@@ -5,7 +5,7 @@
 <title>Request an engineering review · Register Bench</title>
 <meta name="description" content="Check Modbus map revisions, replay synthetic reads and scope an independent engineering review. Your files stay in your browser.">
 <link rel="icon" type="image/svg+xml" href="../map-review/mark.svg"><link rel="stylesheet" href="../bench.css?v=7">
-<script defer src="../bench.js"></script><link rel="stylesheet" href="desk.css"><script defer src="desk.js?v=6"></script><script defer src="intake.js?v=9"></script></head><body>
+<script defer src="../bench.js"></script><link rel="stylesheet" href="desk.css"><script defer src="desk.js?v=7"></script><script defer src="intake.js?v=10"></script></head><body>
 <header class="mast"><div class="wrap"><a class="brand" href="../index.html"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#c0f697"/><path d="M4 17h6l3-8 5 15 3-9h7" stroke="#0b2132" stroke-width="2.5" stroke-linejoin="round"/></svg>Register Bench</a>
 <nav aria-label="Products">
 <a href="../device-library/index.html" data-zh="设备库">Device Library</a>
@@ -30,10 +30,51 @@
 <option value="fleet" data-zh="多型号对比">Fleet comparison</option>
 <option value="custom" data-zh="定制可行性评估">Custom feasibility review</option>
 </optgroup>
+<option value="decoder" data-zh="解码器版本核对">Decoder revision review</option>
 <option value="modbus" data-zh="双版本点表核对">Two-map review</option><option value="bench" data-zh="离线仿真台配置">Offline bench setup</option><option value="device" data-zh="只读电表 · 离线回放项目">Meter profile · Replay project</option><option value="yield" data-zh="产测日志核对">Test log review</option><option value="measurements" data-zh="工站实测值对账">Station measurement review</option><option value="analog" data-zh="电路设计检查">Circuit design check</option></select>
 <div id="deskFields" hidden>
 <p id="deskPurpose"></p>
 <p id="parserEvidence" class="fine" hidden><a class="link" href="../sample/parser/" target="_blank" rel="noopener noreferrer" data-zh="查看 PyModbus 测试样例和复现文件 ↗">See a PyModbus test report and replay files ↗</a></p>
+<div id="decoderFields" hidden>
+<a class="link" href="https://fuyazhou.github.io/modbus-proof/revisions.html" target="_blank" rel="noopener noreferrer" data-zh="在 Modbus Proof 中比较两次解码结果 ↗">Compare runs in Modbus Proof ↗</a>
+<p class="fine" data-zh="此链接只选择服务类型。不会传送报告或上传文件。首封邮件请勿附带日志、个人信息、现场标识或附件。">The link selects the service only. No report is transferred or file uploaded. Leave logs, personal data, site identifiers and attachments out of the first email.</p>
+<label for="decoderIssue" data-zh="发现的问题">Observed issue</label>
+<select id="decoderIssue">
+<option value="To be confirmed" data-zh="待确认">To be confirmed</option>
+<option value="Previously passing reading now fails" data-zh="原本合格的读数现在不合格">Previously passing reading now fails</option>
+<option value="Wrong unit or out-of-tolerance value" data-zh="单位不符或数值超差">Wrong unit or out-of-tolerance value</option>
+<option value="Missing or extra case IDs" data-zh="缺失或多出的用例编号">Missing or extra case IDs</option>
+<option value="Reference or evidence on hold" data-zh="参考值或证据待核实">Reference or evidence on hold</option>
+<option value="Verify a correction" data-zh="验证修正结果">Verify a correction</option>
+</select>
+<label for="decoderEvidence" data-zh="可用于复现问题的证据">Evidence of the issue</label>
+<select id="decoderEvidence">
+<option value="To be confirmed" data-zh="待确认">To be confirmed</option>
+<option value="Modbus Proof comparison report" data-zh="Modbus Proof 比较报告">Modbus Proof comparison report</option>
+<option value="Before and after readings by case ID" data-zh="按用例编号对应的前后两组读数">Before and after readings by case ID</option>
+<option value="One run only" data-zh="只有一次运行结果">One run only</option>
+</select>
+<label for="decoderReference" data-zh="独立参考依据">Independent reference</label>
+<select id="decoderReference">
+<option value="To be confirmed" data-zh="待确认">To be confirmed</option>
+<option value="Verified Modbus Proof v1 suite" data-zh="已验证的 Modbus Proof v1 测试集">Verified Modbus Proof v1 suite</option>
+<option value="Cited expected values, units and tolerances" data-zh="有出处的预期值、单位与容差">Cited expected values, units and tolerances</option>
+<option value="Help needed to establish a reference" data-zh="需要协助确定参考依据">Help needed to establish a reference</option>
+</select>
+<label for="decoderScope" data-zh="希望核对的范围">Requested scope</label>
+<select id="decoderScope">
+<option value="One disputed case" data-zh="一个有争议的用例">One disputed case</option>
+<option value="Selected affected cases" data-zh="选定的受影响用例">Selected affected cases</option>
+<option value="All cases in one suite" data-zh="一份测试集的全部用例">All cases in one suite</option>
+</select>
+<label for="decoderBudget" data-zh="采购预算状态">Budget status</label>
+<select id="decoderBudget">
+<option value="To be confirmed" data-zh="待确认">To be confirmed</option>
+<option value="Quote needed for approval" data-zh="需先报价再审批">Quote needed for approval</option>
+<option value="Budget approved for a pilot" data-zh="试单预算已获批">Budget approved for a pilot</option>
+<option value="Exploring feasibility only" data-zh="仅评估可行性">Exploring feasibility only</option>
+</select>
+</div>
 <div id="deskDetails">
 <p class="fine" data-zh="链接只会预选类别。可手动填写，也可在本地读取同类别的 Engineering Desk 需求书。">Links select only a category. Fill in the fields or read a matching Engineering Desk brief locally.</p>
 <div class="deskImport">
@@ -55,7 +96,7 @@
 <option value="tcp" data-zh="TCP 或混合报文">TCP or mixed captures</option>
 <option value="fault" data-zh="已保存的异常报文诊断">Troubleshoot a saved exchange</option>
 <option value="other" data-zh="其他编码或动态倍率">Other encoding or dynamic scale</option>
-<option value="compare" data-zh="比较两版点表">Compare two revisions</option>
+<option value="compare" data-zh="比较两版点表">Compare two map revisions</option>
 <option value="bench" data-zh="模拟写入和读回">Simulated writes and readback</option>
 <option value="live" data-zh="现场接入或认证">Live access or certification</option>
 </select>

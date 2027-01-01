@@ -45,7 +45,7 @@ const deskPlans = {
 
 // Accept only the category in the fragment. Never use URL text in the brief.
 function deskCategory() {
- const from = location.hash.match(/^#desk-(map|profile|suite|fleet|custom|bench|modbus|device|analog|yield|measurements|general)$/);
+ const from = location.hash.match(/^#desk-(map|profile|suite|fleet|custom|decoder|bench|modbus|device|analog|yield|measurements|general)$/);
  return from ? from[1] : '';
 }
 const deskSources = {
@@ -83,12 +83,15 @@ function showReadStatus(){
  status.textContent=result==='success'?choice('Loaded four fields. Check the values below.','已读取四项，请核对。'):
   result==='error'?choice('Cannot read this brief. Use the same category, valid counts and a Desk JSON file up to 64 KiB. Previous values kept.','无法读取，请使用同类别、数量有效且不超过 64 KiB 的 Desk 需求书。原值已保留。'):'';
 }
+const decoderFields = document.querySelectorAll('#decoderFields select');
 function resetDesk(){
+ for(const field of decoderFields)field.selectedIndex=0;
  clearReadStatus();
  for(const id of ['deskModels','deskPoints','deskFile'])el(id).value='';
  for(const id of ['deskSource','deskFormat'])el(id).value='unknown';
 }
 function setupDesk(){
+ for(const field of decoderFields)field.onchange=update;
  for(const id of ['deskModels','deskPoints','deskSource','deskFormat']){
   el(id).oninput=()=>{clearReadStatus();update()};
  }
@@ -132,7 +135,24 @@ function renderDesk(kind) {
  summary.replaceChildren(title);
  summary.classList.remove('attention');
  const add=text=>{const p=document.createElement('p');p.textContent=text;summary.append(p)};
- if(!plan){
+ if(kind==='decoder'){
+  topic='Decoder revision review';
+  el('deskPurpose').textContent=choice('Compare readings from two decoder versions against the same independent reference.','用同一份独立参考值核对两个解码器版本的读数。');
+  title.textContent=choice('Offline decoder review','离线解码器核对');
+  const acceptance='Match both runs by case ID. Report each value and unit against the same expected reading and tolerance. Flag regressions and mark missing or conflicting evidence as unresolved.';
+  const limits='This checks supplied readings only. It cannot prove decoder execution, fault rejection or device readiness.';
+  add(choice(acceptance,'按用例编号配对两次运行结果，使用同一预期读数和容差逐项核对数值与单位。标明退化项，证据缺失或冲突的用例列为未解决。'));
+  add(choice(limits,'仅核对所提供的读数，无法证明解码器已运行、能拒绝异常报文或设备已可上线。'));
+  lines.push('Could you assess an offline comparison of two Modbus decoder versions?','',
+   'Observed issue: '+el('decoderIssue').value,
+   'Evidence available: '+el('decoderEvidence').value,
+   'Independent reference: '+el('decoderReference').value,
+   'Requested scope: '+el('decoderScope').value,
+   'Budget status: '+el('decoderBudget').value,'',
+   'Requested deliverable: A before/after discrepancy report with evidence gaps and retest steps.',
+   'Proposed acceptance: '+acceptance,limits,
+   'Please identify any missing inputs before quoting. No logs, personal data, site identifiers or attachments in this enquiry.');
+ }else if(!plan){
   el('deskPurpose').textContent=choice('Select a service above for specific inputs and acceptance checks. You can also start with a general question.','选择服务后可查看资料要求与验收条件，也可以先做一般咨询。');
   title.textContent=choice('Start with the decision','先说明要做的判断');
   add(choice('Describe the problem in your email and mention which files you have. Leave out attachments, site names and private details.','可在邮件里说明问题和材料类型。请勿附带文件、现场名称或私有资料。'));

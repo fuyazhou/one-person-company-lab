@@ -48,7 +48,7 @@
 <ol>
 <li>Open the two source files. Copy <code>Data!A2:A5501</code> from A and <code>Data!A2:A5601</code> from B into the checker below. Keep the IDs as text so leading zeros survive.</li>
 <li>Check the totals against <b>Summary</b> in the result workbook. Trace unmatched IDs in <b>Only A</b> and <b>Only B</b>. Add one to a pasted line number to find its source row when copying these ranges.</li>
-<li>In <b>Matches</b>, enter <code>=OR(NOT(EXACT(D2,H2)),NOT(EXACT(E2,I2)),F2&lt;&gt;J2)</code> in K2. Fill down to K5251. Count TRUE values with <code>=COUNTIF(K2:K5251,TRUE)</code>. Each changed pair counts once, even if several fields differ.</li>
+<li>In <b>Matches</b>, filter <b>Other fields</b> in column K. Choose <b>Different</b> to review the 2,535 pairs with a change to Model, Bin or Stock. Choose <b>Same</b> for the 2,715 identical records. This column is a snapshot at export. Editing a value in the report will not update it.</li>
 </ol>
 <p class="note">The example compares literal cell values. It does not validate fields or preserve source formulas or formatting.</p>
 </section>

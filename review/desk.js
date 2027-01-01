@@ -123,6 +123,7 @@ function setupDesk(){
  };
 }
 function renderDesk(kind) {
+ if (el('parserEvidence')) el('parserEvidence').hidden=kind!=='suite'&&kind!=='custom';
  const plan=deskPlans[kind];
  let topic=plan?.name||'General engineering enquiry';
  const lines=['Hello Register Bench team,',''];
@@ -169,6 +170,10 @@ function renderDesk(kind) {
    }
    add(choice('Required input: ','所需资料（英文） · ')+plan.needed);
    add(choice('Acceptance: ','验收条件（英文） · ')+plan.acceptance);
+   if(kind==='suite'){
+    add(choice('Identify where the parser reports each cause. An empty result alone leaves the reason unknown.','请确认从哪里读取具体错误原因。单次返回空值无法证明异常原因。'));
+    lines.push('Can we agree on a diagnostic source and how to record cases where no reason is available?');
+   }
    lines.push('Proposed scope: '+plan.limit,'Required input: '+plan.needed,'Requested deliverable: '+plan.outputs,'Proposed acceptance: '+plan.acceptance);
    if(incomplete)lines.push('Please confirm whether the available inputs are sufficient.');
   }

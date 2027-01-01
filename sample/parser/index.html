@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Modbus RTU reply evidence · Register Bench</title>
+<meta name="description" content="Five synthetic replies tested with PyModbus 3.11.4. See exactly what an integrator can infer from the framer’s return value.">
+<link rel="stylesheet" href="report.css">
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="../../"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#c0f697"/><path d="M4 17h6l3-8 5 15 3-9h7" stroke="#0b2132" stroke-width="2.5" stroke-linejoin="round"/></svg>Register Bench</a>
+<a href="./evidence.zip" download>Download evidence (ZIP)</a>
+</div></header>
+<main class="wrap">
+<p class="label">Sample report / Synthetic data</p>
+<h1>Modbus RTU reply evidence</h1>
+<p class="lead">The valid reply matched the expected <strong>23.5 °C</strong>. All four fault cases produced no temperature reading. The PyModbus return value identified a specific reason in <strong>1 of 4</strong> cases, leaving three undetermined.</p>
+<section>
+<h2>Five replies to an FC04 read</h2>
+<p>Unit 1 · One unsigned 16-bit input register · 0.1 °C per count</p>
+<table aria-label="Synthetic reply frames and observed PyModbus 3.11.4 results">
+<thead><tr><th scope="col">Fixture / RTU hex</th><th scope="col">Bytes consumed</th><th scope="col">Observed result</th></tr></thead>
+<tbody>
+<tr><th scope="row">Valid temperature<code>01040200EBF97F</code></th><td>7</td><td><strong>235 counts</strong>Our adapter scaled the value to 23.5 °C.</td></tr>
+<tr><th scope="row">Bad checksum<code>01040200EBF97E</code></th><td>0</td><td>No PDU</td></tr>
+<tr><th scope="row">Illegal address<code>018402C2C1</code></th><td>5</td><td><strong>ExceptionResponse</strong>Code 2 · Illegal data address</td></tr>
+<tr><th scope="row">Other unit (2)<code>02040200EBBD7F</code></th><td>7</td><td>No PDU</td></tr>
+<tr><th scope="row">Declared 4 data bytes, sent 2<code>01040400EB197E</code></th><td>0</td><td>No PDU</td></tr>
+</tbody>
+</table>
+<p class="note">The fixture labels describe what we sent. “No PDU” means the call returned no protocol data unit. Even when the framer consumed all seven bytes, that result alone establishes neither acceptance nor rejection and gives no specific reason.</p>
+</section>
+<section>
+<h2>How we measured</h2>
+<p>We ran the synthetic Engineering Desk fixture locally in Python with PyModbus 3.11.4. For each reply we created a fresh framer and called <code>FramerRTU(DecodePDU(False)).handleFrame(frame, 1, 0)</code> once.</p>
+<p>We examined only the return value and excluded diagnostic text. We used no serial port or physical device and did not test timeouts. These observations do not establish a parser defect.</p>
+</section>
+<section class="scope">
+<h2>What should your integration prove?</h2>
+<p>Is it enough to show that no reading reached the application, or must it report a specific reason for each fault?</p>
+<p>If you need a reason, agree on the diagnostic source and expected codes before testing.</p>
+<nav aria-label="Review options"><a href="../../review/#desk-suite">Scope an RTU regression suite</a><a href="../../review/#desk-custom">Discuss custom diagnostics</a></nav>
+</section>
+<footer><a href="https://fuyazhou.github.io/engineering-desk/?plan=suite">Engineering Desk suite</a><a href="https://fuyazhou.github.io/modbus-proof/observations.html">Modbus Proof observations</a></footer>
+</main>
+</body>
+</html>

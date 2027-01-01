@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'; img-src data:">
+<title>Six-channel handoff | Register Bench</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="../bench.css"><link rel="stylesheet" href="channel.css"><script defer src="channel.js"></script>
+</head>
+<body>
+<header class="mast"><div class="wrap"><a class="brand" href="../index.html">Register Bench</a><nav><a href="../field-checks/index.html" class="btn border">Field checks ↗</a></nav></div></header>
+<main class="wrap">
+<div class="kicker">Electric submetering &nbsp; / &nbsp; Offline</div>
+<h1>Six-channel handoff</h1>
+<p>Compare a meter snapshot with its two radio records. Check the channel order even when the total power looks right.</p>
+<div class="group controls"><button class="btn" id="new">Enter my readings</button><button id="swap" class="btn border">Try A/B swap</button><button id="demo">Load clean example</button></div>
+<form id="sheet" autocomplete="off">
+<div class="row"><h2>Radio pair</h2><strong id="origin"></strong></div>
+<div class="ids">
+<label>Expected label ID<input id="label" spellcheck="false"></label>
+<label>System record ID<input id="system" spellcheck="false"></label>
+<label>Phase record ID<input id="phase" spellcheck="false"></label>
+</div>
+<p class="hint">Use eight hexadecimal digits. The label and system IDs end in 0. The phase record has the same prefix and ends in 1.</p>
+<section aria-label="Reading comparison">
+<div class="columns heading"><b>Radio · Sensor</b><b>Measurement</b><b>Meter</b><b>Radio</b><b>± Tolerance</b><b>Result</b></div>
+<div id="channels"></div>
+</section>
+<p class="hint">Use scaled values in the units shown. Enter power factor as a ratio from −1 to 1. Tolerance is absolute per row. Up to six decimal places.</p>
+<label class="sync"><input type="checkbox" id="sync"> Both records and the independent reference cover the same interval and use the same units.</label>
+<div class="group controls"><button class="btn" type="submit">Check readings</button><button type="button" id="export" class="btn border" disabled>Save checklist ↓</button><button type="button" id="print" disabled>Print full sheet</button></div>
+</form>
+<section id="result" role="status"><h2 id="status"></h2><p id="reason"></p></section>
+<p class="hint">The JSON checklist omits identifiers and readings. A printout includes all inputs. Nothing is uploaded.</p>
+<aside><h2>Scope</h2><p>Independent worksheet based on the <a href="https://www.tehamawireless.com/hubfs/Collateral/Data-Sheets/Tehama-Wireless-Modbus-MDT-Data-Sheet.pdf?hsLang=en#page=2" target="_blank" rel="noreferrer">Tehama Wireless Modbus MDT default layout, p. 2 ↗</a>. No custom channels, count conversion, device discovery or timing checks. A match covers the supplied values only. No hardware tested.</p></aside>
+</main></body></html>

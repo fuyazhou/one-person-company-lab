@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Three-phase voltage check · Register Bench</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../bench.css">
+<link rel="stylesheet" href="phase.css">
+<script defer src="phase.js"></script>
+</head>
+<body>
+<header class="mast"><div class="wrap">
+<a class="brand" href="../index.html"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#c0f697"/><path d="M4 17h6l3-8 5 15 3-9h7" stroke="#0b2132" stroke-width="2.5" stroke-linejoin="round"/></svg>Register Bench</a>
+<small><a href="../field-checks/index.html">Field checks ↗</a></small>
+</div></header>
+<main class="wrap">
+<div class="kicker">EKM Omnimeter Pulse v.4</div>
+<h1>Three-phase voltage check</h1>
+<p class="lead">Compare one RTU exchange with three independent RMS readings. EKM must enable Modbus separately. The default EKM protocol uses a different format.</p>
+<div class="workspace">
+<section class="entry" aria-label="Inputs">
+<div class="samples">
+<strong>Try synthetic data</strong>
+<div class="group">
+<button id="match">Match</button><button id="swap">Swap L1 / L2</button><button id="equal">Equal volts</button><button id="bad">Bad CRC</button>
+</div>
+</div>
+<div class="row"><h2>RTU frames</h2><button id="clear">Clear all</button></div>
+<p>Paste one matched pair in hex, including both CRCs. Use spaces or continuous byte pairs.</p>
+<label>Request<textarea id="tx" rows="1" spellcheck="false" autocomplete="off"></textarea></label>
+<label>Reply<textarea id="rx" rows="2" spellcheck="false" autocomplete="off"></textarea></label>
+<h2>Reference readings</h2>
+<p>Use readings from the same instant. Set one absolute tolerance for all three lines, in volts.</p>
+<div class="refs">
+<label>L1 (V)<input id="l1" inputmode="decimal" autocomplete="off"></label>
+<label>L2 (V)<input id="l2" inputmode="decimal" autocomplete="off"></label>
+<label>L3 (V)<input id="l3" inputmode="decimal" autocomplete="off"></label>
+<label>± (V)<input id="tol" inputmode="decimal" autocomplete="off"></label>
+</div>
+</section>
+<section class="demo" aria-label="Report">
+<div class="summary night" aria-live="polite">
+<small id="origin"></small>
+<h2 id="status"></h2>
+<p id="reason"></p>
+</div>
+<div>
+<strong>Unit 5 · FC04 · 1214–1216</strong>
+<p id="checks"></p>
+<table>
+<thead><tr><th>Line</th><th>RTU (V)</th><th>Ref (V)</th><th>Δ (V)</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<p id="limit"></p>
+</div>
+<div class="actions">
+<div class="group"><button id="save" class="btn">Download JSON</button><button id="print" class="btn border">Print report</button></div>
+<p class="fine">Checks update locally as you type. Reports include readings and results, and omit raw frames. No upload or saved session.</p>
+</div>
+</section>
+</div>
+<aside>
+<h2>What this checks</h2>
+<p>The <a href="https://documents.ekmmetering.com/EKM_Modbus_Protocol.pdf#page=5" rel="noreferrer" target="_blank">EKM Modbus protocol (PDF, pp. 1, 2 and 5)</a> shows unit 5 reading three words starting at 1214 (0x04BE). Each high-byte-first word divided by 10 gives RMS volts. Both CRCs use low byte first.</p>
+<p>The checker tries all six assignments of reference readings to registers. Similar voltages can fit several orders. An RTU reply carries no start address, so confirm that the frames belong together. This comparison cannot establish physical phase rotation, wiring, or device compatibility. No meter is contacted.</p>
+</aside>
+</main>
+</body></html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>DTS SunSpec scale check · Register Bench</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../bench.css">
+<link rel="stylesheet" href="scale.css">
+<script defer src="scale.js"></script>
+</head>
+<body>
+<header class="mast"><div class="wrap">
+<a class="brand" href="../index.html"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#c0f697"/><path d="M4 17h6l3-8 5 15 3-9h7" stroke="#0b2132" stroke-width="2.5" stroke-linejoin="round"/></svg>Register Bench</a>
+<small><a href="../field-checks/index.html">Field checks ↗</a></small>
+</div></header>
+<main class="wrap">
+<div class="kicker">Measurlogic DTS · AC integer model · R22A</div>
+<h1>SunSpec scale check</h1>
+<p class="intro">Compare saved holding registers with independent readings from the same instant. Use one-based addresses without a 4 prefix. Each result must match exactly.</p>
+<div class="group tools">
+<button class="btn" id="clear">Start blank</button>
+<button class="btn border" id="example">Matching example</button>
+<button class="btn border" id="fault">Wrong scale example</button>
+</div>
+<noscript>Enable JavaScript to check the three pairs locally.</noscript>
+<section id="sheet" aria-label="Saved readings">
+<div class="row summary">
+<div role="status"><small id="origin"></small><h2 id="status">Waiting for inputs</h2></div>
+<button class="btn light" id="print">Print / Save PDF</button>
+</div>
+<div class="model">
+<label>Model ID · 50070<input id="model" autocomplete="off" inputmode="numeric" placeholder="201–204"></label>
+<label>Length · 50071<input id="length" autocomplete="off" inputmode="numeric" placeholder="105"></label>
+<p id="context"></p>
+</div>
+<div id="points"></div>
+<div class="confirmation"><label><input type="checkbox" id="confirm"> I checked that these are unscaled DTS AC integer words from one capture and the targets come from an independent source.</label></div>
+</section>
+<aside>
+<h2>Reading the worksheet</h2>
+<p>Enter decimal words or hex with a 0x prefix. The scale factor (SF) also accepts signed decimal. For example, 0xFFFF means −1 as an SF and unavailable as a raw measurement. SF 0x8000 is unavailable.</p>
+<p>Use a decimal point for targets. The worksheet multiplies each raw word by 10 raised to its signed SF. It checks the addresses, SF and unit against the <a href="https://www.measurlogic.com/wp-content/uploads/2021/02/Measurlogic-DTS-Modbus-Addendum-SunSpec-R22A.pdf#page=7" rel="noreferrer">DTS SunSpec addendum R22A, p. 7 (PDF)</a>. This worksheet follows the p. 7 table. The p. 4 example lists voltage and current scale addresses in the opposite order. Confirm the applicable map with the manufacturer before use.</p>
+</aside>
+<p class="limit">Offline comparison only · No uploads or meter connection. Confirm model and firmware applicability separately. Entries cannot establish capture authenticity, calibration or device compatibility.</p>
+</main>
+</body>
+</html>

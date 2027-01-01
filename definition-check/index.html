@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Grid power sign and scale check for cFos meter definitions · Register Bench</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../bench.css">
+<link rel="stylesheet" href="check.css">
+<script defer src="check.js"></script>
+</head>
+<body>
+<header class="mast"><div class="wrap">
+<a class="brand" href="../index.html"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#c0f697"/><path d="M4 17h6l3-8 5 15 3-9h7" stroke="#0b2132" stroke-width="2.5" stroke-linejoin="round"/></svg>Register Bench</a>
+<small><a href="../field-checks/index.html">Field checks ↗</a></small>
+</div></header>
+<main class="wrap">
+<div class="kicker">cFos meter definitions · Modbus</div>
+<h1>Grid power sign and scale</h1>
+<p class="lead">Compare one decoded reading with a separate reference from the same instant. Use positive watts for grid import and negative watts for export.</p>
+<div class="group"><strong>Synthetic examples</strong>
+<button id="import">Grid import</button><button id="export">Grid export</button>
+<button id="sign">Reversed sign</button><button id="scale">Wrong scale</button></div>
+<div class="workspace">
+<section aria-label="Inputs">
+<div class="row"><label for="definition">Definition excerpt · strict JSON</label><button id="clear">Clear all</button></div>
+<textarea id="definition" rows="11" spellcheck="false" autocomplete="off"></textarea>
+<div class="inputs">
+<label>Decoded integer<input id="raw" autocomplete="off"></label>
+<label>Independent target (W)<input id="target" autocomplete="off"></label>
+</div>
+<p>Choose <b>Clear all</b> to start with your own data. Enter the signed integer before scaling. Take the target from a display or test specification, independently of the JSON.</p>
+</section>
+<section aria-label="Result">
+<div class="night" aria-live="polite" aria-atomic="true">
+<small id="source"></small>
+<h2 id="status"></h2>
+<div class="mono" id="equation"></div>
+<p id="reason"></p>
+</div>
+<h3>Try a correction</h3>
+<p>Load <b>Reversed sign</b>. The reference shows export, but the result shows import. Change <code>resolution</code> from <code>0.1</code> to <code>-0.1</code>. Then change the decoded integer to <code>-4250</code> and the target to <code>425</code> to test import.</p>
+<h3>What this checks</h3>
+<p>Exact decimal multiplication for one grid reading. The checker runs locally and sends no data. It cannot verify wiring, register selection, byte order, device behavior or Charging Manager compatibility.</p>
+</section>
+</div>
+<aside>
+<h3>Supported excerpt</h3>
+<p>Use only the fields shown. This excerpt omits required file metadata and cannot be installed. Use <code>rtype</code> 0, <code>mtype</code> 1, <code>modbus_read</code> 3 or 4 and one <code>power_w</code> with a zero-based address, <code>int16</code> or <code>int32</code>, and a nonzero numeric <code>resolution</code>. Use plain decimals with up to six fractional digits and up to nine integer digits for resolution. Comments, formulas, extra keys and duplicate keys are unsupported.</p>
+<p>Independent exercise based on the <a href="https://www.cfos-emobility.de/en/cfos-charging-manager/documentation/user-defined-meters.htm" rel="noreferrer">cFos guide to user-defined meters ↗</a>. All built-in data is synthetic.</p>
+</aside>
+</main>
+</body>
+</html>

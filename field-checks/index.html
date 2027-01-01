@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; img-src data:; object-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Meter integration checks · Register Bench</title>
+<meta name="description" content="Check saved Modbus reads, custom profiles and transferred meter data. Reproduce failures with synthetic examples in your browser.">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="../bench.css"><link rel="stylesheet" href="field.css"><script defer src="field.js"></script></head>
+<body><header class="mast"><div class="wrap">
+<a class="brand" href="../index.html"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#c0f697"/><path d="M4 17h6l3-8 5 15 3-9h7" stroke="#0b2132" stroke-width="2.5" stroke-linejoin="round"/></svg>Register Bench</a>
+<nav><a href="../device-library/index.html" class="btn border">Device Library ↗</a><a href="../registers/index.html">Register Studio ↗</a></nav>
+</div></header>
+<main class="wrap">
+<div class="kicker">Meter integration &nbsp; / &nbsp; Field checks</div>
+<h1>Which reading changed?</h1>
+<p>Start with a saved exchange, a configuration file or a pair of readings. All checks run in this tab.</p>
+<section class="work" aria-label="Synthetic example">
+<div class="inputs">
+<h2>Right current, wrong meter</h2>
+<p>Two meters report the same 12.5 A. A copied template still polls the first unit. Both replies have valid checksums.</p>
+<label>Meter map<select id="meter"><option value="sdm">Eastron SDM630-Modbus</option><option value="abb">ABB B23 Modbus</option></select></label>
+<div class="ids"><label>First unit<input id="first" value="1" inputmode="numeric"></label><label>Next unit<input id="second" value="7" inputmode="numeric"></label></div>
+<button class="btn" id="switch">Use the next unit →</button>
+</div>
+<div class="readout">
+<div class="kicker">Synthetic RTU &nbsp; / &nbsp; L1 current</div>
+<p id="map"></p>
+<div id="data">
+<div class="line"><small>Request</small><code id="tx"></code></div>
+<div class="line"><small>Reply</small><code id="rx"></code></div>
+<div class="line"><small>Decoded</small><code id="reading"></code></div>
+</div>
+<div aria-live="polite"><h3 id="verdict"></h3><p id="explain"></p></div>
+</div></section>
+<div class="under"><a class="link" id="block" href="../device-library/index.html?view=block">Check saved captures →</a>
+<span>Select L1 current and Modbus RTU. Enter the expected unit independently. No data is transferred.</span></div>
+<section id="catalog"><h2>Check a handoff</h2>
+<a href="../map-transfer/index.html"><b>Map transfer</b><span>Compare two CSV maps by effective address, function, byte order and scale.</span><small>CSV ↗</small></a>
+<a href="../profile-check/index.html"><b>LogicMachine profile</b><span>Find a missing swap setting or the wrong register table for a Float32 point.</span><small>JSON ↗</small></a>
+<a href="../definition-check/index.html"><b>Grid power direction</b><span>Test the sign and multiplier of a simple cFos power definition.</span><small>JSON ↗</small></a>
+<a href="../phase-check/index.html"><b>Three-phase voltage</b><span>Compare three expected voltages against an EKM v.4 unit 5 RTU exchange.</span><small>RTU ↗</small></a>
+<a href="../scale-check/index.html"><b>SunSpec scaling</b><span>Pair three DTS integer readings with their scale registers and units.</span><small>WORDS ↗</small></a>
+<a href="../channel-check/index.html"><b>Six-channel handoff</b><span>Catch a phase swap between a meter snapshot and two MDT radio records.</span><small>VALUES ↗</small></a>
+</section>
+<aside><p>Examples are synthetic and based on public documents. No equipment was connected. A result covers the supplied fields only. Confirm model, firmware, communications and wiring separately.</p>
+<p>Current references &nbsp; <a href="../meters/eastron-sdm630/index.html">SDM630 guide</a> &nbsp; <a href="../meters/abb-b23/index.html">B23 guide</a></p></aside>
+</main></body></html>

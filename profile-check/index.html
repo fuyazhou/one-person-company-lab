@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>LogicMachine Modbus profile check · Register Bench</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="profile.css">
+<script defer src="profile.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="../index.html"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#c0f697"/><path d="M4 17h6l3-8 5 15 3-9h7" stroke="#0b2132" stroke-width="2.5" stroke-linejoin="round"/></svg>Register Bench</a>
+<span><a href="../field-checks/index.html">Field checks ↗</a></span>
+</div></header>
+<main class="wrap">
+<h1>LogicMachine Modbus profile check</h1>
+<p>Compare one Float32 read in a JSON profile with an independent register map. Files stay in this tab.</p>
+<div class="examples">
+<label>Try a synthetic line current
+<select id="example">
+<option value="swap">Omitted swap</option>
+<option value="type">Wrong register table</option>
+<option value="address">Off by one</option>
+<option value="scale">Wrong multiplier</option>
+<option value="block">Block read</option>
+<option value="match">Matching profile</option>
+</select></label>
+<button id="load">Load example</button>
+</div>
+<div class="panels">
+<section>
+<div class="bar"><h2>1. Profile</h2><button id="clear">Clear for paste</button></div>
+<label>Open a local JSON file<input type="file" id="file" accept=".json,application/json"></label>
+<label>Profile JSON<textarea id="json" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
+<p>Use sanitized UTF-8 JSON up to 1 MB. Edit the profile to recheck it instantly.</p>
+</section>
+<div>
+<section>
+<h2>2. Expected read</h2>
+<p id="basis"></p>
+<div class="fields">
+<label>Exact mapping name<input id="point" autocomplete="off"></label>
+<label>Register table<select id="type"><option value="">Choose table</option><option value="inputregister">FC04 · Input</option><option value="register">FC03 · Holding</option></select></label>
+<label>Zero-based address<input id="address" inputmode="numeric" placeholder="0–65534"></label>
+<label>Float32 wire order<select id="order"><option value="">Choose order</option><option>ABCD</option><option>CDAB</option><option>BADC</option><option>DCBA</option></select></label>
+<label>Multiplier<input id="factor" inputmode="decimal" placeholder="1 if unscaled"></label>
+<label>Base<input id="base" inputmode="decimal" placeholder="0 if none"></label>
+</div>
+</section>
+<section id="result">
+<div class="bar"><h2 id="status" role="status">Checking…</h2><button id="save" disabled>Download report</button></div>
+<p id="reason"></p>
+<table hidden><thead><tr><th>Field</th><th>Expected</th><th>Profile</th></tr></thead><tbody id="rows"></tbody></table>
+</section>
+</div>
+</div>
+<p>Only the selected mapping is compared. A match does not establish import compatibility, firmware behavior or live readings. No device is contacted.</p>
+<details>
+<summary>How to interpret the comparison</summary>
+<p>Use a zero-based Modbus starting address from the device manual. Float32 occupies two consecutive registers. A is the most significant byte. With no read_swap set, LogicMachine documents word swap (w, CDAB). The other modes are n (ABCD), b (BADC) and bw (DCBA). Conflicting global and local settings stay unverified.</p>
+<p>Scaled value = base + raw × multiplier. Missing value_base and value_multiplier use 0 and 1 here. A scale register, custom conversion, mask, block read, unsupported field or uncertain swap prevents a match. Use float32 for both datatype and bus_datatype in this narrow check. Units and other mappings are outside scope.</p>
+<p>The report includes the selected name, comparison and findings. It excludes the source file and full profile. Review it before sharing.</p>
+</details>
+<p>References · <a href="https://kb.logicmachine.net/misc/modbus-profile/" rel="noreferrer">LogicMachine JSON fields</a> · <a href="https://www.modbus.org/docs/Modbus_Application_Protocol_V1_1b3.pdf#page=15" rel="noreferrer">Modbus functions 03 and 04 (PDF)</a></p>
+</main>
+</body></html>

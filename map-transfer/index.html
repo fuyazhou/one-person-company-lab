@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Modbus map transfer check · Register Bench</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../bench.css">
+<link rel="stylesheet" href="transfer.css">
+<script defer src="compare.js"></script>
+<script defer src="page.js"></script>
+</head>
+<body>
+<header class="mast"><div class="wrap">
+<a class="brand" href="../index.html"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#c0f697"/><path d="M4 17h6l3-8 5 15 3-9h7" stroke="#0b2132" stroke-width="2.5" stroke-linejoin="round"/></svg>Register Bench</a>
+<nav><a href="../registers/index.html">Register Studio</a><a href="../field-checks/index.html">Field checks ↗</a></nav>
+</div></header>
+<main>
+<section class="night"><div class="wrap">
+<div class="kicker">Modbus &nbsp; / &nbsp; Local CSV review</div>
+<h1>Map transfer check</h1>
+<p>Did the same points make it to the second meter? Compare a source map with a fresh export after migration. Both files stay in this tab.</p>
+</div></section>
+<div class="wrap workspace">
+<div class="row"><strong id="mode"></strong><div class="group"><button id="sample">Restore example</button><button id="clear">Clear both</button></div></div>
+<div class="pair"></div>
+<template id="editor">
+<section class="card">
+<div class="row"><h2></h2><button class="open">Open CSV</button></div>
+<input type="file" accept=".csv,text/csv" hidden>
+<textarea rows="5" spellcheck="false" wrap="off" placeholder="Paste CSV with a header row"></textarea>
+<div class="inputs">
+<label>Address basis<select class="basis">
+<option value="">Choose basis</option>
+<option value="zero">Zero-based</option>
+<option value="one">One-based</option>
+<option value="ref">30001 / 40001</option>
+</select></label>
+<label>Base to add<input class="base" value="0" inputmode="text"></label>
+</div>
+<details><summary>Map columns</summary><div class="inputs fields"></div></details>
+<p class="error" role="alert"></p>
+</section>
+</template>
+<div class="group actions"><button class="btn" id="run">Compare maps →</button><button class="btn border" id="save" disabled>Download JSON</button></div>
+<details class="help"><summary>CSV format and comparison rules</summary>
+<p>Use sanitized UTF-8, comma-separated tables with unique headers and up to 2,000 points each. Review both column mappings. Point names must match exactly after trimming spaces. A rename appears as missing and added. Duplicate names block pairing.</p>
+<p>Choose the basis for each map. Zero-based keeps the address, one-based subtracts 1, and reference notation subtracts 30001 for inputs or 40001 for holdings. Then we add the signed base. Use decimal addresses or 0x hex. Each result must fit in registers 0–65535.</p>
+<p>Supply FC03 or FC04, or map an input flag (yes, true or 1 for FC04, no, false or 0 for FC03). If both are present they must agree. Use INT or UINT with 16, 32 or 64 bits, or FLOAT32 or FLOAT64. Specify each byte once, such as AB, CD AB or GH EF CD AB.</p>
+<p>Mapped blank scale and offset cells mean 1 and 0. For absent columns, explicitly choose defaults. Unit ID, recorded unit and kind are optional. If selected on one side, supply them on both. Unmapped fields are excluded. The report includes mapped values and point names.</p>
+</details>
+<section id="results" aria-labelledby="heading">
+<h2 id="heading">Transfer report</h2>
+<p id="status" role="status"></p>
+<div id="rows"></div>
+</section>
+<p class="limits">Independent check for custom Modbus maps, including the <a href="https://kb.egauge.net/en_US/setup/modbus-maps" rel="noreferrer">eGauge transfer workflow</a>. Adapt unfamiliar headers or values before comparing. Native firmware CSV compatibility is unverified. Matching settings cannot confirm meter behavior or live readings.</p>
+</div>
+</main>
+</body></html>

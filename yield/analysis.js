@@ -79,12 +79,16 @@ const yieldLog = (() => {
   }
 
   function instant(value, line) {
-    const parts = /^(\d{4}-\d\d-\d\d)T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,3})?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.exec(value);
-    const ms = parts ? Date.parse(value) : NaN;
-    if (!Number.isFinite(ms) || new Date(parts[1]).toISOString().slice(0, 10) !== parts[1]) {
-      throw Error('Line ' + line + ' needs a valid timestamp with seconds and a zone, such as 2026-01-15T08:10:00Z.');
+    // Split the fractional part before conversion so the host Date parser cannot
+    // truncate sub-millisecond attempts or turn them into false ties.
+    const parts = /^(\d{4}-\d\d-\d\d)(T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d)(?:\.(\d{1,9}))?(Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.exec(value);
+    const ms = parts ? Date.parse(parts[1] + parts[2] + parts[4]) : NaN;
+    if (!Number.isFinite(ms) || new Date(parts[1]).toISOString().slice(0, 10) !== parts[1] ||
+        new Date(ms).toISOString().length !== 24) {
+      throw Error('Line ' + line + ' needs a valid timestamp with seconds, up to nine fractional digits and a zone, such as 2026-01-15T08:10:00Z.');
     }
-    return new Date(ms).toISOString();
+    const fraction = (parts[3] || '').replace(/0+$/, '').padEnd(3,'0');
+    return new Date(ms).toISOString().slice(0,20) + fraction + 'Z';
   }
 
   // Compare each attempt to representatives of its entire tied group.
@@ -120,13 +124,15 @@ const yieldLog = (() => {
       break;
     }
     if (!names) throw Error('Enter a CSV header.');
+    if (names.some(name => /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Cs}]/u.test(name)))
+      throw Error('Remove invisible formatting and control characters from column labels.');
     if (names.some(name => name.length > 128)) throw Error('Use column names up to 128 characters.');
     if (names.some(name => !name) || new Set(names.map(name => name.toLowerCase())).size !== names.length)
       throw Error('Use unique, nonempty column names.');
     return names;
   }
 
-  const validLabel = label => label && label.length <= 96 && !/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/.test(label);
+  const validLabel = label => label && label.length <= 96 && !/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Cs}]/u.test(label);
 
   function routeSteps(text) {
     const names = text.split(/\r\n?|\n/).map(step => step.trim()).filter(Boolean);
@@ -197,7 +203,7 @@ const yieldLog = (() => {
       const checks = [];
       for (const step of sorted(group)) {
         const runs = group.get(step);
-        runs.sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp) || a.line - b.line);
+        runs.sort((a, b) => compare(a.timestamp.slice(0,-1), b.timestamp.slice(0,-1)) || a.line - b.line);
         checkTies(runs, issues);
         checks.push({step, runs});
       }

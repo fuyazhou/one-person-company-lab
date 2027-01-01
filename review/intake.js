@@ -28,7 +28,7 @@ const details={
   volume:['Rows per export','每份文件行数',['Up to 25,000','不超过 25,000'],['More than 25,000','超过 25,000']],
   basis:['Reference batch','参考批次',['Same units and test route','相同样件和测试路线'],['Different test routes','测试路线不同'],['Different units','样件不同']],
   priority:[['Find missing test steps','查找遗漏步骤'],['Explain retest differences','解释复测差异'],['Reconcile first and final yields','核对首测及末次良率']],
-  scope:['Two CSV files, one reference batch and one route. Compare results by serial and step, with a list of unresolved records.','两份 CSV，同一参考批次和路线。按序列号与步骤对账，并列明未决记录。']
+  scope:['One reference batch and route across two logs. Review a masked JSON copy or authorized CSVs. Compare units and steps, listing unresolved records.','两个日志，同一参考批次和路线。可复核代号版 JSON 或经授权的 CSV，按整机和步骤对账并列出未决项。']
  },
  analog:{
   name:'Circuit design check',price:180,
@@ -60,8 +60,8 @@ const guides={
  yield:{
   material:['Attempt history','试次记录',['Complete, aligned attempts','完整且可对齐'],['Incomplete or interrupted tests','缺失或中止的测试'],['Attempt order unknown','试次顺序未知']],
   example:['../yield/index.html#compare','Try the batch comparison ↗','试用批次对账 ↗'],
-  need:['Use the same serials and steps in both CSVs. Include an expected serial list to detect units absent from both.','两份 CSV 需有可对应的序列号和步骤。另备预期名单，才能发现两边都缺的整机。'],
-  accept:'Trace changed results to attempts and source rows. Separate held records from paired yield denominators.'
+  need:['Use matching serials and steps. Include an expected list to catch missing units. A masked copy uses aliases and review lines. Keep the lookup key with you. Never attach files to the first email.','按序列号和步骤对应，提供预期名单以识别两边都缺的整机。代号版用代号和复核行号。请自行保留对照表，首封邮件不要附加文件。'],
+  accept:'Trace changes to attempts and source rows or masked review lines. Keep held units out of paired yield denominators.'
  },
  analog:{
   material:['Design inputs','设计依据',['Loads, tolerances and limits','负载、容差与限值'],['Nominal values only','仅有标称值'],['Physical measurements required','必须实物量测']],
@@ -92,8 +92,8 @@ const handoffs={
  yield:{
   free:['Compare sample batches in the browser. A custom review reconciles your two exports by serial and step.','在浏览器对比示例批次。定制核对按序列号和步骤比对你的两份导出。'],
   delivery:[['Attempt reconciliation table','试次对账表'],['Unresolved records report','未决记录报告']],
-  acceptZh:'追溯变更结果至试次与源行，将待核记录从配对良率分母中分开。',
-  second:['List unmatched serials and steps with source rows and reasons for exclusion.','列出未配对的序列号、步骤、源行与排除原因。']
+  acceptZh:'追溯变更至试次与源行或复核行，待核记录不计入配对良率分母。',
+  second:['List unmatched units and steps with source or masked references and reasons for exclusion.','列出未配对的设备和步骤、原始或代号版记录位置以及排除原因。']
  },
  analog:{
   free:['Try a loaded circuit in the browser. A custom check uses your component ranges and output limits.','在浏览器试用带载电路。定制核对使用你的元件范围与输出限值。'],
@@ -196,6 +196,7 @@ function update(){
  const brief=['Hello Register Bench team,','',blocked?'Could you suggest a feasible offline alternative to the '+s.name.toLowerCase()+'?':
   missing?'My meter is missing from the Device Library. Could you assess whether an offline profile is feasible?':
   'I would like to discuss '+(kind==='bench'?'an ':'a ')+s.name.toLowerCase()+'.','',
+  ...(kind==='yield'?['I will retain any private lookup key locally. Please confirm the exchange method before data transfer.','']:[]),
   ...(kind==='device'?['Meter: '+(missing?'Unlisted model':meter?el('meter').selectedOptions[0].textContent:'To be confirmed')]:[]),
   s.volume[0]+': '+el('volume').value,s.basis[0]+': '+el('basis').value,guide.material[0]+': '+el('material').value,
   'Goal: '+el('priority').value,'Timing: '+el('window').value,'Purchasing: '+el('terms').value,'',

@@ -1,0 +1,21 @@
+#maskPanel{margin:18px 0 22px;padding:16px 20px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+#maskPanel summary{font-size:16px;line-height:1.4}
+#maskPanel .maskLead{max-width:82ch}
+#maskPanel [hidden]{display:none}
+#maskPanel button{max-width:100%}
+#maskPanel button:disabled{opacity:.55;cursor:not-allowed}
+#maskPanel button:focus-visible,#maskPanel summary:focus-visible{outline:3px solid #008571;outline-offset:3px}
+#maskPanel .maskColumns{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:12px}
+#maskPanel .maskColumns>div{min-width:0}
+#maskPanel h4{margin:0;font-size:15px}
+#maskPanel p{overflow-wrap:anywhere}
+#maskPanel code{font-weight:650}
+#maskPreview{padding:16px;color:#e8faf6;background:#142d34;overflow:auto;border-radius:6px;font:13px/1.65 ui-monospace,monospace}
+#maskPanel .ack{display:flex;gap:10px;align-items:start;margin:14px 0;font-size:14px}
+#maskPanel .ack input{width:18px;height:18px;flex-shrink:0;margin:2px 0}
+#maskPanel .maskFooter{border-top:1px solid var(--line);padding-top:14px;margin-top:18px}
+#maskPanel .maskLookup{display:grid;align-items:center;grid-template-columns:minmax(0,240px) 1fr;gap:16px}
+#maskAnswer{white-space:pre-wrap;overflow-wrap:anywhere}
+#maskKey{color:#91330d;border-color:#c3947e;font-weight:600}
+@media(max-width:800px){#maskPanel .maskColumns,#maskPanel .maskLookup{grid-template-columns:minmax(0,1fr);gap:14px}#maskPanel{padding:14px}}
+@media print{#maskPanel{display:none}}

@@ -3,6 +3,8 @@
 (() => {
   let current, indexes, pageNumber, initialized = false, demoRoute = false;
 
+  const clearCopy = attachReviewCopy(() => current);
+
   function node(tag, text, style) {
     const element = document.createElement(tag);
     if (text !== undefined) element.textContent = text;
@@ -13,6 +15,7 @@
   function invalidate(message, resetEvidence = true, error = false) {
     if (resetEvidence) byId('aligned').checked = byId('sameBatch').checked = false;
     current = indexes = null;
+    clearCopy();
     byId('showPairResult').hidden = byId('pairResult').hidden = true;
     byId('pairRows').replaceChildren();
     byId('pairFind').value = '';
@@ -136,7 +139,7 @@
     };
     return {set, read() {
       if (pending) throw Error('Wait for both files to finish loading.');
-      return {name:byId(id + 'Name').textContent, text:csv.value, mapping:getMapping(), synthetic};
+      return {name:byId(id + 'Name').textContent, text:csv.value, mapping:getMapping(), synthetic:synthetic || reconciliation.isExample(csv.value)};
     }};
   }
   const sides = [configure('before'),configure('after')];

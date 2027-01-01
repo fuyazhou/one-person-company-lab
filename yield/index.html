@@ -7,10 +7,13 @@
 <title>Production yield analyzer · Register Bench</title>
 <link rel="stylesheet" href="../lab.css">
 <link rel="stylesheet" href="yield.css">
-<script defer src="analysis.js"></script>
+<script defer src="analysis.js?v=2"></script>
 <script defer src="view.js"></script>
-<script defer src="reconcile.js"></script>
-<script defer src="compare-view.js"></script>
+<script defer src="reconcile.js?v=2"></script>
+<link rel="stylesheet" href="copy-panel.css">
+<script defer src="review-copy.js"></script>
+<script defer src="copy-panel.js"></script>
+<script defer src="compare-view.js?v=2"></script>
 </head>
 <body>
 <header><div class="mast">
@@ -25,6 +28,7 @@
     <div class="modes">
       <nav aria-label="Analysis mode"><a id="singleLink" href="#single" aria-current="page">Single log</a><a id="pairLink" href="#compare">Compare two logs</a></nav>
       <a href="../review/index.html?service=yield">Request a log review →</a>
+      <a href="station-offline.zip" download>Offline analyzer &amp; lookup ↓</a>
     </div>
   </div>
   <noscript>Enable JavaScript to analyze files locally.</noscript>
@@ -48,7 +52,7 @@
       <summary>CSV rules and an example row</summary>
       <p>Use UTF-8, commas, a header and one attempt per line. The limit is 4 MiB, 25,000 rows and 100 steps. Separate batches and routes before exporting the five columns in any order. Extra columns stop analysis. Quote fields containing commas and double any quotes inside them.</p>
       <p>Use one test route. Give every device a unique serial and reuse it across stations. Labels are trimmed, case-sensitive and limited to 96 characters. Header names and PASS or FAIL are case-insensitive.</p>
-      <p>Timestamps need a date, time to seconds and zone (Z or ±HH:MM). Use at most three fractional digits. A malformed row stops the entire analysis.</p>
+      <p>Timestamps need a date, time to seconds and zone (Z or ±HH:MM). Use at most nine fractional digits. A malformed row stops the entire analysis.</p>
       <code>ICT-1,PCB-101,Power,2026-01-15T08:00:00Z,PASS</code>
     </details>
     <div id="status" role="status"></div>
@@ -169,7 +173,7 @@
       <details>
         <summary>CSV format and comparison rules</summary>
         <p>Use one UTF-8 CSV per station version. Include a comma-separated header and one attempt per line. Map <code>station,serial,step,timestamp,result</code> for each file. Analysis ignores other columns. Saving a CSV keeps every column, including unmapped data. Separate batches and routes before importing. Each log supports 4 MiB, 25,000 rows, 64 columns and 100 steps.</p>
-        <p>Use PASS or FAIL and a zoned timestamp such as <code>2026-01-15T08:00:00Z</code>. Serial IDs and steps are trimmed and case-sensitive. The required route is a set of steps. Execution order across steps is outside scope.</p>
+        <p>Use PASS or FAIL and a zoned timestamp with up to nine fractional digits, such as <code>2026-01-15T08:00:00Z</code>. Serial IDs and steps are trimmed and case-sensitive. The required route is a set of steps. Execution order across steps is outside scope.</p>
         <p>Confirm both statements only if the full histories correspond. Without both confirmations and a route, every serial stays on hold. Missing or extra steps, unmatched serials, tied timestamps or unequal counts hold the affected device. Station and timestamp changes alone do not change the verdict.</p>
         <p>Only paired devices enter the yield comparison. First and final passes require every step to pass on the earliest and latest attempt respectively. This review covers recorded verdicts only. It cannot establish process equivalence or validate measurement tolerances.</p>
       </details>
@@ -178,9 +182,10 @@
     <section class="surface" id="pairResult" hidden>
       <div class="row">
         <h2 id="pairTitle" tabindex="-1"></h2>
-        <div class="toolbar"><button id="saveReview">Review TXT ↓</button><button id="saveAudit">Full audit JSON ↓</button></div>
+        <div class="toolbar"><button id="saveReview">Full review TXT ↓</button><button id="saveAudit">Full audit JSON ↓</button></div>
       </div>
       <p id="pairBasis"></p>
+      <p>Full TXT and audit JSON contain identifiers. For outside review, prepare a masked copy below and check it before sharing.</p>
       <p id="pairCoverage"></p>
       <div class="metrics">
         <div>First pass<strong id="pairFirst"></strong><span id="pairFirstN"></span></div>
@@ -189,6 +194,42 @@
         <div>On hold<strong id="pairHeld"></strong></div>
       </div>
       <div class="warning" id="pairWarning" hidden></div>
+      <details id="maskPanel">
+        <summary>Prepare a masked review copy</summary>
+        <p class="maskLead">Replace serials, step names and stations with random aliases. Keep the result of each attempt and its order within a unit and step. Equal timestamps remain tied. Clock times, filenames and unused columns are omitted.</p>
+        <p class="maskLead"><strong>Still sensitive.</strong> Counts, routes, roster membership and retest patterns may identify a batch. Keep the lookup key private. No uploads or automatic sharing.</p>
+        <button id="maskCreate">Build and check locally</button>
+        <p id="maskStatus" role="status"></p>
+        <div id="maskReady" hidden>
+          <div class="row"><h3>Copy <code id="maskId"></code></h3><button id="maskClear">Clear copy</button></div>
+          <p id="maskSummary"></p>
+          <div class="maskColumns">
+            <div>
+              <h4>Preview of the masked data</h4>
+              <pre id="maskPreview" tabindex="0" aria-label="Masked before log, first five rows"></pre>
+              <p>Ranks restart at 1 for each unit and step. They cannot show elapsed time, test speed or station synchronization.</p>
+            </div>
+            <div>
+              <h4>1 · Save your private lookup key</h4>
+              <p>This file contains original identifiers and line numbers. Store it separately. Never send it with the review copy.</p>
+              <button id="maskKey">Save private key · KEEP LOCAL</button>
+              <label class="ack"><input id="maskConfirm" type="checkbox" disabled autocomplete="off">I saved the private key and will keep it on my side.</label>
+              <h4>2 · Save the review copy</h4>
+              <p>Check the downloaded JSON and get permission before sharing any test results.</p>
+              <button class="primary" id="maskDownload" disabled>Save masked JSON</button>
+            </div>
+          </div>
+          <div class="maskFooter">
+            <h4>Look up a reviewer’s finding locally</h4>
+            <p>Enter the ID from the reviewer’s report, then an alias or a line such as BEFORE 2. Line 2 is the first record after the implied header. Results here can reveal original data.</p>
+            <p>After closing this tab, use the offline review lookup with your saved key. Rebuilding creates a new ID and different aliases. Matching IDs do not prove authenticity.</p>
+            <label for="maskCheckId">Review ID from the findings<input id="maskCheckId" placeholder="16 lowercase hex characters" spellcheck="false" autocomplete="off"></label>
+            <p id="maskMatch" role="status"></p>
+            <div class="maskLookup"><label for="maskSearch">Alias or review line<input id="maskSearch" disabled type="text" autocomplete="off" spellcheck="false" placeholder="U00001 or BEFORE 2" maxlength="16"></label>
+            <output id="maskAnswer" for="maskSearch" dir="auto"></output></div>
+          </div>
+        </div>
+      </details>
       <div class="row">
         <h3>Attempt review</h3>
         <div class="toolbar">

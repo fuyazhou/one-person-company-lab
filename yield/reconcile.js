@@ -33,6 +33,10 @@ const reconciliation = (() => {
     return {files, ...(id === 'roster' ? {rosterText:'PCB-101\nPCB-102'} : {}), routeText:[...new Set(plan.map(row => row[1]))].join('\n')};
   }
 
+  const normalized = text => text.replace(/\r\n?/g, '\n').trim();
+  const fixtures = new Set(Object.keys(plans).flatMap(id => demo(id).files.map(normalized)));
+  const isExample = text => text.length < 65536 && fixtures.has(normalized(text));
+
   function read(side, input, routeText) {
     try {
       const data = yieldLog.analyze(input.text, {routeText, mapping:input.mapping});
@@ -53,7 +57,7 @@ const reconciliation = (() => {
       if (!yieldLog.validLabel(serial))
         throw Error('Expected serials need 1–96 characters without controls. Paste one column only.');
       if (lines.has(serial))
-        throw Error('Duplicate expected serial “' + serial + '”. Use each serial once.');
+        throw Error('Duplicate expected serial. Use each serial once.');
       lines.add(serial);
       if (lines.size > yieldLog.maxRows) throw Error('Use up to 25,000 expected serials.');
     }
@@ -102,8 +106,9 @@ const reconciliation = (() => {
         for (const issue of device.issues || []) {
           if (issue === 'Missing required steps') {
             // Limit repeated text for very sparse exports. The complete list follows from route and checks.
-            const missing = route.filter(step => !steps.has(step));
-            issues.push(side + ' · Missing ' + missing.slice(0,3).join(', ') + (missing.length > 3 ? ' and ' + (missing.length-3) + ' more' : ''));
+            const required = route.length ? route : logs[i].steps.map(s => s.step);
+            const missing = required.filter(step => !steps.has(step));
+            issues.push(side + (route.length ? ' · Missing ' : ' · Missing inferred step(s) ') + missing.slice(0,3).join(', ') + (missing.length > 3 ? ' and ' + (missing.length-3) + ' more' : ''));
           } else if (issue === 'Unexpected steps outside the route') {
             issues.push(side + ' · Unexpected ' + [...steps.keys()].filter(step => !route.includes(step)).join(', '));
           } else issues.push(side + ' · ' + issue);
@@ -220,5 +225,5 @@ const reconciliation = (() => {
     return lines.join('\n') + '\n';
   }
 
-  return {compare,demo,summary,coverage,sourceLabel,passCounts};
+  return {compare,demo,summary,coverage,sourceLabel,passCounts,isExample};
 })();

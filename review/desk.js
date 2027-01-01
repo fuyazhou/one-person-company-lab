@@ -13,25 +13,25 @@ const deskPlans = {
     name:'Device profile', models:1, points:5,
     purpose:'Get a reviewed map with manual references and worked examples showing how synthetic bytes decode to expected values.',
     limit:'One model and configuration · Up to 5 points',
-    outputs:'Reviewed map, source references and synthetic bytes with expected values.',
-    acceptance:'Recalculate each supported value from bytes and scale. Cite a manual page or record an unresolved assumption for every point.',
-    needed:'Register map, matching manual revision, page numbers and device configuration.'
+    outputs:'Reviewed map, cited evidence and worked examples with reference bytes and expected readings.',
+    acceptance:'Decode each point using the documented order and scale. Match the independent expected reading and unit. Missing or conflicting evidence blocks release. Assumptions cannot replace evidence.',
+    needed:'Map, matching manual revision and one configuration per model. For each point, cite the page or section and decoding basis. Before simulation, record the reference bytes, independent expected reading, unit and source.'
   },
   suite: {
     name:'RTU regression suite', models:1, points:10,
     purpose:'Check how a parser handles valid and faulty replies.',
     limit:'One model and configuration · Up to 10 points',
-    outputs:'Sourced profile, synthetic positive and negative RTU cases and an offline verifier.',
-    acceptance:'Replay the agreed fixtures. Each must decode to the expected value or fail for the stated reason.',
-    needed:'Map, matching manual revision and pages, configuration and expected parser behavior.'
+    outputs:'Sourced profile, reference evidence, positive and negative RTU cases and an offline verifier.',
+    acceptance:'Replay every case. Match each independent expected reading or reject the reply for the agreed reason. Missing or conflicting evidence blocks release. Assumptions cannot replace evidence.',
+    needed:'Map, matching manual revision and one configuration per model. For each point, cite the page or section and decoding basis. Before simulation, record the reference bytes, independent expected reading, unit and source. Specify expected parser behavior.'
   },
   fleet: {
     name:'Fleet comparison', models:3, points:5,
     purpose:'Compare equivalent points across models.',
     limit:'2–3 models · Up to 5 points per model',
-    outputs:'Individual profiles and a cross-model comparison by point name.',
-    acceptance:'Trace each match to both maps. Flag missing points, different encodings and incompatible units.',
-    needed:'One map, manual revision, page references and configuration per model, plus shared point names.'
+    outputs:'Individual profiles with reference evidence and a cross-model comparison by point name.',
+    acceptance:'Verify each reading against its independent reference. Flag missing points, different encodings and incompatible units. Missing or conflicting evidence blocks release. Assumptions cannot replace evidence.',
+    needed:'Map, matching manual revision and one configuration per model. For each point, cite the page or section and decoding basis. Before simulation, record the reference bytes, independent expected reading, unit and source. Identify shared point names.'
   },
   custom: {
     name:'Custom feasibility review',
@@ -164,6 +164,9 @@ function renderDesk(kind) {
    if(reason[2])offerSwitch(reason[2]);
    lines.push('Scope question: '+reason[0]);
   }else{
+   if(zh&&!custom&&kind!=='map'){
+    add('每个型号需一份点表、对应版本手册和一种配置。逐点注明页码或章节、解码依据。仿真前记录参考字节、独立预期读数、单位及来源。证据缺失或矛盾时暂停交付，不能用假设替代。');
+   }
    add(choice('Required input: ','所需资料（英文） · ')+plan.needed);
    add(choice('Acceptance: ','验收条件（英文） · ')+plan.acceptance);
    lines.push('Proposed scope: '+plan.limit,'Required input: '+plan.needed,'Requested deliverable: '+plan.outputs,'Proposed acceptance: '+plan.acceptance);

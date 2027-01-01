@@ -210,7 +210,7 @@ nav button[aria-pressed=true] svg{color:#c0f697}
   <a id="openStudio" target="_blank" rel="noopener noreferrer" href="../registers/index.html">Edit sample in Studio ↗</a>
   <a href="../runner/index.html" target="_blank" rel="noopener noreferrer">Offline tools ↗</a>
   <a id="worked" href="../index.html" target="_blank" rel="noopener noreferrer">Meter guide ↗</a>
-  <a id="requestMeter" href="../review/index.html?service=device" target="_blank" rel="noopener noreferrer">Request a profile ↗</a>
+  <a id="requestMeter" href="../review/index.html#desk-profile" target="_blank" rel="noopener noreferrer">Request a profile review ↗</a>
   </div>
   <div class="sideEnd"><b><i data-icon="lock"></i>Local processing</b><p>Read-only checks. Frames stay in this browser tab.</p><button id="help"><i data-icon="book"></i>Quick guide</button></div>
 </aside>
@@ -276,6 +276,7 @@ nav button[aria-pressed=true] svg{color:#c0f697}
   </div>
  </div>
  <pre id="tracePaper"></pre>
+ <p class="fine offline"><a href="../review/index.html#desk-custom" target="_blank" rel="noopener noreferrer">Ask about evaluating a saved fault capture ↗</a></p>
  <p class="fine">Only use authorized, anonymized captures. Exports contain both frames. No connection is opened to a gateway or meter.</p>
 </section>
 
@@ -810,7 +811,6 @@ function choose(item) {
  const inBlock=!$('panel4').hidden;
  meter=item;p=meter.profile;deviceList();
  $('worked').href='../meters/'+p.slug+'/index.html';
- $('requestMeter').href='../review/index.html?service=device&meter='+encodeURIComponent(p.slug);
  $('openStudio').href='../registers/index.html?meter='+encodeURIComponent(p.slug);
  setText('vendor',p.vendor+'    /    '+p.revision);
  setText('model',p.model);

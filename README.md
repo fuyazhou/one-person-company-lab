@@ -1,12 +1,14 @@
 # Register Bench
 
-[Open the tools](https://fuyazhou.github.io/one-person-company-lab/) · [Sample report](sample/index.html) · [Offline example kit](sample/register-bench-kit.zip)
+[Open the tools](https://fuyazhou.github.io/one-person-company-lab/) · [Two-map sample report](sample/index.html) · [Offline example kit](sample/register-bench-kit.zip)
 
 ## Modbus Device Library
 
 [Open the workbench](device-library/index.html) or [download the offline library](device-library/DeviceLibrary.zip). Select an [Eastron SDM630-Modbus](device-library/index.html?meter=eastron-sdm630) or [ABB B23](device-library/index.html?meter=abb-b23). Check a synthetic RTU exchange, run fault cases or test an anonymized CSV. Each profile covers three read-only measurements at unit 1. Public register maps and simulated responses cannot establish physical compatibility.
 
-**Edit sample in Studio** opens the selected model’s built-in point map. User frames and CSV files stay in the original tab. Use the profile guide for wiring limits and invalid readings. [Request a profile review](review/index.html?service=device) for another model.
+**Edit sample in Studio** opens the selected model’s built-in point map. User frames and CSV files stay in the original tab. Use the profile guide for wiring limits and invalid readings. [Request a profile review](https://fuyazhou.github.io/one-person-company-lab/review/#desk-profile) for a sourced map and worked examples for another model.
+
+If a saved reading differs from what you expected, [discuss feasibility](https://fuyazhou.github.io/one-person-company-lab/review/#desk-custom) without sending logs. To repeat normal and faulty reads on a local simulator, [request an offline replay project](https://fuyazhou.github.io/one-person-company-lab/review/?service=device).
 
 The [RTU and gateway TCP checker](device-library/index.html?view=block) accepts unit IDs 1 through 247 and checks one selected reading within a block. CSV batch checks require single-point RTU pairs at unit 1. Select the required coverage before printing an acceptance report.
 

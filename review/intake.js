@@ -108,17 +108,38 @@ const milestones=[
  ['Review the files against the selected checks. Record gaps and agree on corrections before sign-off.','按所选验收项核对文件，记录差异，约定修正方式后验收。']
 ];
 const params=new URLSearchParams(location.search);
-const fromURL=params.get('service');
-el('service').value=Object.hasOwn(details,fromURL)?fromURL:'modbus';
+const fromURL=deskCategory()||params.get('service');
+const known=id=>Object.hasOwn(details,id)||Object.hasOwn(deskPlans,id);
+let draftTopic='General engineering enquiry';
+el('service').value=known(fromURL)?fromURL:'general';
 const models=['abb-b23','eastron-sdm630'];
 if(fromURL==='device'&&[...models,'other'].includes(params.get('meter')))el('meter').value=params.get('meter');
 const fields=['volume','basis','priority','material','delivery'];
+function offerSwitch(id){
+ const button=el('deskAlternative');
+ button.hidden=false;
+ button.textContent=choice('Switch to ','切换至 ')+el('service').querySelector('option[value="'+id+'"]').textContent+' →';
+ button.onclick=()=>{
+  const keepDesk=Object.hasOwn(deskPlans,el('service').value)&&Object.hasOwn(deskPlans,id);
+  el('service').value=id;
+  clearReadStatus();
+  if(!keepDesk)el('meter').selectedIndex=0;
+  configure(keepDesk);
+  rememberCategory();
+  el('service').focus();
+ };
+}
 function configure(keep){
  const kind=el('service').value,spec=details[kind];
  el('meterField').hidden=kind!=='device';
  el('milestones').replaceChildren(...milestones.map(pair=>{
   const item=document.createElement('li');item.textContent=choice(...pair);return item;
  }));
+ el('deskFields').hidden=!!spec;
+ el('deskDetails').hidden=kind==='general';
+ el('legacyFields').hidden=!spec;
+ if(!keep)resetDesk();else showReadStatus();
+ if(!spec){update();return}
  for(const key of fields){
   const prev=el(key).value;
   const opts=key==='material'?guides[kind].material:key==='delivery'?
@@ -132,7 +153,11 @@ function configure(keep){
  update();
 }
 function update(){
- const kind=el('service').value,s=details[kind],scope=choice(...s.scope);
+ const kind=el('service').value,s=details[kind];
+ el('deskAlternative').hidden=true;
+ el('missingNote').hidden=true;
+ if(!s)return renderDesk(kind);
+ const scope=choice(...s.scope);
  const guide=guides[kind],material=el('material').selectedIndex;
  const pack=handoffs[kind],meter=kind==='device'?el('meter').value:'';
  const missing=meter==='other';
@@ -150,7 +175,7 @@ function update(){
  const uncertain=(kind==='device'&&!meter)||missing||blocked||oversized||el('volume').value==='To be confirmed'||el('basis').value==='To be confirmed'||
   material!==0;
  const price=s.price?choice('From USD '+s.price,'参考价 '+s.price+' 美元起'):'';
- const reason=single?['Two revisions are required. For one holding-register map, consider an offline bench.','双版本核对需要两版点表。只有一版保持寄存器点表时，可改看离线台架。','Can one map support a bench test?']:
+ const reason=single?['Two revisions are required. To check a single map, choose Register map check. For simulated writes, choose Offline bench setup.','双版本核对需要两版点表。单表请选择单版点表检查，模拟写入请用离线台架。','Could you check a single register map instead?']:
   physical?['Physical testing and live connections are outside this offline service.','离线服务不含实物量测和现场连接。','Which parts could be checked offline?']:
   incompatible?['Both exports must cover the same units and route. Totals alone cannot establish equivalence.','两份导出需对应相同样件和路线。仅凭汇总数无法证明一致。','What would make the two exports comparable?']:
   multiple?['Start with one model and one configuration. Additional profiles need a separate scope.','请先选择一种型号和一种配置。其他配置需另行约定范围。','Could we start with one model and one configuration?']:
@@ -164,9 +189,10 @@ function update(){
   const p=document.createElement('p');p.textContent=line;el('summary').append(p);
  }
  const example=el('example');
- example.href=single?'?service=bench':guide.example[0];
+ if(single)offerSwitch('map');
+ example.href=single?'../map-review/index.html':guide.example[0];
  if(models.includes(meter))example.href+='?meter='+meter;
- example.textContent=single?choice('See offline bench scope ↗','查看离线台架范围 ↗'):choice(...guide.example.slice(1));
+ example.textContent=single?choice('See a single-map example ↗','查看单版点表示例 ↗'):choice(...guide.example.slice(1));
  const brief=['Hello Register Bench team,','',blocked?'Could you suggest a feasible offline alternative to the '+s.name.toLowerCase()+'?':
   missing?'My meter is missing from the Device Library. Could you assess whether an offline profile is feasible?':
   'I would like to discuss '+(kind==='bench'?'an ':'a ')+s.name.toLowerCase()+'.','',
@@ -177,8 +203,12 @@ function update(){
   ...(!blocked?['Proposed scope: '+s.scope[0],'Requested deliverable: '+el('delivery').value,'Proposed acceptance: '+accept[0]]:
    ['Please identify any requirements that cannot be checked offline.']),'',
   'Could you confirm required inputs, fee, timing and revision terms before we exchange files?'].join('\n');
+ draftForReview(brief,blocked?'Offline feasibility question':s.name);
+}
+function draftForReview(brief,name){
+ draftTopic=name;
  el('brief').textContent=brief;
- el('email').href='mailto:'+el('address').textContent+'?subject='+encodeURIComponent('Scope enquiry - '+s.name)+'&body='+encodeURIComponent(brief.replaceAll('\n','\r\n'));
+ el('email').href='mailto:'+el('address').textContent+'?subject='+encodeURIComponent('Scope enquiry - '+name)+'&body='+encodeURIComponent(brief.replaceAll('\n','\r\n'));
  el('copyMessage').textContent='';
  el('public').checked=false;
  setIssue();
@@ -187,12 +217,17 @@ function setIssue(){
  const button=el('issue'),consent=el('public').checked;
  button.setAttribute('aria-disabled',String(!consent));
  if(!consent){button.removeAttribute('href');return}
- const name=details[el('service').value].name;
- const params=new URLSearchParams({title:'Scope enquiry — '+name,body:'I am interested in the '+name.toLowerCase()+
-  '. Could you explain the next steps and how to arrange a private conversation?\n\nPlease keep project details and contact information out of this public thread.'});
+ const name=draftTopic;
+ const params=new URLSearchParams({title:'Scope enquiry — '+name,body:'Could you explain the next steps and how to arrange a private conversation?\n\nPlease keep project details and contact information out of this public thread.'});
  button.href='https://github.com/fuyazhou/one-person-company-lab/issues/new?'+params;
 }
+function rememberCategory(){
+ // Only the public category name belongs in navigation history.
+ const id=el('service').value;
+ if(known(id)||id==='general')history.replaceState(null,'','#desk-'+id);
+}
 el('service').onchange=()=>{
+ rememberCategory();
  el('meter').selectedIndex=0;
  el('terms').selectedIndex=el('window').selectedIndex=0;
  configure(false);
@@ -229,7 +264,7 @@ el('handoff').onclick=()=>{
   const node=doc.createElement(tag);node.textContent=text;parent.append(node);return node;
  };
  add('header','Register Bench  /  Engineering inquiry  /  '+el('address').textContent);
- add('h1',details[el('service').value].name);
+ add('h1',draftTopic);
  add('article',el('brief').textContent);
  const section=add('section','');
  add('h2','Proposed delivery milestones',section);
@@ -239,5 +274,13 @@ el('handoff').onclick=()=>{
  add('p','For discussion only. No order is placed. Live equipment access, commissioning and certification are excluded. Agree on a private transfer method before exchanging project data.',section);
  downloadBrief('html','text/html','<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+doc.head.innerHTML+'</head>'+doc.body.outerHTML+'</html>');
 };
+setupDesk();
 document.addEventListener('localechange',()=>configure(true));
+window.addEventListener('hashchange',()=>{
+ if(!location.hash.startsWith('#desk-'))return;
+ const id=deskCategory()||'general';
+ if(el('service').value===id)return;
+ el('service').value=id;
+ el('service').onchange();
+});
 configure(false);

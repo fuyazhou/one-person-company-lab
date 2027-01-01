@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Decoder regression report · Register Bench</title>
+<meta name="description" content="Compare two builds that each pass four of five checks. Retest the same response with two PyModbus versions.">
+<link rel="stylesheet" href="../parser/report.css"><link rel="stylesheet" href="review.css">
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="../../"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#c0f697"/><path d="M4 17h6l3-8 5 15 3-9h7" stroke="#0b2132" stroke-width="2.5" stroke-linejoin="round"/></svg>Register Bench</a>
+<a href="Decoder-Regression.pdf" download>Download report (PDF)</a>
+</div></header>
+<main class="wrap">
+<p class="label">Worked review / Synthetic RTU data</p>
+<h1>Both pass 4 of 5.<br>Which reading broke?</h1>
+<p class="lead">The new decoder fixed a negative temperature but now reports <strong>26.3 A</strong> where the reference says <strong>2.63 A</strong>. A pass count alone hides that change.</p>
+<nav aria-label="Explore the example"><a class="action" href="https://fuyazhou.github.io/modbus-proof/revisions.html?demo=regression">Inspect all five readings ↗</a><a href="five-point.csv" download>Example CSV ↓</a></nav>
+<section>
+<h2>Two changes in one reply</h2>
+<p>Both fictional builds read the same five registers from unit 17, function 04, starting at zero-based offset 8. The reference uses fixed values and zero tolerance.</p>
+<table><thead><tr><th>Point / wire bytes</th><th>Before</th><th>After</th><th>Expected</th><th>Change</th></tr></thead><tbody>
+<tr><th scope="row">Temperature <code>FF B5</code></th><td>6546.1 °C</td><td>-7.5 °C</td><td>-7.5 °C</td><td>Recovered</td></tr>
+<tr><th scope="row">Motor current <code>01 07</code></th><td>2.63 A</td><td>26.3 A</td><td>2.63 A</td><td>Regressed</td></tr>
+</tbody></table>
+<p>Pressure, speed and voltage still pass. In this example the motor current word is 263. Multiplying by 0.1 instead of 0.01 reproduces the error. In a real investigation, check the conversion in each build and retest with a second nonzero sample before assigning a cause.</p>
+</section>
+<section class="scope">
+<p class="label">Control experiment / Recorded software output</p>
+<h2>What did PyModbus return?</h2>
+<p>We replayed the same valid synthetic response through <strong>PyModbus 3.11.4 and 3.17.0</strong> in separate Python environments. Both returned the same words. A shared conversion map applied the scales and units. Both runs matched <strong>5 of 5</strong> targets.</p>
+<p>The two errors above were deliberately introduced in our example decoders. This control covers one valid reply. It does not test other devices, timing, faults or general upgrade compatibility.</p>
+<nav aria-label="Reproduce"><a href="pymodbus.csv" download>Recorded comparison CSV ↓</a><a href="https://github.com/fuyazhou/modbus-proof/tree/main/examples/version-controls">Replay code and outputs ↗</a></nav>
+</section>
+<section>
+<h2>Repeat the check</h2>
+<ol>
+<li>Open the <a target="_blank" rel="noopener noreferrer" href="https://fuyazhou.github.io/modbus-proof/revisions.html?demo=regression">five-point example</a> and check all five reference rows.</li>
+<li>Select <b>Lock CSV reference</b>. Download the recorded comparison CSV above.</li>
+<li>In the same comparison tab, choose <b>Open paired CSV</b> and select the recorded file. All five readings should now be within tolerance. A changed reference or missing row blocks the locked comparison.</li>
+</ol>
+<p class="note">All inputs are synthetic. No physical equipment or customer data was used. A matching reference fingerprint establishes consistent test inputs, not device readiness.</p>
+</section>
+<footer><a href="../../review/#desk-decoder">Discuss an offline decoder review</a><a href="../parser/">RTU fault example</a><a href="../../products/">All tools</a></footer>
+</main>
+</body>
+</html>

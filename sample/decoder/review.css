@@ -1,0 +1,21 @@
+.action{background:var(--teal);color:white;padding:11px 18px;border-radius:5px;text-decoration:none}
+.action:hover{background:#03453c}
+nav{row-gap:16px;margin-top:24px}
+.scope .label{margin:0 0 12px}
+td{font-variant-numeric:tabular-nums}
+tr:first-child>td:last-child{color:#00685b;font-weight:700}
+tr:nth-child(2)>td:last-child{color:#913810;font-weight:700}
+tbody tr:nth-child(2){background:#fff1e5}
+ol{color:var(--muted);padding-left:1.4rem}
+li+li{margin-top:7px}
+@media screen and (max-width:680px){
+tr{grid-template-columns:1fr;gap:4px;padding:12px}
+tr>:nth-child(2){text-align:left;color:var(--ink);font-size:16px}
+td:nth-child(2)::after{content:none}
+td::before{display:inline-block;color:var(--muted);width:98px;font-weight:400}
+td:nth-child(2)::before{content:'Before'}
+td:nth-child(3)::before{content:'After'}
+td:nth-child(4)::before{content:'Expected'}
+td:nth-child(5)::before{content:'Change'}
+}
+h1{text-wrap:balance}@media(max-width:480px){h1{font-size:clamp(25px,8vw,35px)}}

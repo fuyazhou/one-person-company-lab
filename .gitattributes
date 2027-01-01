@@ -1,3 +1,5 @@
 map-review/*.pdf binary
 map-review/*.csv -text whitespace=cr-at-eol
 station-review/*.csv -text whitespace=cr-at-eol
+
+*.pdf binary

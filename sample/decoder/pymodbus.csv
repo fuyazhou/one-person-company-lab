@@ -1,0 +1,6 @@
+id,name,transport,unitId,fc,start,count,address,type,order,scale,unit,expected,tolerance,request,reply,beforeRun,beforeValue,beforeUnit,afterRun,afterValue,afterUnit
+temp,Air temperature,rtu,17,4,8,5,8,int16,AB,0.1,degC,-7.5,0,11 04 00 08 00 05 B3 5B,11 04 0A FF B5 01 56 05 C6 01 07 00 EE 9F 75,PyModbus 3.11.4,-7.5,degC,PyModbus 3.17.0,-7.5,degC
+pressure,Air pressure,rtu,17,4,8,5,9,uint16,AB,0.1,kPa,34.2,0,11 04 00 08 00 05 B3 5B,11 04 0A FF B5 01 56 05 C6 01 07 00 EE 9F 75,PyModbus 3.11.4,34.2,kPa,PyModbus 3.17.0,34.2,kPa
+speed,Fan speed,rtu,17,4,8,5,10,uint16,AB,1,rpm,1478,0,11 04 00 08 00 05 B3 5B,11 04 0A FF B5 01 56 05 C6 01 07 00 EE 9F 75,PyModbus 3.11.4,1478,rpm,PyModbus 3.17.0,1478,rpm
+current,Motor current,rtu,17,4,8,5,11,uint16,AB,0.01,A,2.63,0,11 04 00 08 00 05 B3 5B,11 04 0A FF B5 01 56 05 C6 01 07 00 EE 9F 75,PyModbus 3.11.4,2.63,A,PyModbus 3.17.0,2.63,A
+voltage,Sensor voltage,rtu,17,4,8,5,12,uint16,AB,0.1,V,23.8,0,11 04 00 08 00 05 B3 5B,11 04 0A FF B5 01 56 05 C6 01 07 00 EE 9F 75,PyModbus 3.11.4,23.8,V,PyModbus 3.17.0,23.8,V

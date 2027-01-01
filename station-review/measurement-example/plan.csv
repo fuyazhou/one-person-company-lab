@@ -1,0 +1,3 @@
+step,unit,tolerance,attempts
+VOUT,V,0.05,2
+IDLE,mA,0.5,1

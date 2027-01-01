@@ -136,22 +136,7 @@ function renderDesk(kind) {
  summary.classList.remove('attention');
  const add=text=>{const p=document.createElement('p');p.textContent=text;summary.append(p)};
  if(kind==='decoder'){
-  topic='Decoder revision review';
-  el('deskPurpose').textContent=choice('Compare readings from two decoder versions against the same independent reference.','用同一份独立参考值核对两个解码器版本的读数。');
-  title.textContent=choice('Offline decoder review','离线解码器核对');
-  const acceptance='Match both runs by case ID. Report each value and unit against the same expected reading and tolerance. Flag regressions and mark missing or conflicting evidence as unresolved.';
-  const limits='This checks supplied readings only. It cannot prove decoder execution, fault rejection or device readiness.';
-  add(choice(acceptance,'按用例编号配对两次运行结果，使用同一预期读数和容差逐项核对数值与单位。标明退化项，证据缺失或冲突的用例列为未解决。'));
-  add(choice(limits,'仅核对所提供的读数，无法证明解码器已运行、能拒绝异常报文或设备已可上线。'));
-  lines.push('Could you assess an offline comparison of two Modbus decoder versions?','',
-   'Observed issue: '+el('decoderIssue').value,
-   'Evidence available: '+el('decoderEvidence').value,
-   'Independent reference: '+el('decoderReference').value,
-   'Requested scope: '+el('decoderScope').value,
-   'Budget status: '+el('decoderBudget').value,'',
-   'Requested deliverable: A before/after discrepancy report with evidence gaps and retest steps.',
-   'Proposed acceptance: '+acceptance,limits,
-   'Please identify any missing inputs before quoting. No logs, personal data, site identifiers or attachments in this enquiry.');
+  return renderDecoder(title,summary,add);
  }else if(!plan){
   el('deskPurpose').textContent=choice('Select a service above for specific inputs and acceptance checks. You can also start with a general question.','选择服务后可查看资料要求与验收条件，也可以先做一般咨询。');
   title.textContent=choice('Start with the decision','先说明要做的判断');
@@ -202,4 +187,58 @@ function renderDesk(kind) {
  lines.push('','Timing: '+el('window').value,'Purchasing: '+el('terms').value,'',
  'Could you confirm the scope, fee, timing and revision terms before we exchange any authorized, sanitized files?');
  draftForReview(lines.join('\n'),topic);
+}
+
+function renderDecoder(title,summary,add){
+ const value=key=>el('decoder'+key).value;
+ const issue=value('Issue'),scope=value('Scope'),format=value('Format');
+ const evidence=value('Evidence'),reference=value('Reference');
+ const acceptance=value('Acceptance'),budget=value('Budget');
+ const outside=[],missing=[];
+ if(scope==='multiple'||scope==='suite')outside.push(choice('Choose one point and two cases or discuss a broader review.','请选择一个测点和两个用例，或另议核对范围。'));
+ else if(scope!=='pair')missing.push(choice('Confirm one failing case and a passing control for the same point.','请确认同一测点有一个失败用例和一个合格对照。'));
+ if(format==='other'||format==='reserved')outside.push(choice('Other configurations and reserved values need separate assessment.','其他配置和保留值需另行评估。'));
+ else if(format!=='fixed')missing.push(choice('Check the RTU map and integer limits above.','请核对上述 RTU 点表及整数限制。'));
+ if(acceptance==='fix')outside.push(choice('A repair, field check or release decision is outside this review.','此核对不提供修复、现场验证或放行决定。'));
+ if(issue==='unknown')missing.push(choice('Identify the disputed result.','请明确有争议的结果。'));
+ if(issue==='ids'||evidence==='unmatched')missing.push(choice('Resolve case ID or input differences before comparing builds.','请先解决用例编号或输入不一致的问题。'));
+ if(issue==='hold')missing.push(choice('Resolve the evidence hold first.','请先查明证据待核原因。'));
+ if(evidence==='before'||evidence==='after')missing.push(evidence==='before'?
+  choice('Record the before run on the same cases.','请补录相同用例的旧版结果。'):
+  choice('Record the after run on the same cases.','请补录相同用例的新版结果。'));
+ else if(evidence!=='paired'&&evidence!=='unmatched')missing.push(choice('Confirm redacted requests, replies and both recorded outputs. A report alone is insufficient.','请确认有脱敏请求、响应及两版实测输出。仅有比较报告不足。'));
+ if(reference!=='approved')missing.push(choice('Verify both expected readings independently of either build.','请独立核准两个预期读数，不能以任一版本的输出为准。'));
+ const route=outside.length?'custom':missing.length?'missing':acceptance!=='diagnostic'||budget!=='approved'?'preliminary':'candidate';
+ const prompts={
+  custom:['Separate scope needed','需另议范围','Which parts could be reviewed offline under a separate scope?','哪些部分可以另行约定范围并离线复核？'],
+  missing:['Evidence to confirm','待确认的证据','What should we verify before comparing two Modbus decoder versions?','核对两个 Modbus 解码器版本之前，需要先确认哪些资料？'],
+  preliminary:['Preliminary discussion','初步咨询',budget==='quote'?'Can we discuss an estimate for approval?':'Can we discuss feasibility only?',budget==='quote'?'能否先讨论估价以供审批？':'能否先讨论可行性？'],
+  candidate:['One-point review for discussion','可讨论单点核对','Could you quote an offline comparison of two Modbus decoder versions?','能否为两个 Modbus 解码器版本的离线核对报价？']
+ };
+ const [en,cn,ask,askZh]=prompts[route];
+ el('deskPurpose').textContent=choice('Check one disputed reading against a passing control. Your choices prepare a local draft only.','用合格对照核对一个有争议的读数。选项仅用于在本机生成草稿。');
+ title.textContent=choice(en,cn);
+ summary.classList.toggle('attention',route!=='candidate');
+ const notes=[...outside,...missing];
+ if(acceptance==='unknown')notes.push(choice('Identify an acceptance owner who can accept a documented FAIL.','请确定能接受有依据的 FAIL 结果的验收负责人。'));
+ if(budget!=='approved')notes.push(budget==='quote'?choice('An estimate is for approval only.','估价仅供审批。'):choice('Confirm funding before planning delivery.','安排交付前须确认预算。'));
+ if(route==='candidate'){
+  notes.push(choice('Requested deliverable: A before/after discrepancy report, replay suite, recorded outputs, JSON comparison and retest command.','期望交付物：前后差异报告、回放用例、两版记录、JSON 对比和复测命令。'),
+   choice('Proposed acceptance: Reproduce the classification by case ID using the same reference, units and tolerance. A documented FAIL is valid. Missing or ambiguous evidence blocks acceptance.','拟议验收：按用例编号使用相同参考值、单位与容差复现分类。有依据的 FAIL 可验收。证据不全或含糊则暂停验收。'));
+ }
+ const limits=choice('Recorded readings only. No proof of execution, guaranteed pass, driver fix or release sign-off.','仅核对所提供的读数。无法证明实际执行，不保证通过，不含驱动修复或放行签字。');
+ notes.push(limits);
+ notes.forEach(add);
+ if(scope==='multiple')offerSwitch('profile');
+ const selected=field=>field.selectedOptions[0].textContent;
+ const lines=[choice('Hello Register Bench team,','Register Bench 团队您好，'),'',choice(ask,askZh),''];
+ for(const field of decoderFields){
+  let text=selected(field);
+  if(field===el('decoderFormat')&&format==='fixed')text=el('formatHelp').textContent;
+  if(field===el('decoderReference')&&reference==='approved')text+=choice(' (values, units, scale, byte order and tolerance from a cited source)','（有出处的预期值、单位、倍率、字节序及容差）');
+  lines.push(field.labels[0].textContent+choice(': ','：')+text);
+ }
+ lines.push(choice('Timing: ','交期：')+selected(el('window')),choice('Purchasing: ','采购要求：')+selected(el('terms')),'',...notes,'',
+  choice('No attachments. Agree on scope, fee, timing, permission, private transfer and retention in writing before sharing files.','不附文件。交换资料前请书面确认范围、费用、交期、使用授权、私下传递方式及留存期。'));
+ draftForReview(lines.join('\n'),'Decoder revision review');
 }

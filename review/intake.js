@@ -155,6 +155,10 @@ function offerSwitch(id){
 }
 function configure(keep){
  const kind=el('service').value,spec=details[kind];
+ const chineseDraft=kind==='decoder'&&zh;
+ el('brief').lang=chineseDraft?'zh-Hans':'en';
+ el('previewTitle').textContent=chineseDraft?'邮件预览  /  中文':choice('Email preview  /  English','邮件预览  /  英文');
+ el('printLabel').textContent=chineseDraft?'下载可打印的中文需求书 ↓':choice('Download printable brief ↓','下载可打印的英文需求书 ↓');
  el('meterField').hidden=kind!=='device';
  el('milestones').replaceChildren(...milestones.map(pair=>{
   const item=document.createElement('li');item.textContent=choice(...pair);return item;
@@ -299,16 +303,17 @@ el('handoff').onclick=()=>{
  const add=(tag,text,parent=doc.body)=>{
   const node=doc.createElement(tag);node.textContent=text;parent.append(node);return node;
  };
- add('header','Register Bench  /  Engineering inquiry  /  '+el('address').textContent);
- add('h1',draftTopic);
+ const cn=el('brief').lang==='zh-Hans';
+ add('header','Register Bench  /  '+(cn?'工程咨询':'Engineering inquiry')+'  /  '+el('address').textContent);
+ add('h1',cn?'解码器版本核对':draftTopic);
  add('article',el('brief').textContent);
  const section=add('section','');
- add('h2','Proposed delivery milestones',section);
+ add('h2',cn?'拟议交付步骤':'Proposed delivery milestones',section);
  const list=add('ol','',section);
- for(const pair of milestones)add('li',pair[0],list);
- add('h2','Limits and data handling',section);
- add('p','For discussion only. No order is placed. Live equipment access, commissioning and certification are excluded. Agree on a private transfer method before exchanging project data.',section);
- downloadBrief('html','text/html','<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+doc.head.innerHTML+'</head>'+doc.body.outerHTML+'</html>');
+ for(const pair of milestones)add('li',pair[cn?1:0],list);
+ add('h2',cn?'范围与数据处理':'Limits and data handling',section);
+ add('p',cn?'仅供讨论，不产生订单。不含设备接入、调试或认证。交换资料前先约定私下传递方式。':'For discussion only. No order is placed. Live equipment access, commissioning and certification are excluded. Agree on a private transfer method before exchanging project data.',section);
+ downloadBrief('html','text/html','<!doctype html><html lang="'+el('brief').lang+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+doc.head.innerHTML+'</head>'+doc.body.outerHTML+'</html>');
 };
 setupDesk();
 document.addEventListener('localechange',()=>configure(true));

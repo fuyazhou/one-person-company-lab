@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Two station logs, six boards · Register Bench</title>
+<meta name="description" content="Trace a voltage shift and a missed retest across two synthetic station exports. Download the Excel report and repeat the check in your browser.">
+<link rel="stylesheet" href="../../sample/parser/report.css">
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="../../"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#c0f697"/><path d="M4 17h6l3-8 5 15 3-9h7" stroke="#0b2132" stroke-width="2.5" stroke-linejoin="round"/></svg>Register Bench</a>
+<a href="measurement-review.xlsx" download>Download Excel report ↓</a>
+</div></header>
+<main class="wrap">
+<p class="label">Production Reconcile / Synthetic batch</p>
+<h1>Both logs have 17 readings. What did both miss?</h1>
+<p class="lead">Six boards should each have two voltage readings and one idle current reading. Both stations missed the second voltage trial on board <strong>00035</strong>. Comparing the two files alone would miss that gap.</p>
+<section class="scope">
+<h2>Hold for evidence</h2>
+<p>Of 18 planned comparisons, <strong>10 are within tolerance</strong>, <strong>2 exceed it</strong> and <strong>6 are on hold</strong>. An incomplete or duplicate trial holds the full history for that board and step. Other steps remain comparable.</p>
+<p>Open <b>Review</b> in the workbook and filter by status. Follow the CSV line numbers to <b>Records</b> to inspect both original readings. The counts always cover the full batch.</p>
+</section>
+<section>
+<h2>Three checks to repeat</h2>
+<p><strong>Check the shift.</strong> Board 00032 drops from 3.32 V to 3.24 V on its first trial. The 0.08 V difference exceeds the 0.05 V limit. Board 00035 also rises by 0.7 mA at idle, beyond its 0.5 mA limit.</p>
+<p><strong>Check the boundary.</strong> Board 00031 moves from 3.30 V to 3.35 V. Equality at the limit counts as within tolerance.</p>
+<p><strong>Trace the gaps.</strong> The second log omits idle current for 00033 and records the second voltage trial twice for 00034 on lines 11 and 12. Board 00036 uses A where the plan calls for mA. The check never converts units automatically.</p>
+</section>
+<section>
+<h2>Reproduce the result</h2>
+<p>Download all four inputs. Keep the original text files intact to preserve leading zeros in board IDs.</p>
+<nav aria-label="Synthetic input downloads"><a href="before.csv" download>Before CSV ↓</a><a href="after.csv" download>After CSV ↓</a><a href="plan.csv" download>Test plan CSV ↓</a><a href="roster.txt" download>Board roster TXT ↓</a></nav>
+<p>Open the comparison tool and choose <b>Use my data</b>. Load each file into its matching field. In this example, both stations used the same boards and trial IDs. Confirm alignment and choose <b>Compare readings</b>.</p>
+<nav aria-label="Reproduction"><a href="../../yield/measurements.html">Open comparison tool →</a></nav>
+</section>
+<section>
+<h2>Review a station change</h2>
+<p>Start with the number of measurements, the trial matching rule and the decision you need to make. Keep logs private while we confirm scope. This example checks agreement between stations. It cannot establish calibration or authorize production release.</p>
+<nav aria-label="Review options"><a href="../../review/index.html#desk-measurements">Discuss a measurement review →</a></nav>
+</section>
+<footer><a href="../">Compare pass/fail histories</a><a href="../../products/">All tools</a></footer>
+</main></body></html>

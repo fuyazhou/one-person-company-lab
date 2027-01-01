@@ -143,12 +143,13 @@ function renderDesk(kind) {
   const format=el('deskFormat').value,source=el('deskSource').value;
   const custom=kind==='custom';
   const invalid=[model,point].some(field=>!field.validity.valid||field.value&&!countInRange(field.valueAsNumber));
-  const exceeds=!custom&&(models>plan.models||points>plan.points||kind==='fleet'&&models<2);
+  const exceeds=!custom&&(models>plan.models||points>plan.points);
   const reason=format==='live'?['No live access or certification. Ask which parts could be checked offline.','不提供现场接入或认证，请先确认可离线检查的部分。']:
    format==='bench'?['Simulated writes need a separate offline bench.','模拟写入需要独立的离线台架。','bench']:
    format==='compare'?['Use a two-map review to compare revisions.','比较两版点表请使用双版本核对。','modbus']:
    invalid?['Counts must be whole numbers from 1 to 999.','数量必须为 1 到 999 的整数。']:
    !custom&&['tcp','fault','other'].includes(format)?['This needs individual scoping. A fixed RTU check cannot establish the cause of a field failure.','需要单独评估。固定的 RTU 测试不能判定现场故障原因。','custom']:
+   kind==='fleet'&&models===1&&points?['Comparison requires at least two models. Choose a single-model review.','多型号对比至少需要两种型号。请改选单型号核对。',points<=5?'profile':points<=10?'suite':'custom']:
    exceeds?['The counts are outside this scope. Choose a subset or discuss feasibility.','数量超出范围。请选择较小的子集或单独评估可行性。','custom']:null;
   const incomplete=!models||!points||source==='unknown'||(!custom&&(format==='unknown'||source==='map'&&kind!=='map'));
   title.textContent=reason?choice('Outside standard scope','超出标准范围'):incomplete?choice('Scope check needed','需确认范围'):choice('For discussion','待协商');

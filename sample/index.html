@@ -5,7 +5,8 @@
 <title>Modbus revision report · Register Bench</title>
 <meta name="description" content="Compare baseline, legacy and updated Modbus reads for three signals. Download a synthetic handover worksheet with raw register words and open checks.">
 <link rel="icon" href="data:,"><link rel="stylesheet" href="../bench.css?v=7">
-<script defer src="../bench.js"></script><link rel="stylesheet" href="handover.css"></head><body>
+<script defer src="../bench.js"></script><link rel="stylesheet" href="handover.css">
+<script defer src="readings.js"></script><script defer src="acceptance.js"></script></head><body>
 <header class="mast"><div class="wrap"><a class="brand" href="../index.html"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#c0f697"/><path d="M4 17h6l3-8 5 15 3-9h7" stroke="#0b2132" stroke-width="2.5" stroke-linejoin="round"/></svg>Register Bench</a>
 <nav aria-label="Products">
 <a href="../device-library/index.html" data-zh="设备库">Device Library</a>
@@ -28,6 +29,23 @@
 </tbody></table>
 <p class="fine"><span data-zh="本机 TCP 模拟。R2 旧配置沿用 R1 的读法，新配置按 R2 解码。地址从零开始，原始字以十六进制表示。源行按 CSV 文件计数，表头为第 1 行。">Local TCP simulation. R2 old uses R1 settings, R2 new uses R2 settings. Offsets start at zero. Words are hexadecimal. Source rows count the CSV header as row 1.</span></p>
 <div class="group"><a class="btn" download href="tank-handover.csv"><span data-zh="下载交接表 CSV ↓">Handover CSV ↓</span></a><a class="btn border" download href="tank-station.pdf"><span data-zh="完整报告 PDF（英文）↓">Full report PDF ↓</span></a><a class="link" href="#open"><span data-zh="查看待验项 ↓">Open checks ↓</span></a></div>
+<section id="acceptance" class="noprint" hidden>
+<h2 id="checks-heading" data-zh="新版点表能通过验收吗？">Does the new map pass?</h2>
+<p data-zh="切换两次模拟 TCP 读取记录。第二次只改了 R2 的入口流量初值。两次都用同一组独立的读数范围和原始字验收。">Compare two recorded TCP simulations. Only the initial inlet flow in R2 changed. Both runs use the same independent limits and required register words.</p>
+<div class="runs">
+<button type="button" data-run="reference" aria-pressed="true" data-zh="原始 R2">Reference R2</button>
+<button type="button" data-run="altered" aria-pressed="false" data-zh="改动后的 R2">Altered R2</button>
+</div>
+<div class="outcome" role="status" aria-atomic="true"><strong></strong><span></span></div>
+<table aria-labelledby="checks-heading"><thead><tr>
+<th scope="col" data-zh="信号 · 源行">Signal · CSV rows</th>
+<th scope="col" data-zh="点表预测">Map prediction</th>
+<th scope="col" data-zh="TCP 实测">TCP reading</th>
+<th scope="col" data-zh="验收要求">Required</th>
+<th scope="col" data-zh="验收结果">Result</th>
+</tr></thead><tbody></tbody></table>
+<a class="link" href="../review/index.html#desk-modbus" data-zh="确定两版点表的核对范围 →">Scope a review of your two maps →</a>
+</section>
 <section id="flow"><h2><small>01</small><span data-zh="入口流量">Inlet flow</span></h2>
 <p><span data-zh="原地址 2–3 已改为出口流量。仅移到 4–5，读数仍接近零。在新地址使用 ABCD 字序，才能读到 12.5 L/min。">The old offsets 2–3 now return outlet flow. Moving to 4–5 alone gives a near-zero reading. Use ABCD word order at the new offsets to recover 12.5 L/min.</span></p>
 <p class="fine mono">FC04 · FLOAT32 · L/min</p>

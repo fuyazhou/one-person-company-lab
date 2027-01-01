@@ -1,13 +1,18 @@
 'use strict';
 const el=id=>document.getElementById(id);
 const choice=(en,cn)=>zh?cn:en;
+const mapRequirements=[
+ 'One unit, two maps, one shared address convention. Each revision must total 3–20 slots. A 32-bit point uses two slots, a 16-bit word or bit uses one. Choose three changed signals present in both maps whose old addresses remain readable. Supply three independent reference readings, one per signal.',
+ '同一单元的两版点表须使用相同地址规则。每版合计 3–20 个地址位，32 位测点占两个，16 位寄存器字或单个位点占一个。选择两版中都存在且旧地址仍可读的三个变更信号，各提供一个有独立依据的参考读数。'
+];
 const details={
  modbus:{
   name:'Two-map review',price:450,
-  volume:['Register words per revision','每版寄存器字数',['Up to 20','不超过 20'],['21 to 100','21 至 100'],['More than 100','超过 100']],
-  basis:['Address convention','地址规则',['Zero-based offsets','从零开始'],['One-based offsets','从一开始'],['Five-digit references','五位参考地址'],['Different conventions','两版规则不同']],
+  requirements:mapRequirements,
+  volume:['Total address slots per revision','每版占用的地址位总数',['3–20','3–20'],['21 to 100','21 至 100'],['More than 100','超过 100'],['Fewer than 3','少于 3 个']],
+  basis:['Address convention for both maps','两版点表的地址规则',['Zero-based offsets','从零开始'],['One-based offsets','从一开始'],['Five-digit references','五位参考地址'],['Different conventions','两版规则不同']],
   priority:[['Find old tags reading a different signal','找出读到其他信号的旧标签'],['Check word order and scaling','检查字序和比例'],['Review permission changes','检查权限变更']],
-  scope:['One unit, two maps, up to 20 words per revision. Change list, three simulated read checks and an exceptions report.','一个单元、两版点表，每版最多 20 个字。变更清单、三个模拟读数用例与异常报告。']
+  scope:[mapRequirements[0]+' Change list, three simulated read checks and an exceptions report.',mapRequirements[1]+'交付变更清单、三个模拟读数用例与异常报告。']
  },
  bench:{
   name:'Offline bench setup',price:300,
@@ -40,9 +45,9 @@ const details={
 };
 const guides={
  modbus:{
-  material:['Available evidence','可提供的依据',['Two maps and known readings','两版点表和已知读数'],['Two maps only','只有两版点表'],['Only one map','只有一版点表']],
+  material:['Evidence for three changed signals in both maps with readable old addresses','两版均有且旧地址仍可读的三个变更信号的依据',['Two maps + 3 independent readings','两版点表和三个有独立依据的读数'],['Two maps only','只有两版点表'],['Only one map','只有一版点表'],['Signals or old reads missing','缺少信号或旧地址不可读']],
   example:['../sample/index.html','See the three checks and CSV ↗','查看三项核对与 CSV ↗'],
-  need:['Provide two CSV revisions, the unit ID and three reference readings from a separate source. Write access needs a separate test.','准备两版 CSV、站号和三个有独立依据的参考读数。写入权限需另行测试。'],
+  need:['Prepare both CSV revisions and the unit ID. Write access needs a separate test.','准备两版 CSV 和站号。写入权限需另行测试。'],
   accept:'Trace three read checks to source rows, expected values and raw words. Flag unverified permissions.'
  },
  bench:{
@@ -157,34 +162,41 @@ function update(){
  el('deskAlternative').hidden=true;
  el('missingNote').hidden=true;
  if(!s)return renderDesk(kind);
- const scope=choice(...s.scope);
  const guide=guides[kind],material=el('material').selectedIndex;
  const pack=handoffs[kind],meter=kind==='device'?el('meter').value:'';
  const missing=meter==='other';
  const accept=el('delivery').selectedIndex===0?[guide.accept,pack.acceptZh]:pack.second;
  el('free').textContent=choice(...pack.free);
- el('acceptance').textContent=choice(...accept);
  el('missingNote').hidden=!missing;
  el('missing').parentElement.hidden=missing;
  const single=kind==='modbus'&&material===2;
+ const differentBasis=kind==='modbus'&&el('basis').value==='Different conventions';
+ const tooSmall=kind==='modbus'&&el('volume').value==='Fewer than 3';
  const physical=(kind==='analog'||kind==='bench'||kind==='device')&&material===2;
  const incompatible=kind==='yield'&&[1,2].includes(el('basis').selectedIndex);
  const multiple=kind==='device'&&el('basis').selectedIndex===1;
- const oversized=el('volume').selectedIndex!==0&&el('volume').value!=='To be confirmed';
+ const oversized=!tooSmall&&el('volume').selectedIndex!==0&&el('volume').value!=='To be confirmed';
  const blocked=single||physical||incompatible||multiple;
- const uncertain=(kind==='device'&&!meter)||missing||blocked||oversized||el('volume').value==='To be confirmed'||el('basis').value==='To be confirmed'||
+ const uncertain=(kind==='device'&&!meter)||missing||blocked||oversized||tooSmall||differentBasis||el('volume').value==='To be confirmed'||el('basis').value==='To be confirmed'||
   material!==0;
- const price=s.price?choice('From USD '+s.price,'参考价 '+s.price+' 美元起'):'';
+ const pendingMaps=kind==='modbus'&&uncertain;
+ for(const id of ['deliveryTitle','delivery','acceptance'])el(id).hidden=pendingMaps;
+ el('acceptance').textContent=pendingMaps?'':choice(...accept);
+ const scope=choice(...(pendingMaps?s.requirements:s.scope));
+ const price=s.price&&!pendingMaps?choice('From USD '+s.price,'参考价 '+s.price+' 美元起'):'';
  const reason=single?['Two revisions are required. To check a single map, choose Register map check. For simulated writes, choose Offline bench setup.','双版本核对需要两版点表。单表请选择单版点表检查，模拟写入请用离线台架。','Could you check a single register map instead?']:
   physical?['Physical testing and live connections are outside this offline service.','离线服务不含实物量测和现场连接。','Which parts could be checked offline?']:
   incompatible?['Both exports must cover the same units and route. Totals alone cannot establish equivalence.','两份导出需对应相同样件和路线。仅凭汇总数无法证明一致。','What would make the two exports comparable?']:
   multiple?['Start with one model and one configuration. Additional profiles need a separate scope.','请先选择一种型号和一种配置。其他配置需另行约定范围。','Could we start with one model and one configuration?']:
-  oversized?['The selected volume exceeds this pilot. Choose a smaller subset or request a separate estimate.','所选规模超出试单上限。可先选取一个子集，或单独询价。','Could we start with a subset or get a separate estimate?']:null;
+  differentBasis?['The pilot requires one address convention. Confirm how to normalize both maps before proceeding.','试单要求两版地址规则一致。请先确认如何统一地址规则。','How can we normalize the different address conventions before review?']:
+  tooSmall?['Each revision needs at least three slots for the three changed signals.','每版至少需要三个地址位，才能核对三个变更信号。','Could we discuss a smaller review?']:
+  oversized?['The selected volume exceeds this pilot. Choose a smaller subset or request a separate estimate.','所选规模超出试单上限。可先选取一个子集，或单独询价。','Could we start with a subset or get a separate estimate?']:
+  pendingMaps?['Confirm the slot count, shared address convention and supporting evidence first.','请先确认地址位总数、共同的地址规则和读数依据。','Could you help me confirm the scope and the independent evidence needed for three reference readings?']:null;
  const title=document.createElement('h3');
  title.textContent=blocked?choice('Outside standard scope','超出标准范围'):uncertain?choice('Scope check needed','需确认范围'):price||choice('Offline meter replay project','电表离线回放项目');
  el('summary').replaceChildren(title);
  el('summary').classList.toggle('attention',Boolean(reason));
- for(const line of [reason&&choice(...reason),!blocked&&((uncertain&&!oversized&&price?price+' · ':'')+scope),!blocked&&choice(...guide.need)]){
+ for(const line of [reason&&choice(...reason),!blocked&&((uncertain&&!oversized&&price?price+' · ':'')+scope),!blocked&&!pendingMaps&&choice(...guide.need)]){
   if(!line)continue;
   const p=document.createElement('p');p.textContent=line;el('summary').append(p);
  }
@@ -201,7 +213,8 @@ function update(){
   s.volume[0]+': '+el('volume').value,s.basis[0]+': '+el('basis').value,guide.material[0]+': '+el('material').value,
   'Goal: '+el('priority').value,'Timing: '+el('window').value,'Purchasing: '+el('terms').value,'',
   ...(reason?['Scope question: '+reason[2]]:s.price?['Standard pilot reference: from USD '+s.price+' (subject to scope).']:[]),
-  ...(!blocked?['Proposed scope: '+s.scope[0],'Requested deliverable: '+el('delivery').value,'Proposed acceptance: '+accept[0]]:
+  ...(pendingMaps&&!blocked?['Requirements: '+s.requirements[0]]:
+   !blocked?['Proposed scope: '+s.scope[0],'Requested deliverable: '+el('delivery').value,'Proposed acceptance: '+accept[0]]:
    ['Please identify any requirements that cannot be checked offline.']),'',
   'Could you confirm required inputs, fee, timing and revision terms before we exchange files?'].join('\n');
  draftForReview(brief,blocked?'Offline feasibility question':s.name);

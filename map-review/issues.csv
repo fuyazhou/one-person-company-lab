@@ -1,0 +1,4 @@
+"severity","location","field","message","impacted_points","next_evidence"
+"block","CSV row 3","address","Register 1 overlaps CSV row 2","CSV row 3 (Frequency) · CSV row 2 (Line voltage)","Show the zero-based offset, register count and address convention for each affected point."
+"block","CSV row 5","reference","Check five-digit 3xxxx/4xxxx reference against FC and offset","CSV row 5 (Case temperature)","Provide the manual's reference numbering legend and the FC and offset for this point."
+"block","CSV row 6","order","Order must be explicit and match the register width","CSV row 6 (Load current)","Provide the byte and word sequence with one known raw example."

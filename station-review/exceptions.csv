@@ -1,0 +1,7 @@
+"source","status","serial","step","attempt","before_result","after_result","before_line","after_line","reason","follow_up"
+"Synthetic example","CHANGED","PCB-101","Radio","1","PASS","FAIL","3","3","Different recorded result","Compare both source lines and test conditions."
+"Synthetic example","CHANGED","PCB-102","Power","1","FAIL","PASS","4","4","Different recorded result","Compare both source lines and test conditions."
+"Synthetic example","CHANGED","PCB-103","Power","2","PASS","FAIL","7","7","Different recorded result","Compare both source lines and test conditions."
+"Synthetic example","CHANGED","PCB-103","Power","3","FAIL","PASS","8","8","Different recorded result","Compare both source lines and test conditions."
+"Synthetic example","HOLD","PCB-104","","","","","","","After · Missing Radio","Check the roster, required steps and complete attempt history."
+"Synthetic example","HOLD","PCB-105","","","","","","","Radio · Attempt count 2 → 1","Check the roster, required steps and complete attempt history."

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Station comparison · Aggregate results</title><style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:860px;padding:4% 5%;color:#102d37;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:2px solid;padding-bottom:10px;font-weight:bold}
+h1{font-size:clamp(26px,4vw,40px);letter-spacing:-.04em;line-height:1.12;margin:26px 0 10px}
+h2{font-size:18px;margin:24px 0 4px}p{margin:8px 0;color:#385463}b{color:#005f52}.warn{border-left:3px solid #af4710;padding:7px 13px;color:#893406}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #c9d6d5;text-align:right;padding:7px 0}
+th:first-child{text-align:left}th{font-weight:530}tr:first-child th{color:#425964}
+footer{border-top:1px solid #cad8d9;margin-top:20px;padding-top:10px;font-size:13px}
+@media(max-width:520px){td,th{font-size:13px;padding:6px 2px;white-space:normal}td{max-width:25vw}}
+@media print{body{padding:0;font-size:11pt}h1{font-size:22pt}table,p{break-inside:avoid}h2{break-after:avoid}}
+</style></head><body>
+<header><span>Register Bench　/　Station comparison</span><span>HOLD</span></header>
+<p>Synthetic example · Aggregate results only</p>
+<h1>Equal final yields hide offsetting changes</h1>
+<p><b>4 of 6</b> serials compared · 2 on hold · 3 changed · 1 unchanged</p>
+<p>6 expected · 0 missing from both logs · 0 outside the list</p>
+<p class="warn">Held units are excluded. If failed units have incomplete histories, paired yields may overstate batch performance. Resolve holds before interpreting this batch.</p>
+<h2>Paired yield</h2>
+<table><tr><th>Log</th><th>First pass</th><th>Final pass</th></tr><tr><th scope="row">Before</th><td>3/4 · 75.0%</td><td>3/4 · 75.0%</td></tr><tr><th scope="row">After</th><td>3/4 · 75.0%</td><td>3/4 · 75.0%</td></tr></table>
+<h2>Outcomes by serial</h2>
+<table><tr><th>Before → after</th><th>First</th><th>Final</th></tr>
+<tr><th scope="row">Pass → fail</th><td>1</td><td>1</td></tr><tr><th scope="row">Fail → pass</th><td>1</td><td>1</td></tr><tr><th scope="row">Pass → pass</th><td>2</td><td>2</td></tr><tr><th scope="row">Fail → fail</th><td>0</td><td>0</td></tr></table>
+<p>4 changed attempts across 3 serials. Of those serials, 1 kept the same final outcome and 1 kept both first and final outcomes.</p>
+<h2>Follow-up</h2>
+<p>Check changed attempts against the original station records. Keep the detailed exception list and source logs private.</p>
+<footer>First and final outcomes require all required steps to pass on their earliest and latest attempts, respectively. Attempts are paired in UTC order by serial and step. Operator confirmations cannot prove station equivalence. Matching failures still count as agreement. No release authorization. Batch counts may be sensitive.</footer>
+</body></html>

@@ -1,0 +1,6 @@
+"warning","location","status","model","revision","name","fc","address","reference","type","order","scale","unit","value","source","basis","transport","note","atlas_slug","source_label","invalid","supplied_raw"
+"Diagnostic only · Do not use as device configuration","CSV row 2","Blocked","Demo-M5","R1","Line voltage","4","0","30001","float32","ABCD","1.0","V","","","","","","","","",""
+"Diagnostic only · Do not use as device configuration","CSV row 3","Blocked","Demo-M5","R1","Frequency","4","1","30002","uint16","AB","0.01","Hz","","","","","","","","",""
+"Diagnostic only · Do not use as device configuration","CSV row 4","No finding recorded","Demo-M5","R1","Run hours","3","0","40001","uint32","CDAB","1.0","h","","","","","","","","",""
+"Diagnostic only · Do not use as device configuration","CSV row 5","Blocked","Demo-M5","R1","Case temperature","4","3","30005","int16","AB","0.1","deg C","","","","","","","","",""
+"Diagnostic only · Do not use as device configuration","CSV row 6","Blocked","Demo-M5","R1","Load current","4","4","30005","float32","AB","1.0","A","","","","","","","","",""

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Modbus register map review · Register Bench</title>
+<meta name="description" content="Check register overlap, reference numbers and byte order in a local two-point worksheet. Explore a five-point Modbus example with downloadable CSVs.">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="bench.css">
+<script src="bench.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header><div class="wrap bar">
+<a href="#main" class="brand"><img width="32" height="32" alt="" src="mark.svg">Register Bench</a>
+<nav aria-label="Main"><a href="#example">Sample findings</a><a href="#worksheet">Check two points</a><a href="../products/">All tools</a></nav>
+</div></header>
+<main id="main">
+<section class="wrap hero">
+<div class="pitch"><div class="eyebrow">Modbus · Interactive guide</div>
+<h1>Catch register conflicts before integration.</h1>
+<p>See how two readings can claim the same register. Try your own offsets, compare two revisions and trace each warning back to the source table.</p>
+<div class="actions"><a class="button" href="#worksheet">Check two points</a><a class="textLink" href="map-review.pdf">View sample PDF</a></div>
+</div>
+<figure aria-labelledby="screen-title">
+<div class="device"><div class="rail"><b id="screen-title">Input registers</b><span>FC04</span></div>
+<div class="scopebody">
+<div class="matrix" role="img" id="diagram" aria-label="Voltage spans offsets zero and one. Frequency also starts at one.">
+<div class="ruler"><small>Offset</small><span>0</span><span>1</span><span>2</span><span>3</span></div>
+<div class="track"><span>Voltage</span><b class="voltage">Float32</b></div>
+<div class="track"><span>Frequency</span><b class="frequency">UInt16</b></div>
+<span class="cursor" aria-hidden="true"></span>
+</div>
+<div class="result" aria-live="polite"><b id="readout">Overlap at offset 1</b><p id="summary">Frequency starts on the second word of voltage.</p></div>
+</div>
+<div hidden class="switch" role="group" aria-label="Synthetic map revision"><button type="button" aria-pressed="true" id="original">Original</button><button type="button" aria-pressed="false" id="revised">Revised example</button></div>
+</div>
+<figcaption>Two points from a fictional meter · Each register holds 16 bits.</figcaption>
+</figure>
+</section>
+<section id="example" class="band"><div class="wrap content">
+<div class="eyebrow">Worked example &nbsp; / &nbsp; Demo-M5</div>
+<div class="sectionHead"><h2>One map, three findings</h2><a class="textLink" href="exercise.zip" download>Download the exercise ZIP</a></div>
+<p class="intro">Four of the five rows need attention. Run hours also starts at offset 0, but it uses holding registers (FC03). It can share a number with an input register (FC04).</p>
+<div class="findings">
+<article><h3>Overlapping points</h3><small>CSV rows 2 and 3</small><p>Line voltage occupies offsets 0 and 1. Frequency also claims 1.</p><p><b>Confirm</b> the start and width of both points before moving either.</p></article>
+<article><h3>Reference mismatch</h3><small>CSV row 5</small><p>Temperature pairs offset 3 with reference 30005. The sample convention maps 30005 to offset 4.</p><p><b>Confirm</b> how the manual numbers its first input register.</p></article>
+<article><h3>Incomplete byte order</h3><small>CSV row 6</small><p>Current uses a four-byte float. The supplied order, AB, describes only two bytes.</p><p><b>Confirm</b> all four bytes with a known input and a reference reading.</p></article>
+</div>
+<p class="caption">AI-assisted synthetic exercise. The revised example assumes new evidence. It does not establish a valid configuration for any device.</p>
+</div></section>
+<div class="wrap sampleLinks"><a href="diagnostic-rows.csv" download>Download point statuses</a><a href="issues.csv" download>Download findings CSV</a></div>
+<section class="wrap content" id="worksheet">
+<div class="eyebrow">Local worksheet &nbsp; / &nbsp; FC03 &amp; FC04</div>
+<h2>Do these points overlap?</h2>
+<p class="intro">Enter decimal offsets from 0 to 65535. Each 16-bit value takes one register. A 32-bit value takes two. This worksheet checks a single device and revision.</p>
+<div class="actions" hidden id="presets"><button id="loadConflict" type="button">Original pair</button><button id="loadRevised" type="button">Revised pair</button><button type="button" id="differentTable">Different tables</button></div>
+<div id="pair" hidden><fieldset><legend>Point A</legend><label>Table<select id="tableA"><option>FC03</option><option selected>FC04</option></select></label><label>Offset<input inputmode="numeric" maxlength="6" id="offsetA" value="0"></label><label>Type<select id="typeA"><option>uint16</option><option>int16</option><option>uint32</option><option>int32</option><option selected>float32</option></select></label><label>Order<select id="orderA"><option>AB</option><option>BA</option><option selected>ABCD</option><option>CDAB</option><option>BADC</option><option>DCBA</option></select></label><label>Reference (optional)<input inputmode="numeric" maxlength="6" placeholder="Blank if unknown" id="refA" value="30001"></label></fieldset><fieldset><legend>Point B</legend><label>Table<select id="tableB"><option>FC03</option><option selected>FC04</option></select></label><label>Offset<input inputmode="numeric" maxlength="6" id="offsetB" value="1"></label><label>Type<select id="typeB"><option selected>uint16</option><option>int16</option><option>uint32</option><option>int32</option><option>float32</option></select></label><label>Order<select id="orderB"><option selected>AB</option><option>BA</option><option>ABCD</option><option>CDAB</option><option>BADC</option><option>DCBA</option></select></label><label>Reference (optional)<input inputmode="numeric" maxlength="6" placeholder="Blank if unknown" id="refB" value="30002"></label></fieldset></div>
+<div id="verdict" role="status" aria-live="polite"></div>
+<noscript>Enable JavaScript for the worksheet. The example, PDF and downloads remain available.</noscript>
+<details><summary>What is checked?</summary>
+<p>Under the convention used here, 40001 is FC03 offset 0 and 30001 is FC04 offset 0. A five-digit reference represents only offsets 0 through 9998. Leave it blank for other conventions. Byte order is checked for width only. The table cannot confirm actual device behavior or the correct word sequence.</p>
+<p>The two-point worksheet runs in your browser. It does not read devices, upload data or generate configurations. The diagram above always illustrates the original and revised example, independently of this worksheet.</p></details>
+</section>
+</main>
+<footer><div class="wrap"><div><a class="brand" href="#main"><img src="mark.svg" width="28" height="28" alt="">Register Bench</a><a href="../products/">All tools</a></div>
+<nav aria-label="More tools"><a href="https://fuyazhou.github.io/engineering-desk/">Prepare an offline brief</a><a href="../registers/">Register Studio</a><a href="https://fuyazhou.github.io/modbus-atlas/">Device Atlas</a><a href="https://fuyazhou.github.io/modbus-proof/?demo=tcp">Replay a TCP example</a></nav>
+<p>Technical feedback · <a href="mailto:fuyazhou80@gmail.com">fuyazhou80@gmail.com</a> · Please omit attachments and private details.</p>
+</div></footer></body></html>

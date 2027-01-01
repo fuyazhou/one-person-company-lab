@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>What 75% yield hides · Station review · Register Bench</title>
+<meta name="description" content="Compare two synthetic station logs board by board. Trace four changed attempts, investigate two holds and reproduce the paired yields with the sample files.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="station.css">
+</head>
+<body>
+<header><div class="wrap">
+<a class="logo" href="../"><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#c0f697"/><path d="M4 17h6l3-8 5 15 3-9h7" fill="none" stroke="#0b2132" stroke-width="2.5" stroke-linejoin="round"/></svg>Register Bench</a>
+<nav><a href="#replay">Run the exercise</a><a href="../products/">All tools →</a></nav>
+</div></header>
+<main>
+<section class="hero"><div class="wrap split">
+<div>
+<small>Station review &nbsp; / &nbsp; Synthetic logs</small>
+<h1>Same yield.<br>Different boards.</h1>
+<p>Each station passed three of four comparable boards. The failure moved from PCB-102 to PCB-101.</p>
+<a class="button" href="#trace">Trace the changes ↓</a>
+</div>
+<figure>
+<svg viewBox="0 0 480 312" role="img" aria-labelledby="chart-title chart-desc">
+<title id="chart-title">Paired final yield stays at 75% before and after</title>
+<desc id="chart-desc">PCB-103 and PCB-106 pass both times. PCB-101 moves from pass to fail and PCB-102 moves from fail to pass.</desc>
+<g class="label"><text x="0" y="18">BEFORE · A</text><text x="480" y="18" text-anchor="end">AFTER · B</text></g>
+<g class="rate"><text x="0" y="89">75%</text><text x="480" y="89" text-anchor="end">75%</text></g>
+<path d="M0 113H480M0 256H480" stroke="#44606e" stroke-dasharray="3 5"/>
+<g class="label"><text y="145">PASS</text><text y="190">PASS</text><text y="235">PASS</text><text y="288">FAIL</text></g>
+<g text-anchor="end" class="label"><text x="480" y="145">PASS</text><text x="480" y="190">PASS</text><text x="480" y="235">PASS</text><text x="480" y="288">FAIL</text></g>
+<g class="serial"><text x="56" y="145">PCB-103</text><text x="56" y="190">PCB-106</text><text x="56" y="235">PCB-101</text><text x="56" y="288">PCB-102</text></g>
+<g class="serial" text-anchor="end"><text x="424" y="145">PCB-103</text><text x="424" y="190">PCB-106</text><text x="424" y="235">PCB-102</text><text x="424" y="288">PCB-101</text></g>
+<g fill="none" stroke-width="3" stroke-linecap="round">
+<path d="M141 140H339M141 185H339" stroke="#7796a2"/>
+<path class="wire" pathLength="1" d="M141 230H207L273 283H339" stroke="#c0f697"/>
+<path d="M141 283H207L273 230H339" stroke="#0b2132" stroke-width="12"/>
+<path class="wire" pathLength="1" d="M141 283H207L273 230H339" stroke="#c0f697"/>
+</g>
+<g fill="#a2b9c3"><circle cx="141" cy="140" r="5"/><circle cx="339" cy="140" r="5"/><circle cx="141" cy="185" r="5"/><circle cx="339" cy="185" r="5"/></g>
+<g fill="#c0f697"><circle cx="141" cy="230" r="5"/><circle cx="339" cy="230" r="5"/><circle cx="141" cy="283" r="5"/><circle cx="339" cy="283" r="5"/></g>
+</svg>
+<figcaption>Paired final yield &nbsp; · &nbsp; 4 of 6 boards comparable</figcaption>
+</figure>
+</div></section>
+<section id="trace" class="wrap split">
+<div>
+<small>01 &nbsp; / &nbsp; Paired results</small>
+<h2>Four changes on three boards</h2>
+<p>Pair attempts by serial and step in UTC order. For a final pass, both Power and Radio must pass on their last attempts.</p>
+<p>PCB-103 shows why even a board that passes both times deserves a closer look.</p>
+<a href="review.html">Open aggregate report →</a>
+</div>
+<div>
+<details open>
+<summary><b>PCB-103</b>Two retests changed</summary>
+<p>Power failed on attempt 3 before and attempt 2 after. The first and last Power readings still passed, as did Radio on line 10.</p>
+<table>
+<caption>Power attempts · header counts as line 1</caption>
+<thead><tr><th scope="col">Attempt</th><th scope="col">Line</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tbody>
+<tr><th scope="row">1</th><td>6</td><td>PASS</td><td>PASS</td></tr>
+<tr class="change"><th scope="row">2</th><td>7</td><td>PASS</td><td>FAIL</td></tr>
+<tr class="change"><th scope="row">3</th><td>8</td><td>FAIL</td><td>PASS</td></tr>
+<tr><th scope="row">4</th><td>9</td><td>PASS</td><td>PASS</td></tr>
+</tbody></table>
+</details>
+<details><summary><b>PCB-101</b>Pass → Fail</summary><p>Radio attempt 1 changed from PASS to FAIL on line 3 in the two logs. Power passed in both. With no retest, the first and final results both changed.</p></details>
+<details><summary><b>PCB-102</b>Fail → Pass</summary><p>Power attempt 1 changed from FAIL to PASS on line 4. Radio passed in both logs. This extra pass offsets the lost pass on PCB-101.</p></details>
+<details><summary><b>PCB-106</b>No change</summary><p>Power and Radio each passed once in both logs. Compare lines 16–17 before with lines 14–15 after. Matching by serial keeps the results aligned when line numbers shift.</p></details>
+</div></section>
+<section class="hold"><div class="wrap split">
+<div>
+<small>02 &nbsp; / &nbsp; Exclusions</small>
+<h2>Two boards on hold</h2>
+<p>Both held boards had a Radio failure in the earlier log. Excluding them could make the batch look better than it was. Resolve both gaps before interpreting the full batch.</p>
+</div>
+<div>
+<h3>PCB-104 &nbsp; / &nbsp; Missing step</h3>
+<p>Radio failed on line 12 before. The later log contains only Power for this board. Check whether the station ran Radio and recorded its result.</p>
+<h3>PCB-105 &nbsp; / &nbsp; Unequal attempt counts</h3>
+<p>Radio went from FAIL to PASS on lines 14–15 before. Afterward there’s just one PASS on line 13. Check the retest history before pairing that pass.</p>
+<a href="exceptions.csv" download>Download exceptions CSV ↓</a>
+</div></div></section>
+<section id="replay" class="wrap split">
+<div><small>03 &nbsp; / &nbsp; Free exercise</small>
+<h2>Reproduce the result</h2>
+<a class="button" href="station-exercise.zip" download>Download exercise ZIP ↓</a>
+</div>
+<div><ol>
+<li>Unzip the exercise. Open <a href="../yield/#compare">Production Reconcile</a>, select <strong>Start blank</strong> and load <code>before.csv</code> and <code>after.csv</code>.</li>
+<li>Paste <code>route.txt</code> into Required steps. Expand <strong>Check expected serials</strong> and paste <code>roster.txt</code>.</li>
+<li>For this exercise, the same boards were tested and all complete histories align by attempt. Treat the two omissions as export gaps. Confirm both statements for this example only. Choose <strong>Compare logs</strong>.</li>
+</ol>
+<p>Look for 3/4 passing in both logs at first and final pass, with two holds. The browser tool uses different export formats from the files in the ZIP.</p>
+</div></section>
+</main>
+<footer><div class="wrap">AI-assisted exercise with fictional records. Matching yields cannot establish station equivalence or authorize release.</div></footer>
+</body></html>
